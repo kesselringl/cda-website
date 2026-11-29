@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T12:05:37.182Z",
+ "updated": "2026-11-29T16:54:02.513Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-11-29T12:05:37.182Z",
+   "fetched": "2026-11-29T16:54:02.513Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-11-28T08:48:57.523Z",
+   "fetched": "2026-11-29T16:54:02.513Z",
    "table": [
     {
      "pos": 1,
@@ -906,9 +906,7 @@
      "games": 3,
      "single": "4:2"
     }
-   ],
-   "stale": true,
-   "failSince": "2026-11-29T12:05:37.182Z"
+   ]
   },
   "3": {
    "label": "CDA III",
@@ -1303,7 +1301,9 @@
      "games": 6,
      "single": "4:8"
     }
-   ]
+   ],
+   "stale": true,
+   "failSince": "2026-11-29T16:54:02.513Z"
   },
   "4": {
    "label": "CDA IV",
