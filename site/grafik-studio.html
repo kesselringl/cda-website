@@ -32,7 +32,7 @@ textarea{resize:vertical;min-height:90px}
 .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
 .chk input{width:auto}
 .view{display:flex;flex-direction:column;align-items:center;gap:12px}
-.stage{width:100%;max-width:460px}
+.stage{width:100%;max-width:460px;position:relative}.lbox{margin-top:12px}
 canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px 40px #0008;background:#000}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:460px}
 .btn{flex:1 1 140px;border:0;border-radius:10px;padding:12px 14px;font:700 15px Archivo,Arial,sans-serif;cursor:pointer;color:#fff;background:var(--green)}
@@ -263,7 +263,14 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
   </div>
 
   <div class="view">
-    <div class="stage"><canvas id="cv" width="1080" height="1350"></canvas></div>
+    <div class="stage" id="stage"><canvas id="cv" width="1080" height="1350"></canvas><div id="stzone" class="hp-zone" hidden><span>Link-Sticker</span></div></div>
+    <div class="box lbox" id="lbox" hidden>
+      <h2>Link zur Anmeldung</h2>
+      <div class="hp-link"><input id="slink" type="text" readonly><button type="button" class="btn" id="slcopy">Link kopieren</button></div>
+      <div class="hp-link" style="margin-top:8px"><input id="sltxt" type="text" readonly value="Jetzt anmelden"><button type="button" class="btn sec" id="sltcopy">Text kopieren</button></div>
+      <label class="chk" id="stchkl"><input type="checkbox" id="stchk" checked> Platz für den Link-Sticker freihalten (Story)</label>
+      <p class="hint" id="slhint"></p>
+    </div>
     <div class="acts">
       <button class="btn" id="dl">Bild speichern</button>
       <button class="btn red" id="share" hidden>Teilen</button>
@@ -476,7 +483,7 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
 })();
 var SBU='https://qeevsqrmltewbtrnfrfm.supabase.co',SBK='sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd';
 var RED='#E30212',GREEN='#0CA12D',INK='#111312',GOLD='#d9b04a';
-var RELAUNCH='2027-01-07',POT_FEE=10,BEST_OF=10,MASTERS_PER_SEASON=16,MS_FEE=15,MIN_QUALI=5,MAX_FINALS=32,FIN_SPLIT=[.40,.25,.17,.12,.06],DAY_SPLIT=[.5,.3,.2];
+var RELAUNCH='2027-01-07',POT_FEE=10,BEST_OF=10,MASTERS_PER_SEASON=16,MS_FEE=15,MIN_QUALI=5,MAX_FINALS=32,FIN_SPLIT=[.32,.20,.13,.10,.075,.075,.05,.05],FIN_ROWS=[['1.',.32],['2.',.20],['3.',.13],['4.',.10],['5./6.',.075,1],['7./8.',.05,1]],DAY_SPLIT=[.5,.3,.2];
 var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 var DATA=null,PLAYERS={},EVENTS=[],SIGN={},DBPL={},IMG={},PREV=null,PREVALL=null,MW=null,L=null,CB=null,W=1080,H=1350;
 var S={month:null,type:'ergebnis',look:'arena',format:'feed',seed:1,capSeed:1,team:'1',pick:null,crit:'avg',partners:true,f:{}};
@@ -832,11 +839,11 @@ var C={
     if(i<items.length-1){ctx.fillStyle=sepCol(.2);ctx.fillRect(x+d/2-1,yy+d+6,2,rh-d-12);}
     var tx=x+d+28,tw2=CB.w-d-28;fit(String(a[0]).toUpperCase(),tw2,rh*.3,L.hw,L.head);ctx.fillStyle=L.fg;ctx.textAlign='left';ctx.fillText(String(a[0]).toUpperCase(),tx,yy+rh*.3);
     var wl=wrap(a[1]||'',tw2,rh*.17,500,AR,2);setF(500,rh*.17,AR);ctx.fillStyle=L.mute;wl.forEach(function(l,j){ctx.fillText(l,tx,yy+rh*.3+rh*.22+j*rh*.2);});});}};},
-  payout:function(pot,o){o=o||{};var rh=S.format==='story'?84:70;return{h:FIN_SPLIT.length*rh,draw:function(y){var mx=FIN_SPLIT[0];FIN_SPLIT.forEach(function(p,i){var yy=y+i*rh,x=CB.x,w=CB.w,bw=(w-300)*p/mx;
-    setF(400,rh*.62,AN);ctx.fillStyle=['#f1cf6b','#d6dde0','#d79a62','#bfc7c3','#bfc7c3'][i];ctx.textAlign='left';ctx.fillText((i+1)+'.',x,yy+rh*.68);
-    var bx=x+80;ctx.fillStyle=sepCol(.1);rr(bx,yy+rh*.2,w-300,rh*.55,rh*.27);ctx.fill();ctx.fillStyle=L.gold?hgrad(bx,bx+bw,['#b98a22','#f1cf6b']):hgrad(bx,bx+bw,[rgba(acc(),.6),acc()]);rr(bx,yy+rh*.2,Math.max(rh*.55,bw),rh*.55,rh*.27);ctx.fill();
-    setF(800,rh*.26,AR);ctx.fillStyle=L.accInk?L.accInk:(L.gold?'#1a1407':'#fff');ctx.fillText(Math.round(p*100)+' %',bx+16,yy+rh*.56);
-    var v=pot?euro(pot*p):'';setF(400,rh*.55,AN);ctx.fillStyle=L.fg;ctx.textAlign='right';ctx.fillText(v||(Math.round(p*100)+' %'),x+w,yy+rh*.66);});}};},
+  payout:function(pot,o){o=o||{};var rh=S.format==='story'?84:70;return{h:FIN_ROWS.length*rh,draw:function(y){var mx=FIN_ROWS[0][1];FIN_ROWS.forEach(function(fr,i){var p=fr[1],je=fr[2]?'je ':'',pc=String(Math.round(p*1000)/10).replace('.',',')+' %',yy=y+i*rh,x=CB.x,w=CB.w,bw=(w-300)*p/mx;
+    setF(400,fr[2]?rh*.42:rh*.62,AN);ctx.fillStyle=['#f1cf6b','#d6dde0','#d79a62','#bfc7c3','#bfc7c3','#bfc7c3'][i];ctx.textAlign='left';ctx.fillText(fr[0],x,yy+rh*.68);
+    var bx=x+110;ctx.fillStyle=sepCol(.1);rr(bx,yy+rh*.2,w-300,rh*.55,rh*.27);ctx.fill();ctx.fillStyle=L.gold?hgrad(bx,bx+bw,['#b98a22','#f1cf6b']):hgrad(bx,bx+bw,[rgba(acc(),.6),acc()]);rr(bx,yy+rh*.2,Math.max(rh*.55,bw),rh*.55,rh*.27);ctx.fill();
+    setF(800,rh*.26,AR);ctx.fillStyle=L.accInk?L.accInk:(L.gold?'#1a1407':'#fff');ctx.fillText(pc,bx+16,yy+rh*.56);
+    var v=pot?je+euro(pot*p):'';setF(400,rh*.55,AN);ctx.fillStyle=L.fg;ctx.textAlign='right';ctx.fillText(v||(je+pc),x+w,yy+rh*.66);});}};},
   countdown:function(days,label){var dd=String(Math.max(0,days));return{h:330,draw:function(y){var tiles=dd.split(''),tw2=Math.min(190,(CB.w-40)/Math.max(2,tiles.length)-16),th=tw2*1.35,tot=tiles.length*(tw2+16)-16,x0=X()-(CB.align==='center'?tot/2:0);
     tiles.forEach(function(c,i){var x=x0+i*(tw2+16);shadow('rgba(0,0,0,.6)',30,0,14);rr(x,y,tw2,th,16);ctx.fillStyle=L.dark?vgrad(y,y+th,['#2a2f2c','#101312']):vgrad(y,y+th,['#ffffff','#e7e2d6']);ctx.fill();shadow();
       ctx.fillStyle=L.dark?'rgba(0,0,0,.55)':'rgba(0,0,0,.12)';ctx.fillRect(x,y+th/2-2,tw2,4);setF(400,th*.78,AN);shadow(rgba(L.glow,.55),30);ctx.fillStyle=L.gold?vgrad(y,y+th,L.num):L.dark?vgrad(y,y+th,['#ffffff','#cfd6d2']):INK;ctx.textAlign='center';ctx.fillText(c,x+tw2/2,y+th*.8);shadow();});
@@ -1168,7 +1175,7 @@ var TYPES={
     poster:function(f,V){var n=+f.days||0;return{ghost:V?String(n):null,b:[C.label(f.kicker),C.head(f.title,S.format==='story'?170:140),C.countdown(n),C.date(f._date),C.sub(f.sub,26,{max:2}),C.tag(f.slogan)]};}},
   ms_fin:{g:'Masters-Werbung',label:'Finals-Ausschreibung',look:'buehne',src:'msyear',n:2,story:true,fields:function(){var y=+(S.pick||msYear());S.pick=String(y);var fd=finalsDate(y),pot=potFor(y);
       return{kicker:'CDA Masters '+y,kicker2:'Das Saisonfinale',title:'Masters-Finals',sub:fd?'Samstag, '+dmy(fd)+' · TSV Dinkelscherben':'',
-        list:'Teilnehmer|die besten '+MAX_FINALS+' der Rangliste\nQualifikation|mindestens '+MIN_QUALI+' Masters-Abende\nSpielort|Sportheim TSV Dinkelscherben, 6 Boards\nModus|Vierergruppen → Dreiergruppen → K.-o. der letzten 16\nPreisgeld|der komplette Masters-Pott'+(pot?' (aktuell '+euro(pot)+')':'')+'\nAuszahlung|40 / 25 / 17 / 12 / 6 % an die Plätze 1–5',slogan:'Wer holt sich den Pott?',_date:fd};},
+        list:'Teilnehmer|die besten '+MAX_FINALS+' der Rangliste\nQualifikation|mindestens '+MIN_QUALI+' Masters-Abende\nSpielort|Sportheim TSV Dinkelscherben, 6 Boards\nModus|Gruppenphase (Best of 5) → Doppel-K.-o. der besten 16 (Best of 7)\nPreisgeld|der komplette Masters-Pott'+(pot?' (aktuell '+euro(pot)+')':'')+'\nAuszahlung|32 / 20 / 13 / 10 / je 7,5 / je 5 % an die Plätze 1–8',slogan:'Wer holt sich den Pott?',_date:fd};},
     poster:function(f,V){var b=[C.label(f.kicker2),C.head(f.title,S.format==='story'?220:180),C.sub(f.sub,30,{color:L.fg,w:700}),f._date&&V===1?C.date(f._date):null,C.kv(lines(f.list),{rh:S.format==='story'?72:56}),C.tag(f.slogan)];return{rays:true,b:b};}},
   ms_kal:{g:'Masters-Werbung',label:'Alle Termine',look:'print',src:'msyear',n:1,story:true,fields:function(){var y=+(S.pick||msYear());S.pick=String(y);var d=msDates(y);
       return{kicker:'CDA Masters '+y,kicker2:d.length-1+' Abende + Finals',title:'Termine '+y,sub:'Donnerstags 20:00 Uhr · Bismarck Bistro · Finals beim TSV Dinkelscherben',slogan:'Termine als Kalender-Abo: Link in der Bio',_d:d};},
@@ -1473,7 +1480,7 @@ var CAP={
   ms_how:function(f,R){var Lx=['🎯📈 CDA MASTERS – SO FUNKTIONIERT\'S 📈🎯','',one(R,['Du willst wissen, wie du ins Finale kommst? Ganz einfach – vier Schritte: 👇','Neu bei den CDA Masters? Hier das System in 30 Sekunden: ⏱️']),''];
     lines(f.list).forEach(function(a,i){Lx.push(['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣'][i]+' '+a[0]+': '+a[1]);});Lx.push('','🔥 Es zählen deine besten '+BEST_OF+' Abende – einmal schlecht gelaufen ist also kein Problem.','~❓ Noch Fragen? Schreib uns einfach eine Nachricht oder komm donnerstags vorbei.','👉 Anmeldung über den Link in der Bio.','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAMasters','#Steeldarts','#Augsburg']];},
   ms_pot:function(f,R){var pv=+(String(f.pot||'0').replace(/[^\d]/g,''))||0,Lx=['💰🏆 MASTERS-POTT: '+f.pot+' 🏆💰','',one(R,['Der Pott wächst und wächst! 📈 '+f.kicker2+' liegen schon '+f.pot+' bereit.','Kontostand Masters-Pott: '+f.pot+' 🤑 – und jeder Abend legt nach!']),'','🏅 SO WIRD BEI DEN FINALS AUSGEZAHLT'];
-    FIN_SPLIT.forEach(function(p,i){Lx.push(['🥇','🥈','🥉','4️⃣','5️⃣'][i]+' '+Math.round(p*100)+' %'+(pv?' = '+euro(pv*p):''));});Lx.push('','➕ '+(f.slogan||''),'👉 Mitspielen und Punkte sammeln – Anmeldung über den Link in der Bio.','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAMasters','#Preisgeld','#Augsburg']];},
+    FIN_ROWS.forEach(function(fr,i){var p=fr[1];Lx.push(['🥇','🥈','🥉','4️⃣','5️⃣','7️⃣'][i]+(fr[2]?' Platz '+fr[0]+' je ':' ')+String(Math.round(p*1000)/10).replace('.',',')+' %'+(pv?' = '+euro(pv*p):''));});Lx.push('','➕ '+(f.slogan||''),'👉 Mitspielen und Punkte sammeln – Anmeldung über den Link in der Bio.','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAMasters','#Preisgeld','#Augsburg']];},
   ms_count:function(f,R){var n=+f.days||0,Lx=['⏳🎯 NOCH '+n+(n===1?' TAG':' TAGE')+'! 🎯⏳','',String(f.title)+': '+f.kicker2+' 📅',f.sub?'📍 '+f.sub:'','',one(R,['Pfeile schärfen, Wurfarm aufwärmen – es geht bald los! 💪','Der Countdown läuft. Bist du dabei? 🔥']),'','👉 '+(f.slogan||'Anmeldung über den Link in der Bio'),'',cxSign(R)];return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAMasters','#Countdown','#Augsburg']];},
   ms_fin:function(f,R){var Lx=['🏆✨ '+String(f.title).toUpperCase()+' '+String(f.kicker).replace('CDA Masters ','')+' ✨🏆','',f.sub?'📅 '+f.sub:'','',one(R,['Das große Saisonfinale: Die besten '+MAX_FINALS+' spielen um den kompletten Masters-Pott! 💰','Ein Tag, '+MAX_FINALS+' Spieler, ein Pott. 🔥 So läuft das Saisonfinale:']),''];
     lines(f.list).forEach(function(a){Lx.push('▪️ '+a[0]+': '+a[1]);});Lx.push('','💬 '+(f.slogan||''),'👉 Noch nicht qualifiziert? Jeder Masters-Abend zählt – Anmeldung über den Link in der Bio.','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAMasters','#Finals','#Augsburg']];},
@@ -1546,12 +1553,17 @@ function preload(){var f=S.f,imgs=[f.name,f.p1,f.p2,f.p3,f.foto].map(photoSrc);l
 var qd=0;function queueDraw(){cancelAnimationFrame(qd);qd=requestAnimationFrame(draw);}
 
 // ================= Zeichnen =================
+var STK={comp:1,masters:1,ms_aus:1,ms_how:1,ms_pot:1,ms_count:1,ms_fin:1,ms_kal:1};
+function signDate(){if(S.type==='comp'||S.type==='masters')return S.pick;if(/^ms_/.test(S.type)){var t=today(),n=compDates(true).filter(function(e){return e.date>=t;})[0];return n?n.date:null;}return null;}
+function signLink(){var d=signDate();return 'https://cda-ev.eu/?s=ig#kontakt'+(d?'/'+d:'');}
+function stickerOn(){return S.format==='story'&&STK[S.type]&&$('stchk').checked;}
 function draw(){
   if(!DATA)return;H=S.format==='story'?1920:1350;if(cv.height!==H){cv.width=W;cv.height=H;}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.textBaseline='alphabetic';shadow();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(!LOOKS[S.look])S.look=TYPES[S.type].look;var R=rng(S.seed*7919+S.look.length*131+S.type.length*17);L=LOOKS[S.look];
   var t=TYPES[S.type],V=(S.seed-1)%(t.n||1);
-  var story=S.format==='story',top=story?200:56,sh=S.partners?(story?180:170):0,safe=story?220:0,y1=H-sh-safe-(S.partners?40:80);
+  var story=S.format==='story',top=story?200:56,sh=S.partners?(story?180:170):0,safe=story?220:0,y1=H-sh-safe-(S.partners?40:80),stk=stickerOn()&&!S.f._none,stY=0;
+  if(stk){stY=y1-150;y1-=270;}
   CB={x:70,w:W-140,align:'center'};
   L.bg(R);
   var P=S.f._none?null:t.poster(S.f,V);
@@ -1563,14 +1575,19 @@ function draw(){
   if(P&&P.custom){P.custom(top,y1);header(top);}
   else{header(top);
   if(P)stack(P.b,top+170,y1);else{setF(700,38,AR);ctx.fillStyle=L.fg;ctx.textAlign='center';ctx.fillText(S.f._none||'',W/2,H/2);}}
+  if(stk){setF(900,64,BS);ctx.fillStyle=L.fg;ctx.textAlign='center';ctx.fillText('JETZT ANMELDEN  ↓',W/2,stY-34);}
+  linkUI(stk,stY);
   if(S.partners){strip(H-sh-safe,sh);if(safe){ctx.fillStyle='#f7f6f2';ctx.fillRect(0,H-safe,W,safe);setF(800,20,AR);ctx.fillStyle='#888';tracked('GOOD DARTS. GOOD PEOPLE.',W/2,H-safe+74,6,'center');}}
   caption();
 }
+function linkUI(stk,stY){var on=!!STK[S.type];$('lbox').hidden=!on;var z=$('stzone');z.hidden=!stk;if(!on)return;
+  $('slink').value=signLink();var d=signDate();$('slhint').textContent=d?'Führt direkt zur Anmeldung für '+dmy(d)+'. Klicks zählen in den Besucherzahlen unter Instagram.':'Führt zur Anmeldung auf der Startseite.';
+  $('stchkl').hidden=S.format!=='story';if(stk){var k=cv.clientWidth/W;z.style.top=(stY*k)+'px';z.style.height=(150*k)+'px';}}
 function fitGhost(t){setF(400,100,AN);var w=ctx.measureText(String(t).toUpperCase()).width;return 100*W*1.1/Math.max(1,w);}
 // Link zur Homepage: Adresse wird aus der Studio-Seite selbst abgeleitet (gilt automatisch auch nach dem Domain-Umzug), ?s=ig zählt den Besuch als Instagram
 function siteLink(){var a={comp:'#kontakt',masters:'#kontakt',sieger:'#masters',highlights:'#masters',rangliste:'#masters'}[S.type]||(/^ms_/.test(S.type)?'#masters':'');return location.origin+location.pathname.replace(/[^\/]*$/,'')+'?s=ig'+a;}
 function capLines(Lx){var lg=S.capLen!=='kurz';return Lx.filter(function(l){return lg||String(l).charAt(0)!=='~';}).map(function(l){l=String(l);return l.charAt(0)==='~'?l.slice(1):l;});}
-function caption(){var c=CAP[S.type];if(S.f._none||!c){$('caption').value='';return;}var r=c(S.f,CR()),Lx=capLines(r[0]);Lx.push('','🔗 '+siteLink().replace(/^https?:\/\//,''));Lx.push('',r[1].slice(0,5).join(' '));$('caption').value=Lx.join('\n').replace(/\n{3,}/g,'\n\n');}
+function caption(){var c=CAP[S.type];if(S.f._none||!c){$('caption').value='';return;}var r=c(S.f,CR()),Lx=capLines(r[0]);Lx.push('','🔗 '+(STK[S.type]?'Anmeldung: '+signLink():siteLink()).replace(/^https?:\/\//,''));Lx.push('',r[1].slice(0,5).join(' '));$('caption').value=Lx.join('\n').replace(/\n{3,}/g,'\n\n');}
 
 // ---------- Speichern / Teilen ----------
 function fname(){return 'CDA_'+S.type+'_'+S.look+'_'+(S.f._md?S.f._md.date:S.f._date||today())+'_'+S.format+'.png';}
@@ -1578,6 +1595,9 @@ $('dl').onclick=function(){cv.toBlob(function(b){var a=document.createElement('a
 try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})){var sh=$('share');sh.hidden=false;sh.onclick=function(){cv.toBlob(function(b){navigator.share({files:[new File([b],fname(),{type:'image/png'})],text:$('caption').value}).catch(function(){});},'image/png');};}}catch(e){}
 $('copy').onclick=function(){var t=$('caption');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){t.select();document.execCommand('copy');}).then(function(){$('copy').textContent='Kopiert ✓';setTimeout(function(){$('copy').textContent='Text kopieren';},1500);});};
 $('recap').onclick=function(){S.capSeed++;caption();};
+$('slcopy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText($('slink').value):Promise.reject()).then(function(){b.textContent='Kopiert ✓';setTimeout(function(){b.textContent='Link kopieren';},1500);},function(){prompt('Kopieren:',$('slink').value);});};
+$('sltcopy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText($('sltxt').value):Promise.reject()).then(function(){b.textContent='Kopiert ✓';setTimeout(function(){b.textContent='Text kopieren';},1500);},function(){});};
+$('stchk').onchange=function(){draw();};window.addEventListener('resize',function(){if(STK[S.type])draw();});
 $('addbun').onclick=addToBundle;
 $('caplen').onclick=function(){S.capLen=S.capLen==='kurz'?'lang':'kurz';this.textContent=S.capLen==='kurz'?'Ausführlicher':'Kürzer';caption();};
 $('variant').onclick=function(){S.seed++;draw();};
