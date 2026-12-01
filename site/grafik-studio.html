@@ -90,6 +90,7 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
 .gkeep{display:flex;align-items:center;gap:8px;justify-content:center;font-size:14px;color:var(--mute);margin:4px 0 2px}.gkeep input{width:18px;height:18px;margin:0;accent-color:#0CA12D}
 .box h3.sub{font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .madd{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.madd input{flex:1 1 220px;min-width:0}.madd input,.mrow select,.madd select{background:#0f1311;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:600 15px Archivo,Arial,sans-serif;color-scheme:dark}.mlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}.mrow .mn{flex:1 1 180px;font-weight:700}.mrow select{padding:6px 8px;font-size:14px}.mrow .btn{padding:6px 10px;font-size:13px}.mrow.off .mn{opacity:.5;text-decoration:line-through}.mcount{font-size:14px;color:var(--mute);font-weight:600}.mdiff{border-color:#E6B43A}.mdiff ul{margin:8px 0 14px;padding-left:1.2em;line-height:1.6}
+.ap-fmt{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:2px}.ap-fmt.story{background:#3a2a52;color:#e3d3ff}.ap-fmt.feed{background:#173a22;color:#9ff0b6}
 </style>
 
 <header class="top">
@@ -543,6 +544,7 @@ function finalsDate(year){var c=cdaCalendar(year).filter(function(e){return e.mo
 function msYear(){var y=+today().slice(0,4);if(y<2027)return 2027;var fd=finalsDate(y);return fd&&today()>fd?y+1:y;}
 function msDates(y){return cdaCalendar(y).filter(function(e){return e.mode==='m501'||e.mode==='finals';});}
 function daysTo(iso){return Math.round((new Date(iso+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);}
+function anyDates(){return upcoming().filter(function(e){return e.mode!=='finals';}).slice(0,10);}
 function compDates(masters){return upcoming().filter(function(e){return masters?e.mode==='m501':(e.mode!=='m501'&&e.mode!=='finals');}).slice(0,10);}
 
 // ---------- Liga-Daten ----------
@@ -773,7 +775,69 @@ var LOOKS={
         ctx.fillStyle=R()<.15?'rgba(227,2,18,.85)':R()<.5?'rgba(255,255,255,.3)':'rgba(43,198,83,.8)';ctx.fill();}ctx.restore();
       // Kern dunkel für die Schrift
       var g=ctx.createRadialGradient(cx,cy,0,cx,cy,H*.55);g.addColorStop(0,'rgba(3,10,6,.9)');g.addColorStop(.55,'rgba(3,10,6,.55)');g.addColorStop(1,'rgba(3,10,6,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-      ctx.fillStyle=vgrad(0,H,['rgba(0,0,0,.1)','rgba(0,0,0,.25)','rgba(0,0,0,.25)','rgba(0,0,0,.1)']);ctx.fillRect(0,0,W,H);grain(R,.02);vignette(.5);}}
+      ctx.fillStyle=vgrad(0,H,['rgba(0,0,0,.1)','rgba(0,0,0,.25)','rgba(0,0,0,.25)','rgba(0,0,0,.1)']);ctx.fillRect(0,0,W,H);grain(R,.02);vignette(.5);}},
+  kneipe:{label:'Neon-Kneipe',sw:'radial-gradient(circle at 70% 35%,transparent 0 18%,#2BC653 19% 21%,transparent 22%),linear-gradient(#1a1210,#0b0807)',dark:true,fg:'#fff',mute:'#cbbfb6',acc:'#2BC653',num:['#ffffff','#f3fff6','#c9f5d6'],glow:'#2BC653',head:BS,hw:900,slant:.08,
+    bg:function(R){ctx.fillStyle='#120c0a';ctx.fillRect(0,0,W,H);
+      // Ziegelwand
+      var bh=46,bw=128;for(var y=0;y<H;y+=bh){var off=(y/bh)%2?bw/2:0;for(var x=-bw;x<W+bw;x+=bw){var v=20+Math.floor(R()*16);ctx.fillStyle='rgb('+(v+16)+','+(v+2)+','+(v-4)+')';ctx.fillRect(x+off+3,y+3,bw-6,bh-6);}}
+      ctx.fillStyle=vgrad(0,H,['rgba(8,5,4,.55)','rgba(8,5,4,.35)','rgba(8,5,4,.75)']);ctx.fillRect(0,0,W,H);
+      // Neon: Dartscheiben-Ringe und ein Pfeil
+      var neon=function(col,draw){ctx.save();ctx.strokeStyle=col;ctx.shadowColor=col;ctx.lineCap='round';[[26,60,.35],[14,30,.6],[6,10,1]].forEach(function(q){ctx.lineWidth=q[0];ctx.shadowBlur=q[1];ctx.globalAlpha=q[2];draw();});ctx.lineWidth=3;ctx.shadowBlur=0;ctx.globalAlpha=.9;ctx.strokeStyle='#ffffff';draw();ctx.restore();};
+      var cx=W*(R()<.5?.82:.18),cy=H*(.2+R()*.12),r=210+R()*60;
+      neon('#2BC653',function(){ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,r*.55,0,7);ctx.stroke();});
+      neon('#ff2a3a',function(){ctx.beginPath();ctx.arc(cx,cy,r*.12,0,7);ctx.stroke();ctx.beginPath();var a=-.7,sx=cx+Math.cos(a)*r*1.6,sy=cy+Math.sin(a)*r*1.6;ctx.moveTo(cx+Math.cos(a)*r*.2,cy+Math.sin(a)*r*.2);ctx.lineTo(sx,sy);ctx.stroke();});
+      glow(cx,cy,r*2.2,'#2BC653',.16);glow(W*.5,H*.95,W*.7,'#ff2a3a',.12);grain(R,.03);vignette(.7);}},
+  kreide:{label:'Kreidetafel',sw:'linear-gradient(135deg,#6b4a2b 0 8%,#24352b 8% 92%,#6b4a2b 92%)',dark:true,fg:'#f4f1e8',mute:'#c9cfc6',acc:'#f3d36b',accInk:'#1d2a22',num:['#ffffff','#f1efe6','#d6d8cf'],glow:'#ffffff',head:BS,hw:800,slant:0,
+    bg:function(R){ctx.fillStyle='#22332a';ctx.fillRect(0,0,W,H);
+      // Wischspuren
+      for(var i=0;i<26;i++){ctx.save();ctx.translate(R()*W,R()*H);ctx.rotate((R()-.5)*.6);ctx.scale(1,.35);glow(0,0,180+R()*260,'#ffffff',.035+R()*.03);ctx.restore();}
+      // Kreide-Notizen: Strichlisten und Rest-Zahlen
+      ctx.save();ctx.globalAlpha=.10;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.lineCap='round';
+      for(var t=0;t<5;t++){var tx=W*.62+R()*W*.3,ty=H*(.08+t*.19)+R()*40;for(var k=0;k<4;k++){ctx.beginPath();ctx.moveTo(tx+k*18,ty);ctx.lineTo(tx+k*18+4,ty+70);ctx.stroke();}ctx.beginPath();ctx.moveTo(tx-10,ty+52);ctx.lineTo(tx+72,ty+14);ctx.stroke();}
+      ctx.fillStyle='#ffffff';setF(400,96,AN);ctx.textAlign='left';[501,441,301,180,121,40].forEach(function(n,j){ctx.fillText(n,W*.06+(j%2)*W*.2,H*(.12+j*.15));if(j<5){ctx.beginPath();ctx.moveTo(W*.05+(j%2)*W*.2,H*(.12+j*.15)-30);ctx.lineTo(W*.05+(j%2)*W*.2+190,H*(.12+j*.15)-40);ctx.stroke();}});ctx.restore();
+      ctx.fillStyle=vgrad(0,H,['rgba(20,32,26,.55)','rgba(20,32,26,.78)','rgba(20,32,26,.6)']);ctx.fillRect(0,0,W,H);
+      // Holzrahmen
+      var f=26;ctx.fillStyle=hgrad(0,W,['#5a3c22','#7a5532','#5a3c22']);ctx.fillRect(0,0,W,f);ctx.fillRect(0,H-f,W,f);ctx.fillStyle=vgrad(0,H,['#5a3c22','#7a5532','#5a3c22']);ctx.fillRect(0,0,f,H);ctx.fillRect(W-f,0,f,H);
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(f,f,W-2*f,6);grain(R,.035);}},
+  retro:{label:'Retro',sw:'repeating-conic-gradient(from 0deg at 50% 110%,#f0e2c2 0 6deg,#e8d3a8 6deg 12deg)',dark:false,fg:'#1a1410',mute:'#5e4f3d',acc:RED,num:['#1a1410','#2b221a','#4a3d2e'],glow:'#000000',head:AN,hw:400,slant:.04,
+    bg:function(R){ctx.fillStyle='#f1e4c6';ctx.fillRect(0,0,W,H);
+      // Sonnenstrahlen von unten
+      ctx.save();ctx.translate(W/2,H*1.08);for(var i=0;i<36;i++){var a=i*Math.PI*2/36;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,H*1.4,a,a+Math.PI/36);ctx.closePath();ctx.fillStyle='rgba(196,160,96,.22)';ctx.fill();}ctx.restore();
+      // Rasterpunkte oben rechts
+      for(var y=0;y<H*.45;y+=26)for(var x=W*.45;x<W;x+=26){var d=Math.max(0,1-Math.hypot(x-W,y)/(W*.6));if(d>0){ctx.fillStyle='rgba(227,2,18,.28)';ctx.beginPath();ctx.arc(x,y,d*9,0,7);ctx.fill();}}
+      // Bänder unten
+      [[RED,0],['#f1e4c6',1],[GREEN,2]].forEach(function(b){ctx.fillStyle=b[0];ctx.fillRect(0,H-90+b[1]*24,W,b[1]===1?8:22);});
+      ctx.fillStyle='rgba(241,228,198,.55)';ctx.fillRect(0,H*.1,W,H*.7);grain(R,.04);}},
+  magazin:{label:'Magazin',sw:'linear-gradient(180deg,#E30212 0 22%,#fafaf7 22%)',dark:false,fg:INK,mute:'#5a5d5b',acc:RED,num:[INK,'#232625','#454948'],glow:'#000000',head:BS,hw:900,slant:0,
+    bg:function(R){ctx.fillStyle='#fafaf7';ctx.fillRect(0,0,W,H);
+      // Kopfleiste wie ein Magazin-Cover
+      ctx.fillStyle=RED;ctx.fillRect(0,0,W,22);ctx.fillStyle=INK;ctx.fillRect(0,22,W,4);
+      ghost(pick(R,['DARTS','180','CDA','501','BULL']),W*.5,H*.66,H*.48,INK,.05,AN,'center',0);
+      // feine Linien und Seitenzahl-Optik
+      ctx.fillStyle='rgba(17,19,18,.14)';for(var i=0;i<6;i++)ctx.fillRect(W*.06,H*(.88+i*.012),W*(.2+R()*.25),3);
+      ctx.fillStyle=GREEN;ctx.fillRect(W-60,H*.3,14,H*.22);ctx.fillStyle=RED;ctx.fillRect(W-60,H*.52,14,H*.08);
+      setF(800,22,AR);ctx.fillStyle='rgba(17,19,18,.45)';ctx.textAlign='right';ctx.fillText('CDA MAGAZIN · AUSGABE '+(1+Math.floor(R()*40)),W-60,H-40);ctx.textAlign='left';grain(R,.02);}},
+  flutlicht:{label:'Flutlicht',sw:'radial-gradient(circle at 25% 25%,#fff8 0 4%,transparent 5%),radial-gradient(circle at 70% 18%,#2BC65388 0 6%,transparent 7%),radial-gradient(circle at 55% 40%,#E3021288 0 5%,transparent 6%),#071010',dark:true,fg:'#fff',mute:'#b4c2c0',acc:GREEN,num:['#ffffff','#eef7f4','#b3cfc6'],glow:'#ffffff',head:BS,hw:900,slant:.1,
+    bg:function(R){ctx.fillStyle=vgrad(0,H,['#0b1716','#05090a']);ctx.fillRect(0,0,W,H);
+      // unscharfe Lichter (Bokeh) wie in einer Halle
+      for(var i=0;i<46;i++){var x=R()*W,y=R()*H*.6,r=30+R()*110,c=pick(R,['#ffffff','#ffe7b0',GREEN,RED,'#9fd8ff']);ctx.globalAlpha=.10+R()*.18;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1;glow(x,y,r*1.3,c,.08);}
+      // Lichtkegel der Flutlichter
+      beams(R,'#ffffff',3,.06);glow(W*.5,-H*.05,W*.9,'#dff6ff',.18);
+      ctx.fillStyle=vgrad(H*.35,H,['rgba(4,8,8,.2)','rgba(4,8,8,.82)']);ctx.fillRect(0,H*.35,W,H*.65);grain(R,.025);vignette(.6);}},
+  flights:{label:'Flights',sw:'repeating-linear-gradient(45deg,#0c0f0d 0 14px,#123d1f 14px 18px,#0c0f0d 18px 30px,#4a0b10 30px 34px)',dark:true,fg:'#fff',mute:'#b9c3bd',acc:GREEN,num:['#ffffff','#e8f2ec','#aebcb3'],glow:GREEN,head:AN,hw:400,slant:.08,
+    bg:function(R){ctx.fillStyle='#0b0e0c';ctx.fillRect(0,0,W,H);
+      // Muster aus Flights (Standardform) diagonal
+      var fl=function(x,y,s,rot,col,a){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(s*.55,-s*.5);ctx.lineTo(s,-s*.5);ctx.lineTo(s,s*.5);ctx.lineTo(s*.55,s*.5);ctx.closePath();ctx.fill();ctx.restore();};
+      var rot=-.78+(R()-.5)*.3;for(var y=-120;y<H+120;y+=150)for(var x=-120;x<W+120;x+=170){var k=((x+y)/10|0)%3;fl(x+((y/150|0)%2)*85,y,90,rot,k===0?GREEN:k===1?RED:'#ffffff',k===2?.05:.13);}
+      // zwei große Flights als Blickfang
+      fl(W*.78,H*.2,420,rot,GREEN,.35);fl(W*.9,H*.32,300,rot,RED,.3);
+      ctx.fillStyle=hgrad(0,W,['rgba(8,11,9,.92)','rgba(8,11,9,.72)','rgba(8,11,9,.25)']);ctx.fillRect(0,0,W,H);grain(R,.025);vignette(.6);}},
+  rotgruen:{label:'Rot / Grün',sw:'linear-gradient(115deg,#a3000e 0 50%,#087a22 50%)',dark:true,fg:'#fff',mute:'#f0d9d9',acc:'#ffffff',accInk:'#087a22',num:['#ffffff','#fff4f4','#ffd9dc'],glow:'#ffffff',head:AN,hw:400,slant:.06,
+    bg:function(R){var k=H*(.35+R()*.3);ctx.fillStyle='#a3000e';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#087a22';ctx.beginPath();ctx.moveTo(0,k+H*.25);ctx.lineTo(W,k-H*.25);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#0c0f0d';ctx.beginPath();ctx.moveTo(0,k+H*.25-14);ctx.lineTo(W,k-H*.25-14);ctx.lineTo(W,k-H*.25+14);ctx.lineTo(0,k+H*.25+14);ctx.closePath();ctx.fill();
+      dartboard(W*(R()<.5?.05:.95),k,H*.42,R()*Math.PI,R);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=vgrad(0,H,['rgba(0,0,0,.25)','rgba(0,0,0,.05)','rgba(0,0,0,.35)']);ctx.fillRect(0,0,W,H);grain(R,.03);vignette(.5);}},
 };
 
 // ================= Bausteine =================
@@ -1133,6 +1197,14 @@ var TYPES={
       var b=V===1?[C.label(f.kicker),C.head(f.title,200),C.sub(f.modus,28,{max:2}),C.date(f._date,{time:'20:00 UHR'}),big,C.names(n,{max:12}),C.tag(f.slogan)]
         :[C.label(f.kicker),C.date(f._date,{time:'20:00 UHR'}),C.head(f.title,160),C.sub(f.modus,28,{max:2}),C.kv(lines(f.list)),big,C.names(n,{max:12}),C.tag(f.slogan)];
       return img?{hero:[img,'right'],cb:'left',b:b}:{b:b};}},
+  anmstand:{g:'Competition',label:'Anmeldestand („Schon X dabei“)',look:'flutlicht',src:'anydate',n:2,story:true,fields:function(){var d=anyDates(),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Termin gefunden.'};S.pick=e.date;
+      var sg=SIGN[e.date]||[],n=sg.length,ms=e.mode==='m501',m=MODE[e.mode]||MODE.alt;
+      return{kicker:ms?'CDA Masters #'+e.no:'CDA Competition',title:n>1?'Schon '+n+' sind dabei':n===1?'Der Erste ist dabei':'Wer macht den Anfang?',sub:(e.mode==='alt'?'Competition':m[0])+' · Bismarck Bistro · 20 Uhr',names:sg.join('\n'),count:String(n),
+        slogan:n>=12?'Volle Boards – sei dabei!':'Noch Plätze frei – Anmelden in 3 Sekunden',_date:e.date,_note:'Anmeldungen kommen live aus der Datenbank – die Grafik am besten kurz vor dem Posten erstellen.'};},
+    poster:function(f,V){var nm=lines(f.names).map(function(a){return a[0];}),big=C.big(f.count||'0',f.count==='1'?'Anmeldung':'Anmeldungen',{h:V===1?260:200,rays:true});
+      var b=V===1?[C.label(f.kicker),C.date(f._date,{time:'20:00 UHR'}),big,C.head(f.title,150),C.names(nm,{max:16}),C.tag(f.slogan)]
+        :[C.label(f.kicker),C.head(f.title,170),C.sub(f.sub,28,{max:2}),C.date(f._date,{time:'20:00 UHR'}),C.names(nm,{max:16}),big,C.tag(f.slogan)];
+      return{b:b};}},
   masters:{g:'Competition',label:'Masters-Ankündigung (mit Pott)',look:'buehne',src:'mastersdate',n:2,fields:function(){var d=compDates(true),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Masters-Termin gefunden.'};S.pick=e.date;
       var y=+e.date.slice(0,4),pot=potFor(y),rk=mastersRanking(y),sg=SIGN[e.date]||[],fd=finalsDate(y),lead=rk[0];
       return{kicker:'CDA Masters #'+(e.no||''),kicker2:dow(e.date)+' · '+dmy(e.date)+' · 20:00 Uhr',title:'Masters #'+(e.no||''),pot:euro(pot),potlabel:pot?'im Masters-Pott':'Der Pott startet an diesem Abend',s1:'Anmeldungen|'+sg.length,s2:'Startgeld|15 €',s3:'Finals|'+(fd?dm(fd):''),
@@ -1167,7 +1239,7 @@ var TYPES={
         list:'Mitspielen|Jeden dritten Donnerstag ist Masters – '+MASTERS_PER_SEASON+' Abende pro Saison, jeder darf mitmachen.\nPunkte sammeln|5 fürs Dabeisein, 2 pro Spieler hinter dir, 1 pro Matchsieg, Bonus 10/6/3 für die Top 3.\nQualifizieren|Mindestens '+MIN_QUALI+' Abende spielen. Es zählen deine besten '+BEST_OF+' Ergebnisse.\nFinals|Die besten '+MAX_FINALS+' spielen '+(fd?'am '+dmy(fd)+' ':'')+'um den kompletten Masters-Pott.',slogan:'Jetzt anmelden – Link in der Bio'};},
     poster:function(f){return{b:[C.label(f.kicker2),C.head(f.title,S.format==='story'?200:160),C.steps(lines(f.list)),C.tag(f.slogan)]};}},
   ms_pot:{g:'Masters-Werbung',label:'Pott-Update',look:'sisal',src:'msyear',n:2,story:true,fields:function(){var y=+(S.pick||msYear());S.pick=String(y);var pot=potFor(y),n=seasonEvents(y,'m501').length,proj=MASTERS_PER_SEASON*15*POT_FEE;
-      return{_note:n?'':'Noch kein Masters-Abend gespielt – Betrag zeigt 0 €. Für die Werbung vor dem Start kannst du stattdessen die Hochrechnung eintragen.',kicker:'CDA Masters '+y,kicker2:'Nach '+n+' von '+MASTERS_PER_SEASON+' Abenden',title:'Der Pott wächst',pot:euro(pot),potlabel:n?'im Masters-Pott':'Hochrechnung: rund '+euro(proj)+' zum Saisonende',_pot:pot,slogan:'Jeder Abend legt '+POT_FEE+' € pro Spieler drauf'};},
+      var fm=msDates(y).filter(function(e){return e.mode==='m501';})[0];return{_note:n?'':'Vor dem Saisonstart zeigt die Grafik, wie der Pott wächst – ohne Hochrechnung. Ab dem ersten Masters-Abend steht hier der echte Betrag.',kicker:'CDA Masters '+y,kicker2:n?'Nach '+n+' von '+MASTERS_PER_SEASON+' Abenden':'Ab '+(fm?dmy(fm.date):'Januar'),title:n?'Der Pott wächst':'Dein Einsatz für den Pott',pot:n?euro(pot):POT_FEE+' €',potlabel:n?'im Masters-Pott':'pro Spieler und Abend – der Pott wächst mit jedem Masters-Abend',_pot:pot,slogan:'Jeder Abend legt '+POT_FEE+' € pro Spieler drauf'};},
     poster:function(f,V){var pv=+(String(f.pot||'0').replace(/[^\d]/g,''))||0;return{rays:true,b:[C.label(f.kicker2),V?null:C.head(f.title,140),C.big(f.pot,f.potlabel,{h:S.format==='story'?330:260,rays:V===1}),C.label('So wird ausgezahlt',{size:20}),C.payout(pv),C.tag(f.slogan)]};}},
   ms_count:{g:'Masters-Werbung',label:'Countdown',look:'arena',src:'cdtarget',n:2,story:true,fields:function(){var y=msYear(),d=msDates(y),nxt=d.filter(function(e){return e.mode==='m501'&&e.date>=today();})[0],fd=finalsDate(y),first=d.filter(function(e){return e.mode==='m501';})[0];
       var t=S.pick||'next',e=t==='finals'?{date:fd,mode:'finals'}:t==='first'?first:nxt||first;S.pick=t;if(!e)return{_none:'Kein Termin gefunden.'};var n=daysTo(e.date);
@@ -1514,7 +1586,7 @@ function buildSrc(){
   else if(t.src==='saison'){var n=matchdays().filter(played).length,nl=team().matchdays?'Spieltag':'Spiel';h+=teamSel()+'<label class="f">Vergleich nach dem … '+nl+' (beide Saisons zum gleichen Zeitpunkt)</label><select id="pick">'+Array.from({length:n},function(_,i){return opt(i+1,(i+1)+'. '+nl);}).join('')+'</select>';}
   else if(t.src==='opponent'){h+=teamSel()+'<label class="f">Gegner</label><select id="pick">'+(team().table||[]).filter(function(r){return !r.us;}).map(function(r){return opt(r.name,r.pos+'. '+r.name);}).join('')+'</select>';}
   else if(t.src==='crit'){h+=teamSel()+'<label class="f">Sortiert nach</label><select id="crit">'+[['avg','Average'],['single','Einzel-Bilanz'],['total','Gesamt-Bilanz']].map(function(c){return '<option value="'+c[0]+'"'+(S.crit===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select>';}
-  else if(t.src==='compdate'||t.src==='mastersdate'){h+='<label class="f">Termin</label><select id="pick">'+compDates(t.src==='mastersdate').map(function(e){return opt(e.date,dow(e.date).slice(0,2)+' '+dmy(e.date)+' · '+(MODE[e.mode]||MODE.alt)[0]+(e.no?' #'+e.no:''));}).join('')+'</select><p class="hint">Anmeldungen kommen live aus der Datenbank.</p>';}
+  else if(t.src==='compdate'||t.src==='mastersdate'||t.src==='anydate'){h+='<label class="f">Termin</label><select id="pick">'+(t.src==='anydate'?anyDates():compDates(t.src==='mastersdate')).map(function(e){return opt(e.date,dow(e.date).slice(0,2)+' '+dmy(e.date)+' · '+(MODE[e.mode]||MODE.alt)[0]+(e.no?' #'+e.no:''));}).join('')+'</select><p class="hint">Anmeldungen kommen live aus der Datenbank.</p>';}
   else if(t.src==='event'){h+=EVENTS.length?'<label class="f">Abend</label><select id="pick">'+EVENTS.map(function(e){return opt(e.date,dmy(e.date)+' · '+(MODE[e.mode]||MODE.alt)[0]);}).join('')+'</select>':'';}
   else if(t.src==='year'){var y0=Math.max(2027,+today().slice(0,4));h+='<label class="f">Saison</label><select id="pick">'+[y0,y0-1].filter(function(y){return y>=2027;}).map(function(y){return opt(y,String(y));}).join('')+'</select>';}
   else if(t.src==='msyear'){var y0=msYear();h+='<label class="f">Saison</label><select id="pick">'+[y0,y0+1].map(function(y){return opt(y,String(y));}).join('')+'</select><p class="hint">Am besten als Story posten – das Format ist schon auf 9:16 gestellt.</p>';}
@@ -1537,7 +1609,7 @@ function buildSrc(){
 }
 function refill(ov){
   var t=TYPES[S.type];
-  var pre=(t.src==='compdate'||t.src==='mastersdate')?(function(){var d=compDates(t.src==='mastersdate'),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];return e?signupsFor(e.date):Promise.resolve();})():Promise.resolve();
+  var pre=(t.src==='compdate'||t.src==='mastersdate'||t.src==='anydate')?(function(){var d=t.src==='anydate'?anyDates():compDates(t.src==='mastersdate'),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];return e?signupsFor(e.date):Promise.resolve();})():Promise.resolve();
   return pre.then(function(){
     S.f=ov?JSON.parse(JSON.stringify(ov)):(t.fields()||{});var h='';
     if(S.f._none)h+='<p class="note">'+esc(S.f._none)+'</p>';if(S.f._note)h+='<p class="note">'+esc(S.f._note)+'</p>';
@@ -1553,8 +1625,8 @@ function preload(){var f=S.f,imgs=[f.name,f.p1,f.p2,f.p3,f.foto].map(photoSrc);l
 var qd=0;function queueDraw(){cancelAnimationFrame(qd);qd=requestAnimationFrame(draw);}
 
 // ================= Zeichnen =================
-var STK={comp:1,masters:1,ms_aus:1,ms_how:1,ms_pot:1,ms_count:1,ms_fin:1,ms_kal:1};
-function signDate(){if(S.type==='comp'||S.type==='masters')return S.pick;if(/^ms_/.test(S.type)){var t=today(),n=compDates(true).filter(function(e){return e.date>=t;})[0];return n?n.date:null;}return null;}
+var STK={comp:1,masters:1,anmstand:1,ms_aus:1,ms_how:1,ms_pot:1,ms_count:1,ms_fin:1,ms_kal:1};
+function signDate(){if(S.type==='comp'||S.type==='masters'||S.type==='anmstand')return S.pick;if(/^ms_/.test(S.type)){var t=today(),n=compDates(true).filter(function(e){return e.date>=t;})[0];return n?n.date:null;}return null;}
 function signLink(){var d=signDate();return 'https://cda-ev.eu/?s=ig#kontakt'+(d?'/'+d:'');}
 function stickerOn(){return S.format==='story'&&STK[S.type]&&$('stchk').checked;}
 function draw(){
@@ -1754,36 +1826,44 @@ function apItems(){
   if(nc){add({id:'wa-'+nc.date,post:apAdd(nc.date,-1),icon:'💬',title:'WhatsApp-Einladung für Donnerstag',why:dmy(nc.date)+' · in die Vereinsgruppe',view:'w',wa:{date:nc.date,kind:'einladung'}});
     add({id:'wah-'+nc.date,post:nc.date,icon:'💬',title:'WhatsApp: „Heute Abend wird geworfen“',why:'Erinnerung am Spieltag, mittags',view:'w',wa:{date:nc.date,kind:'heute'}});
     if(!apPreMove())add({id:'comp-'+nc.date,post:apAdd(nc.date,-2),icon:'📢',title:(nc.mode==='m501'?'Masters-Ankündigung #'+nc.no:'Competition-Ankündigung'),why:dmy(nc.date),set:{type:nc.mode==='m501'?'masters':'comp',pick:nc.date}});}
-  // CDA Masters bewerben: Vorlauf vor dem Saisonstart, Pott-Updates während der Saison, Endspurt vor den Finals
+  // CDA Masters bewerben – nur Ausschreibung, Finals und jedes 4. Pott-Update als Beitrag, alles andere als Story
   if(!apPreMove())(function(){var y=msYear(),ms=msDates(y).filter(function(e){return e.mode==='m501';}),first=ms[0]&&ms[0].date,fd=finalsDate(y),Y=String(y);if(!first)return;
-    var M=function(id,post,icon,title,why,set){if(post>=apAdd(T,-3))add({id:'ms-'+id+'-'+y,post:post,icon:icon,title:title,why:why,set:set});};
+    var M=function(id,post,icon,title,why,set,fmt){if(post>=apAdd(T,-3))add({id:'ms-'+id+'-'+y,post:post,icon:icon,title:title,why:why,set:set,fmt:fmt});};
     if(T<first){
-      M('aus',apAdd(first,-42),'⭐','CDA Masters ausschreiben','Startschuss der Werbung: 16 Abende, Pott, Finals – Saisonstart '+dmy(first),{type:'ms_aus',pick:Y});
-      M('fin0',apAdd(first,-35),'🔥','Masters-Finals vorstellen','Worum es geht: der komplette Pott beim Finale am '+dmy(fd),{type:'ms_fin',pick:Y});
-      M('kal',apAdd(first,-24),'📅','Alle Masters-Termine '+y,'zum Speichern und Teilen – mit Kalender-Abo-Hinweis',{type:'ms_kal',pick:Y});
-      M('cd14',apAdd(first,-14),'⏳','Countdown: noch 14 Tage bis zu den Masters','als Story mit Link-Sticker zur Anmeldung',{type:'ms_count',pick:'first'});
-      M('cd7',apAdd(first,-7),'⏳','Countdown: noch 7 Tage','Story + Bitte ans Team, sie zu teilen',{type:'ms_count',pick:'first'});
-      M('cd1',apAdd(first,-1),'🚀','Morgen starten die CDA Masters','Story mit Link-Sticker zur Anmeldung',{type:'ms_count',pick:'first'});}
-    ms.forEach(function(e,i){if(e.date<T&&e.date>=apAdd(T,-5))M('pot'+(i+1),apAdd(e.date,2),'💰','Pott-Update nach Masters #'+(i+1),'der Pott wächst – zeigt, wofür es sich lohnt mitzuspielen',{type:'ms_pot',pick:Y});
-      if(i===7&&e.date<T)M('half',apAdd(e.date,4),'📈','Halbzeit: Wer ist auf Finals-Kurs?','8 von 16 Abenden gespielt – Qualifikation ab 5 Abenden, jetzt noch einsteigen',{type:'ms_pot',pick:Y});
-      if(i>0&&i%4===0&&e.date>T)M('kal'+i,apAdd(e.date,-6),'📅','Erinnerung: kommende Masters-Termine','alle restlichen Termine der Saison',{type:'ms_kal',pick:Y});});
-    if(fd&&T>=first){M('fin8',apAdd(fd,-56),'🔥','Finals-Ausschreibung','noch 8 Wochen – Qualifikation und Pott',{type:'ms_fin',pick:Y});
-      M('fin4',apAdd(fd,-28),'🔥','Finals: noch 4 Wochen','Qualifikationsstand, Pott und Format',{type:'ms_fin',pick:Y});
-      M('fcd7',apAdd(fd,-7),'⏳','Countdown zu den Masters-Finals','noch 7 Tage – Zuschauer einladen',{type:'ms_count',pick:'finals'});
-      M('fcd1',apAdd(fd,-1),'🏆','Morgen: Masters-Finals','Story mit Countdown, Ort und Uhrzeit',{type:'ms_count',pick:'finals'});}
+      M('aus',apAdd(first,-42),'⭐','CDA Masters ausschreiben','Startschuss: 16 Abende, Pott, Finals – Saisonstart '+dmy(first),{type:'ms_aus',pick:Y},'feed');
+      M('fin0',apAdd(first,-35),'🔥','Masters-Finals vorstellen','der komplette Pott beim Finale am '+dmy(fd),{type:'ms_fin',pick:Y},'feed');
+      M('how',apAdd(first,-30),'💡','So funktionieren die Masters','Punkte, Qualifikation, Pott – kurz erklärt',{type:'ms_how',pick:Y},'story');
+      M('kal',apAdd(first,-28),'📅','Alle Masters-Termine '+y,'zum Speichern – mit Hinweis aufs Kalender-Abo',{type:'ms_kal',pick:Y},'story');
+      M('pot0',apAdd(first,-21),'💰','Der Pott: 10 € pro Spieler und Abend','zeigt, wie der Pott wächst – ohne Hochrechnung',{type:'ms_pot',pick:Y},'story');
+      M('cd14',apAdd(first,-16),'⏳','Countdown zum Saisonstart','mit Countdown-Sticker („Erinnern“) und Link-Sticker',{type:'ms_count',pick:'first'},'story');
+      M('cd7',apAdd(first,-7),'⏳','Countdown: noch 7 Tage','Story + Bitte ans Team, sie zu teilen',{type:'ms_count',pick:'first'},'story');}
+    ms.forEach(function(e,i){
+      if(e.date<T&&e.date>=apAdd(T,-5))M('pot'+(i+1),apAdd(e.date,2),'💰','Pott-Update nach Masters #'+(i+1),(i+1)%4===0?'als Beitrag – der echte Betrag wirkt':'kurz als Story',{type:'ms_pot',pick:Y},(i+1)%4===0?'feed':'story');
+      if(i===7&&e.date<T)M('half',apAdd(e.date,4),'📈','Halbzeit: jetzt noch einsteigen','8 von 16 Abenden – Finals ab '+MIN_QUALI+' Abenden, es reicht noch',{type:'ms_pot',pick:Y},'story');
+      if(i>0&&i%4===0&&e.date>T)M('kal'+i,apAdd(e.date,-6),'📅','Kommende Masters-Termine','alle restlichen Termine der Saison',{type:'ms_kal',pick:Y},'story');});
+    if(fd&&T>=first){M('fin8',apAdd(fd,-56),'🔥','Finals-Ausschreibung','noch 8 Wochen – Qualifikation und Pott',{type:'ms_fin',pick:Y},'feed');
+      M('fin4',apAdd(fd,-28),'🔥','Finals: noch 4 Wochen','Pott und Format als Story',{type:'ms_fin',pick:Y},'story');
+      M('fcd7',apAdd(fd,-7),'⏳','Countdown zu den Masters-Finals','noch 7 Tage – Zuschauer einladen',{type:'ms_count',pick:'finals'},'story');
+      M('fcd1',apAdd(fd,-1),'🏆','Morgen: Masters-Finals','Story mit Countdown, Ort und Uhrzeit',{type:'ms_count',pick:'finals'},'story');}
   })();
+  // Anmeldestand am Vortag jedes Abends: „Schon X dabei“ zieht weitere Leute an
+  upcoming().filter(function(e){return e.mode!=='finals'&&e.date>T&&e.date<=apAdd(T,7);}).forEach(function(e){if(!apPreMove())add({id:'anm-'+e.date,post:apAdd(e.date,-1),icon:'👥',title:'Anmeldestand für '+dow(e.date)+' '+dmy(e.date).slice(0,6),why:'„Schon X dabei“ mit Namen – kurz vor dem Posten erstellen',set:{type:'anmstand',pick:e.date},fmt:'story'});});
   if(!apPreMove()&&ERF&&ERF.recent&&ERF.recent.awards&&ERF.recent.awards.length&&ERF.recent.date>=apAdd(T,-3))add({id:'abz-'+ERF.recent.date,post:apAdd(ERF.recent.date,1),icon:'🏅',title:'Neue Abzeichen vom '+dmy(ERF.recent.date).slice(0,6),why:ERF.recent.awards.length+' Abzeichen vergeben',set:{type:'abzeichen',pick:'recent'}});
   if(!apPreMove())EVENTS.filter(function(e){return e.date>=apAdd(T,-3);}).forEach(function(e){add({id:'sieg-'+e.date,post:apAdd(e.date,1),icon:'🥇',title:'Siegerehrung vom '+dmy(e.date),why:((e.summary.podium||[])[0]||{}).name||'',set:{type:'sieger',pick:e.date}});var hs=e.summary||{};if(hs.avg||hs.hf||hs.n180)add({id:'hl-'+e.date,post:apAdd(e.date,2),icon:'⚡',title:'Highlights vom '+dmy(e.date),why:[hs.avg?'Avg '+de(hs.avg.v)+' '+hs.avg.name:'',hs.hf?'Finish '+hs.hf.v:'',hs.n180?hs.n180+'× 180':''].filter(Boolean).join(' · '),set:{type:'highlights',pick:e.date}});});
   var seen={};return out.filter(function(o){if(seen[o.id])return false;seen[o.id]=1;return o.post<=apAdd(T,7);}).sort(function(a,b){return a.post<b.post?-1:a.post>b.post?1:0;});}
+function apHash(t){var h=7;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;}
+// Abwechslung: jeder Vorschlag bekommt einen eigenen Look (der Standard-Look der Vorlage ist nur einer von vielen)
+function apLook(id){var ks=Object.keys(LOOKS);return ks[apHash(id)%ks.length];}
 function apOpen(o){
   if(o.view==='w'){WA.date=o.wa.date;WA.kind=o.wa.kind;WA.seed=0;document.querySelector('#vtabs [data-view=w]').click();return;}
-  var s=o.set;S.type=s.type;if(s.team)S.team=s.team;S.pick=s.pick||null;if(s.month)S.month=s.month;if(s.crit)S.crit=s.crit;S.look=TYPES[S.type].look;
+  var s=o.set;S.type=s.type;if(s.team)S.team=s.team;S.pick=s.pick||null;if(s.month)S.month=s.month;if(s.crit)S.crit=s.crit;S.look=apLook(o.id);S.seed=1+apHash(o.id)%50;
+  if(o.fmt){S.format=o.fmt;seg($('formats'),[['feed','Beitrag 4:5'],['story','Story 9:16']],'format',draw);}
   document.querySelector('#vtabs [data-view=g]').click();buildTypeSelect();buildThemes();buildSrc();refill();window.scrollTo(0,0);}
 function apBadge(){var T=today(),dn=apDone(),n=apItems().filter(function(o){return o.post<=T&&!dn[o.id];}).length,b=document.querySelector('#vtabs [data-view=a]');if(b)b.innerHTML='Autopilot'+(n?' <span class="apn">'+n+'</span>':'');}
 function apView(){
   var el=$('apv'),T=today(),dn=apDone(),it=apItems(),open=it.filter(function(o){return !dn[o.id];}),done=it.filter(function(o){return dn[o.id];});
   var now=open.filter(function(o){return o.post<=T;}),later=open.filter(function(o){return o.post>T;});
-  var card=function(o,isDone){return '<div class="ap-it'+(isDone?' done':'')+'">'+(!isDone&&o.set?'<input type="checkbox" class="ap-cb" data-sel="'+esc(o.id)+'"'+(APSEL[o.id]?' checked':'')+' aria-label="für Sammelpost auswählen">':'<span class="ap-cb0"></span>')+'<span class="ap-ic">'+o.icon+'</span><div class="ap-tx"><b>'+esc(o.title)+'</b><span>'+esc(o.why||'')+'</span></div><div class="ap-bt">'+
+  var card=function(o,isDone){return '<div class="ap-it'+(isDone?' done':'')+'">'+(!isDone&&o.set?'<input type="checkbox" class="ap-cb" data-sel="'+esc(o.id)+'"'+(APSEL[o.id]?' checked':'')+' aria-label="für Sammelpost auswählen">':'<span class="ap-cb0"></span>')+'<span class="ap-ic">'+o.icon+'</span><div class="ap-tx"><b>'+esc(o.title)+(o.fmt?' <i class="ap-fmt '+o.fmt+'">'+(o.fmt==='story'?'Story':'Beitrag')+'</i>':'')+'</b><span>'+esc(o.why||'')+'</span></div><div class="ap-bt">'+
     (isDone?'<button type="button" class="pbtn" data-undo="'+esc(o.id)+'">Zurückholen</button>':'<button type="button" class="btn primary" data-open="'+esc(o.id)+'">'+(o.view==='w'?'Text öffnen':'Grafik öffnen')+'</button><button type="button" class="pbtn" data-done="'+esc(o.id)+'">✓ Erledigt</button>')+'</div></div>';};
   var days={};later.forEach(function(o){(days[o.post]=days[o.post]||[]).push(o);});
   Object.keys(APSEL).forEach(function(k){if(!open.some(function(o){return o.id===k;}))delete APSEL[k];});
