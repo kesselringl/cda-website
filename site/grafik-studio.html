@@ -1754,6 +1754,24 @@ function apItems(){
   if(nc){add({id:'wa-'+nc.date,post:apAdd(nc.date,-1),icon:'💬',title:'WhatsApp-Einladung für Donnerstag',why:dmy(nc.date)+' · in die Vereinsgruppe',view:'w',wa:{date:nc.date,kind:'einladung'}});
     add({id:'wah-'+nc.date,post:nc.date,icon:'💬',title:'WhatsApp: „Heute Abend wird geworfen“',why:'Erinnerung am Spieltag, mittags',view:'w',wa:{date:nc.date,kind:'heute'}});
     if(!apPreMove())add({id:'comp-'+nc.date,post:apAdd(nc.date,-2),icon:'📢',title:(nc.mode==='m501'?'Masters-Ankündigung #'+nc.no:'Competition-Ankündigung'),why:dmy(nc.date),set:{type:nc.mode==='m501'?'masters':'comp',pick:nc.date}});}
+  // CDA Masters bewerben: Vorlauf vor dem Saisonstart, Pott-Updates während der Saison, Endspurt vor den Finals
+  if(!apPreMove())(function(){var y=msYear(),ms=msDates(y).filter(function(e){return e.mode==='m501';}),first=ms[0]&&ms[0].date,fd=finalsDate(y),Y=String(y);if(!first)return;
+    var M=function(id,post,icon,title,why,set){if(post>=apAdd(T,-3))add({id:'ms-'+id+'-'+y,post:post,icon:icon,title:title,why:why,set:set});};
+    if(T<first){
+      M('aus',apAdd(first,-42),'⭐','CDA Masters ausschreiben','Startschuss der Werbung: 16 Abende, Pott, Finals – Saisonstart '+dmy(first),{type:'ms_aus',pick:Y});
+      M('fin0',apAdd(first,-35),'🔥','Masters-Finals vorstellen','Worum es geht: der komplette Pott beim Finale am '+dmy(fd),{type:'ms_fin',pick:Y});
+      M('kal',apAdd(first,-24),'📅','Alle Masters-Termine '+y,'zum Speichern und Teilen – mit Kalender-Abo-Hinweis',{type:'ms_kal',pick:Y});
+      M('cd14',apAdd(first,-14),'⏳','Countdown: noch 14 Tage bis zu den Masters','als Story mit Link-Sticker zur Anmeldung',{type:'ms_count',pick:'first'});
+      M('cd7',apAdd(first,-7),'⏳','Countdown: noch 7 Tage','Story + Bitte ans Team, sie zu teilen',{type:'ms_count',pick:'first'});
+      M('cd1',apAdd(first,-1),'🚀','Morgen starten die CDA Masters','Story mit Link-Sticker zur Anmeldung',{type:'ms_count',pick:'first'});}
+    ms.forEach(function(e,i){if(e.date<T&&e.date>=apAdd(T,-5))M('pot'+(i+1),apAdd(e.date,2),'💰','Pott-Update nach Masters #'+(i+1),'der Pott wächst – zeigt, wofür es sich lohnt mitzuspielen',{type:'ms_pot',pick:Y});
+      if(i===7&&e.date<T)M('half',apAdd(e.date,4),'📈','Halbzeit: Wer ist auf Finals-Kurs?','8 von 16 Abenden gespielt – Qualifikation ab 5 Abenden, jetzt noch einsteigen',{type:'ms_pot',pick:Y});
+      if(i>0&&i%4===0&&e.date>T)M('kal'+i,apAdd(e.date,-6),'📅','Erinnerung: kommende Masters-Termine','alle restlichen Termine der Saison',{type:'ms_kal',pick:Y});});
+    if(fd&&T>=first){M('fin8',apAdd(fd,-56),'🔥','Finals-Ausschreibung','noch 8 Wochen – Qualifikation und Pott',{type:'ms_fin',pick:Y});
+      M('fin4',apAdd(fd,-28),'🔥','Finals: noch 4 Wochen','Qualifikationsstand, Pott und Format',{type:'ms_fin',pick:Y});
+      M('fcd7',apAdd(fd,-7),'⏳','Countdown zu den Masters-Finals','noch 7 Tage – Zuschauer einladen',{type:'ms_count',pick:'finals'});
+      M('fcd1',apAdd(fd,-1),'🏆','Morgen: Masters-Finals','Story mit Countdown, Ort und Uhrzeit',{type:'ms_count',pick:'finals'});}
+  })();
   if(!apPreMove()&&ERF&&ERF.recent&&ERF.recent.awards&&ERF.recent.awards.length&&ERF.recent.date>=apAdd(T,-3))add({id:'abz-'+ERF.recent.date,post:apAdd(ERF.recent.date,1),icon:'🏅',title:'Neue Abzeichen vom '+dmy(ERF.recent.date).slice(0,6),why:ERF.recent.awards.length+' Abzeichen vergeben',set:{type:'abzeichen',pick:'recent'}});
   if(!apPreMove())EVENTS.filter(function(e){return e.date>=apAdd(T,-3);}).forEach(function(e){add({id:'sieg-'+e.date,post:apAdd(e.date,1),icon:'🥇',title:'Siegerehrung vom '+dmy(e.date),why:((e.summary.podium||[])[0]||{}).name||'',set:{type:'sieger',pick:e.date}});var hs=e.summary||{};if(hs.avg||hs.hf||hs.n180)add({id:'hl-'+e.date,post:apAdd(e.date,2),icon:'⚡',title:'Highlights vom '+dmy(e.date),why:[hs.avg?'Avg '+de(hs.avg.v)+' '+hs.avg.name:'',hs.hf?'Finish '+hs.hf.v:'',hs.n180?hs.n180+'× 180':''].filter(Boolean).join(' · '),set:{type:'highlights',pick:e.date}});});
   var seen={};return out.filter(function(o){if(seen[o.id])return false;seen[o.id]=1;return o.post<=apAdd(T,7);}).sort(function(a,b){return a.post<b.post?-1:a.post>b.post?1:0;});}
