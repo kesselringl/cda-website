@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T10:22:13.836Z",
+ "updated": "2026-12-01T21:22:11.381Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-01T10:22:13.836Z",
+   "fetched": "2026-12-01T21:22:11.381Z",
    "table": [
     {
      "pos": 1,
@@ -464,30 +464,30 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-01T10:22:13.836Z",
+   "fetched": "2026-12-01T21:22:11.381Z",
    "table": [
     {
      "pos": 1,
      "name": "DJK Lechhausen II",
-     "played": 7,
-     "w": 6,
+     "played": 8,
+     "w": 7,
      "d": 1,
      "l": 0,
-     "sets": "52:18",
-     "legs": "177:96",
-     "points": "13:1",
+     "sets": "60:20",
+     "legs": "204:113",
+     "points": "15:1",
      "us": false
     },
     {
      "pos": 2,
      "name": "Clochard Darter Augsburg II",
-     "played": 6,
+     "played": 7,
      "w": 6,
-     "d": 0,
+     "d": 1,
      "l": 0,
-     "sets": "40:20",
-     "legs": "138:101",
-     "points": "12:0",
+     "sets": "45:25",
+     "legs": "159:119",
+     "points": "13:1",
      "us": true
     },
     {
@@ -505,13 +505,13 @@
     {
      "pos": 4,
      "name": "D.C. Warriors Peterswörth",
-     "played": 7,
+     "played": 8,
      "w": 4,
-     "d": 2,
+     "d": 3,
      "l": 1,
-     "sets": "45:25",
-     "legs": "157:117",
-     "points": "10:4",
+     "sets": "50:30",
+     "legs": "177:135",
+     "points": "11:5",
      "us": false
     },
     {
@@ -541,13 +541,13 @@
     {
      "pos": 7,
      "name": "DC River Darts",
-     "played": 7,
+     "played": 8,
      "w": 2,
-     "d": 2,
+     "d": 3,
      "l": 3,
-     "sets": "34:36",
-     "legs": "139:142",
-     "points": "6:8",
+     "sets": "39:41",
+     "legs": "157:163",
+     "points": "7:9",
      "us": false
     },
     {
@@ -565,25 +565,25 @@
     {
      "pos": 9,
      "name": "Flying Hobby Darters Rennertshofen",
-     "played": 7,
+     "played": 8,
      "w": 2,
-     "d": 0,
+     "d": 1,
      "l": 5,
-     "sets": "29:41",
-     "legs": "129:152",
-     "points": "4:10",
+     "sets": "34:46",
+     "legs": "147:172",
+     "points": "5:11",
      "us": false
     },
     {
      "pos": 10,
      "name": "SV Steingriff II",
-     "played": 7,
+     "played": 8,
      "w": 1,
      "d": 1,
-     "l": 5,
-     "sets": "24:46",
-     "legs": "115:163",
-     "points": "3:11",
+     "l": 6,
+     "sets": "26:54",
+     "legs": "132:190",
+     "points": "3:13",
      "us": false
     },
     {
@@ -686,7 +686,7 @@
      "moved": false,
      "home": "DC River Darts",
      "away": "Clochard Darter Augsburg II",
-     "score": null,
+     "score": "5:5",
      "venue": "Josis Billard Lounge"
     },
     {
@@ -872,9 +872,14 @@
      "single": "0:2"
     },
     {
-     "name": "Claus Mader",
+     "name": "Simon Schmidbaur",
      "games": 1,
-     "single": "2:0"
+     "single": "0:2"
+    },
+    {
+     "name": "Claus Mader",
+     "games": 2,
+     "single": "4:0"
     },
     {
      "name": "Sancha Koal",
@@ -888,13 +893,13 @@
     },
     {
      "name": "Leo Hörmann",
-     "games": 2,
-     "single": "3:1"
+     "games": 3,
+     "single": "4:2"
     },
     {
      "name": "Ewald Lautenschlager",
-     "games": 6,
-     "single": "5:7"
+     "games": 7,
+     "single": "6:8"
     },
     {
      "name": "Dominik Thoma",
@@ -913,7 +918,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-01T10:22:13.836Z",
+   "fetched": "2026-12-01T21:22:11.381Z",
    "table": [
     {
      "pos": 1,
@@ -929,6 +934,18 @@
     },
     {
      "pos": 2,
+     "name": "Pegasus Darter II",
+     "played": 7,
+     "w": 5,
+     "d": 2,
+     "l": 0,
+     "sets": "46:24",
+     "legs": "165:115",
+     "points": "12:2",
+     "us": false
+    },
+    {
+     "pos": 3,
      "name": "Rabbits Lechfeld",
      "played": 6,
      "w": 5,
@@ -937,18 +954,6 @@
      "sets": "44:16",
      "legs": "149:72",
      "points": "11:1",
-     "us": false
-    },
-    {
-     "pos": 3,
-     "name": "Pegasus Darter II",
-     "played": 6,
-     "w": 4,
-     "d": 2,
-     "l": 0,
-     "sets": "37:23",
-     "legs": "136:107",
-     "points": "10:2",
      "us": false
     },
     {
@@ -1025,18 +1030,6 @@
     },
     {
      "pos": 10,
-     "name": "DC Bavarian Knights Hurlach II",
-     "played": 7,
-     "w": 1,
-     "d": 0,
-     "l": 6,
-     "sets": "19:51",
-     "legs": "96:174",
-     "points": "2:12",
-     "us": false
-    },
-    {
-     "pos": 11,
      "name": "DJK Lechhausen VI",
      "played": 7,
      "w": 1,
@@ -1045,6 +1038,18 @@
      "sets": "14:56",
      "legs": "66:179",
      "points": "2:12",
+     "us": false
+    },
+    {
+     "pos": 11,
+     "name": "DC Bavarian Knights Hurlach II",
+     "played": 8,
+     "w": 1,
+     "d": 0,
+     "l": 7,
+     "sets": "20:60",
+     "legs": "104:203",
+     "points": "2:14",
      "us": false
     }
    ],
@@ -1308,7 +1313,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-01T10:22:13.836Z",
+   "fetched": "2026-12-01T21:22:11.381Z",
    "table": [
     {
      "pos": 1,
