@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T21:22:11.381Z",
+ "updated": "2026-12-02T06:16:47.504Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-01T21:22:11.381Z",
+   "fetched": "2026-12-02T06:16:47.504Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-01T21:22:11.381Z",
+   "fetched": "2026-12-02T06:16:47.504Z",
    "table": [
     {
      "pos": 1,
@@ -918,10 +918,22 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-01T21:22:11.381Z",
+   "fetched": "2026-12-02T06:16:47.504Z",
    "table": [
     {
      "pos": 1,
+     "name": "Rabbits Lechfeld",
+     "played": 7,
+     "w": 6,
+     "d": 1,
+     "l": 0,
+     "sets": "52:18",
+     "legs": "175:84",
+     "points": "13:1",
+     "us": false
+    },
+    {
+     "pos": 2,
      "name": "Foxvalley DC",
      "played": 7,
      "w": 6,
@@ -933,7 +945,7 @@
      "us": false
     },
     {
-     "pos": 2,
+     "pos": 3,
      "name": "Pegasus Darter II",
      "played": 7,
      "w": 5,
@@ -942,18 +954,6 @@
      "sets": "46:24",
      "legs": "165:115",
      "points": "12:2",
-     "us": false
-    },
-    {
-     "pos": 3,
-     "name": "Rabbits Lechfeld",
-     "played": 6,
-     "w": 5,
-     "d": 1,
-     "l": 0,
-     "sets": "44:16",
-     "legs": "149:72",
-     "points": "11:1",
      "us": false
     },
     {
@@ -971,13 +971,13 @@
     {
      "pos": 5,
      "name": "Clochard Darter Augsburg III",
-     "played": 6,
+     "played": 7,
      "w": 3,
      "d": 1,
-     "l": 2,
-     "sets": "33:27",
-     "legs": "129:111",
-     "points": "7:5",
+     "l": 3,
+     "sets": "35:35",
+     "legs": "141:137",
+     "points": "7:7",
      "us": true
     },
     {
@@ -1128,7 +1128,7 @@
      "moved": false,
      "home": "Clochard Darter Augsburg III",
      "away": "Rabbits Lechfeld",
-     "score": null,
+     "score": "2:8",
      "venue": "Bismarck Bistro"
     },
     {
@@ -1283,18 +1283,18 @@
     },
     {
      "name": "Carola Wüstner",
-     "games": 4,
-     "single": "4:2"
+     "games": 5,
+     "single": "4:4"
     },
     {
      "name": "Robert Strehl",
-     "games": 6,
-     "single": "8:4"
+     "games": 7,
+     "single": "8:6"
     },
     {
      "name": "Markus Ziegler",
-     "games": 5,
-     "single": "8:2"
+     "games": 6,
+     "single": "8:4"
     },
     {
      "name": "Simon Schmidbaur",
@@ -1303,8 +1303,8 @@
     },
     {
      "name": "Dennis Mandl",
-     "games": 6,
-     "single": "4:8"
+     "games": 7,
+     "single": "6:8"
     }
    ]
   },
@@ -1313,7 +1313,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-01T21:22:11.381Z",
+   "fetched": "2026-12-02T06:16:47.504Z",
    "table": [
     {
      "pos": 1,
@@ -1329,6 +1329,18 @@
     },
     {
      "pos": 2,
+     "name": "D´Augschburger III",
+     "played": 7,
+     "w": 5,
+     "d": 1,
+     "l": 1,
+     "sets": "48:22",
+     "legs": "168:108",
+     "points": "11:3",
+     "us": false
+    },
+    {
+     "pos": 3,
      "name": "Grüne Eiche Schönbach IV",
      "played": 5,
      "w": 5,
@@ -1340,7 +1352,7 @@
      "us": false
     },
     {
-     "pos": 3,
+     "pos": 4,
      "name": "SC Oberbernbach II",
      "played": 6,
      "w": 5,
@@ -1349,18 +1361,6 @@
      "sets": "38:22",
      "legs": "129:96",
      "points": "10:2",
-     "us": false
-    },
-    {
-     "pos": 4,
-     "name": "D´Augschburger III",
-     "played": 6,
-     "w": 4,
-     "d": 1,
-     "l": 1,
-     "sets": "40:20",
-     "legs": "143:95",
-     "points": "9:3",
      "us": false
     },
     {
@@ -1402,13 +1402,13 @@
     {
      "pos": 8,
      "name": "TSV Pöttmes III",
-     "played": 6,
+     "played": 7,
      "w": 1,
      "d": 1,
-     "l": 4,
-     "sets": "17:43",
-     "legs": "76:151",
-     "points": "3:9",
+     "l": 5,
+     "sets": "19:51",
+     "legs": "89:176",
+     "points": "3:11",
      "us": false
     },
     {
