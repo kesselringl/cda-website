@@ -1822,7 +1822,7 @@ a.up-go{display:inline-block}
     var ev=[];
     if(LIVE&&LIVE.teams)['1','2','3','4'].forEach(function(k){var t=LIVE.teams[k];if(!t)return;var g=teamGames(t).filter(function(x){return !x.score&&x.date>=todayStr;}).sort(function(x,y){return x.date<y.date?-1:1;})[0];
       if(g)ev.push({date:g.date,k:k,html:'<a class="up-row" href="'+(k==='1'?'#saison':'#teams')+'">'+tile(g.date,k==='1'?'red':'dark')+'<span class="up-tx"><span class="up-kind">'+esc(t.label||'CDA '+k)+(g.homeDay||g.home?' · Heimspiel':' · Auswärts')+'</span><b>'+(g.home?'gegen ':'bei ')+esc(g.opp)+'</b><span class="up-sub">'+(g.time?g.time+' Uhr · ':'')+esc(String(t.league||'').replace('3K WINMAU ',''))+'</span></span></a>'});});
-    if(preRL)ev.push({date:'2027-01-07',k:'m',html:'<a class="up-row" href="#masters">'+tile('2027-01-07','gold')+'<span class="up-tx"><span class="up-kind">Neu · CDA Masters</span><b>Start der Masters-Saison</b><span class="up-sub">Rangliste, Preisgeld und Finals</span></span></a>'});
+    if(preRL)ev.push({date:'2027-01-14',k:'m',html:'<a class="up-row" href="#masters">'+tile('2027-01-14','gold')+'<span class="up-tx"><span class="up-kind">Neu · CDA Masters</span><b>Erster Masters-Abend</b><span class="up-sub">Rangliste, Preisgeld und Finals</span></span></a>'});
     ev.sort(function(x,y){return x.date<y.date?-1:1;});
     // CDA I und (bis Januar) der Masters-Start immer dabei, dazu der nächste Termin der anderen Teams
     var pick=ev.filter(function(x){return x.k==='1'||x.k==='m';}).slice(0,2).concat(ev.filter(function(x){return x.k!=='1'&&x.k!=='m';}).slice(0,preRL?1:2)).sort(function(x,y){return x.date<y.date?-1:1;});
@@ -1990,7 +1990,9 @@ a.up-go{display:inline-block}
   });
   // Direktlink aus WhatsApp: …#kontakt/2027-01-14
   (function(){var m=/^#(?:kontakt|anmelden)\/(\d{4}-\d{2}-\d{2})/.exec(location.hash);if(m){FOCUS=m[1];}})();
-  renderMe();load().then(function(){if(FOCUS){var el=document.getElementById('su-'+FOCUS)||document.getElementById('kontakt');if(el)el.scrollIntoView({block:'center'});}});
+  renderMe();load().then(function(){if(FOCUS){var el=document.getElementById('su-'+FOCUS);if(el)el.scrollIntoView({block:'center'});else{el=document.getElementById('kontakt');if(el)el.scrollIntoView({block:'start'});}}});
+  // auch bei Links innerhalb der Seite (z. B. „Jetzt anmelden →“ auf der Startseite) zur Anmeldung springen
+  window.addEventListener('hashchange',function(){var m=/^#(?:kontakt|anmelden)\/(\d{4}-\d{2}-\d{2})/.exec(location.hash);if(!m)return;FOCUS=m[1];try{renderMe();}catch(e){}setTimeout(function(){var el=document.getElementById('su-'+FOCUS);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});else{el=document.getElementById('kontakt');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}},60);});
 
 
   // Kalender-Abos: webcal-Link (iPhone/Mac), Google-Kalender, Link kopieren – Pfad passt sich der Domain an
