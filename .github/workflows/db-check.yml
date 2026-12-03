@@ -6,4 +6,17 @@ jobs:
     steps:
       - run: |
           K=sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd
-          curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/players?select=id,name,team,active&order=id" -H "apikey: $K" | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d));[print(x) for x in d]"
+          curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/events?date=eq.2026-12-03&select=*" -H "apikey: $K" > ev.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('ev.json'))
+          print(type(x), len(x))
+          for e in x:
+            print({k:(v if not isinstance(v,(dict,list)) else type(v).__name__) for k,v in e.items()})
+            for k,v in e.items():
+              if isinstance(v,dict) and 'matches' in v:
+                ev=v
+                print('v',ev.get('v'),'date',ev.get('date'),'boards',ev.get('boards'),'phase',ev.get('phase'),'plan',{a:ev['plan'].get(a) for a in ('fko','q','g','adv')})
+                for m in ev['matches']:
+                  if m.get('kind')=='KO': print(m['id'],m['stage'],m['status'],'board',m.get('board'),'a',m.get('a'),'b',m.get('b'),'w',m.get('writer'),'from',m.get('fromA'),m.get('fromB'))
+          PY
