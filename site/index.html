@@ -2307,7 +2307,7 @@ section.livetop{padding:0;margin:0;min-height:0}
         (!ko&&EV.groups&&EV.groups.length?'<div class="lt-card"><h3>Gruppen · live</h3>'+groups()+'</div>':'')+
         (res.length?'<div class="lt-card"><h3>Gerade beendet</h3><ul class="lt-list">'+res.map(resRow).join('')+'</ul></div>':'')+'</div></div>';
     }
-    h+='<div class="lt-act"><a class="lt-btn" href="competition.html#live">'+(ko?'Turnierbaum & alle Tabellen':'Alle Tabellen & Statistik')+' →</a><a class="lt-btn g" href="#hero-title" onclick="document.querySelector(\'.hero\').scrollIntoView({behavior:\'smooth\'});return false;">Zur Startseite ↓</a><small>'+(done?'Endstand':'Aktualisiert sich automatisch')+'</small></div></div>';
+    h+='<div class="lt-act"><a class="lt-btn" href="competition.html#live">'+(ko?'Turnierbaum & alle Tabellen':'Alle Tabellen & Statistik')+' →</a><a class="lt-btn g" href="competition.html#live/stat">Match-Statistiken →</a><a class="lt-btn g" href="#hero-title" onclick="document.querySelector(\'.hero\').scrollIntoView({behavior:\'smooth\'});return false;">Zur Startseite ↓</a><small>'+(done?'Endstand':'Aktualisiert sich automatisch')+'</small></div></div>';
     box.innerHTML=h;box.hidden=false;document.body.classList.add('is-live');}
   poll();
 })();
