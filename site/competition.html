@@ -1568,7 +1568,7 @@ function liveFetch(force){
 function enterLive(){
   S.live=true;SV.date=realToday();TONIGHT=SV.date;S.checked={};SV.err='';
   return realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){
-    if(!row){var d=SV.date,m=d<'2027-01-07'?'c501':(calMode(d)||'c501');S.mode=MODES[m]?m:'c501';S.ev=newEv(S.mode,d,S.boards,d.slice(0,4));S.ev.test=d<'2027-01-07';SV.rev=0;}
+    if(!row){var d=SV.date,m=d<'2027-01-07'?'c501':(calMode(d)||'c501');S.mode=MODES[m]?m:'c501';S.ev=newEv(S.mode,d,S.boards,d.slice(0,4));S.ev.test=d<'2026-12-03';SV.rev=0;}
     S.sb.state='idle';render();
   }).catch(function(){SV.err='Keine Verbindung zur Datenbank';render();});
 }
@@ -1604,8 +1604,8 @@ function flush(){
 function syncBadge(){var sy=DOC.getElementById('sync');if(!sy)return;sy.hidden=!S.live;if(!S.live)return;
   var st=SV.err?'err':(SV.busy||SV.pending.length)?'busy':'ok';sy.className='sync '+st;
   sy.textContent=st==='err'?'⚠ '+SV.err:st==='busy'?'Speichert …':S.role==='spec'?'● Live':'✓ Gespeichert';}
-function testBox(){if(!S.live)return '';var forced=SV.date<'2027-01-07';
-  return '<p class="cap">'+(forced?'<b>Testabend:</b> Bis zum Neustart am 07.01.2027 zählen Abende nicht für die Rangliste.':'<button class="btn small'+(S.testMode?' on':'')+'" data-act="testtoggle" aria-pressed="'+S.testMode+'">'+(S.testMode?'✓ ':'')+'Testabend (zählt nicht)</button>')+'</p>';}
+function testBox(){if(!S.live)return '';var forced=SV.date<'2026-12-03';
+  return '<p class="cap">'+(forced?'<b>Testabend:</b> Abende vor dem 03.12.2026 zählen nicht.':'<button class="btn small'+(S.testMode?' on':'')+'" data-act="testtoggle" aria-pressed="'+S.testMode+'">'+(S.testMode?'✓ ':'')+'Testabend (zählt nicht)</button>')+'</p>';}
 /* Abgleich: alle paar Sekunden prüfen, ob ein anderes Gerät etwas gespeichert hat */
 if(!SITE)setInterval(function(){
   if(!S.live||SV.busy||SV.pending.length||document.hidden||!SV.date)return;
@@ -1848,7 +1848,7 @@ function viewLead(){
   var pd=ev.phase==='done'?podium(ev):null;
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
     '<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+(pd?'Sieger: '+partH(ev,pd[0].part):'Abend läuft')+'</h2><span class="muted num">'+done+' von '+total+' Matches gespielt · '+ev.plan.txt+' · '+legTxt(MD(ev),legsOf(ev),ev.plan)+'</span></div>'+
-    '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht für die Rangliste)':' und in die Saison übernommen')+'</span>':pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
+    '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht)':' und in die Statistik übernommen')+'</span>'+(ev.test&&S.live&&S.role==='lead'?' <button class="btn small primary" data-act="mkreal">Doch als echten Abend werten (Statistik &amp; Ruhmeshalle)</button>':''):pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
     (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+lateBar(ev)+
     '<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b,true);}).join('')+'</div>'+
     '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'<p class="muted" style="font-size:.82rem;margin:10px 0 0">Wird ein Board frei, kommt automatisch das nächste Match drauf. Schreiber ist der Verlierer des letzten Matches am Board.</p></section>'+
@@ -2198,6 +2198,7 @@ function doAct(t,a,b){
   else if(a==='sbcopy'){var tx=waText(sbNext());try{navigator.clipboard.writeText(tx);t.textContent='Kopiert ✓';}catch(x){prompt('Text:',tx);}return 'stop';}
   else if(a==='sbtake'){var dL=sbNames(t.getAttribute('data-date'));dL.forEach(function(x){var p=ckPlayers().filter(function(q){return q.name===x.name||q.name===x.name+' (Gast)';})[0];
       if(!p)p=S.live?liveGuest(x.name):P(x.guest?x.name+' (Gast)':x.name,45,'',1,.3,null);S.checked[p.id]=true;});}
+  else if(a==='mkreal'){if(S.role!=='lead'||!ev.archived)return 'stop';ev.test=false;}
   else if(a==='testtoggle'){S.testMode=!S.testMode;}
   else if(a==='watchsim'){S.live=false;S.ev=SIM_EV;S.role='spec';S.view='s-live';render();top();return 'stop';}
   else if(a==='fmt'){var ff=t.getAttribute('data-f');S.fmt=ff==='dko'||ff==='sko'?ff:'groups';}
@@ -2206,7 +2207,7 @@ function doAct(t,a,b){
   else if(a==='legadj'){var mdl=MODES[S.mode],idsL=ckPlayers().filter(function(p){return S.checked[p.id];}).length,cur=chooseLegs(mdl,mdl.doubles?Math.floor(idsL/2):idsL).L,kk=t.getAttribute('data-k');
     var cc={};for(var ck in cur)cc[ck]=cur[ck];cur=cc;cur[kk]=Math.max(1,Math.min(4,(cur[kk]||1)+(+t.getAttribute('data-d'))));S.legs.custom=cur;S.legs.auto=false;}
   else if(a==='start'){var nv=newEv(S.mode,TONIGHT,S.boards);var mdS=MODES[S.mode],nS=ckPlayers().filter(function(p){return S.checked[p.id];}).length;nv.legs=chooseLegs(mdS,mdS.doubles?Math.floor(nS/2):nS).L;nv.venueName=VENUES[S.venue]?VENUES[S.venue].name:'Eigener Spielort';S.ev=nv;S.input={};S.msg={};var lt={};Object.keys(S.late||{}).forEach(function(k){if(S.checked[k]&&S.late[k])lt[k]=1;});if(Object.keys(lt).length)nv.late=lt;S.late={};start(nv,ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}));
-    if(S.live){nv.season=nv.date.slice(0,4);nv.test=nv.date<'2027-01-07'||!!S.testMode;nv.roster={};nv.pids.forEach(function(id){var p=pl(id);nv.roster[id]={name:p.name,team:p.team||'',guest:!!p.guest};});}}
+    if(S.live){nv.season=nv.date.slice(0,4);nv.test=nv.date<'2026-12-03'||!!S.testMode;nv.roster={};nv.pids.forEach(function(id){var p=pl(id);nv.roster[id]={name:p.name,team:p.team||'',guest:!!p.guest};});}}
   else if(a==='reset'){S.mode=calMode(TONIGHT);newTonight();}
   else if(a==='archive'&&S.live){if(ev.archived)return;ev.archived=true;ARCHIVE.push(ev);S.view='season';S.season=ev.season;}
   else if(a==='archive'){ARCHIVE.push(ev);TONIGHT=nextCalDate(TONIGHT);S.mode=calMode(TONIGHT);newTonight();S.view='season';S.season=CUR_SEASON;}

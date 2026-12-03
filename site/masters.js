@@ -755,7 +755,7 @@ function liveFetch(force){
 function enterLive(){
   S.live=true;SV.date=realToday();TONIGHT=SV.date;S.checked={};SV.err='';
   return realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){
-    if(!row){var d=SV.date,m=d<'2027-01-07'?'c501':(calMode(d)||'c501');S.mode=MODES[m]?m:'c501';S.ev=newEv(S.mode,d,S.boards,d.slice(0,4));S.ev.test=d<'2027-01-07';SV.rev=0;}
+    if(!row){var d=SV.date,m=d<'2027-01-07'?'c501':(calMode(d)||'c501');S.mode=MODES[m]?m:'c501';S.ev=newEv(S.mode,d,S.boards,d.slice(0,4));S.ev.test=d<'2026-12-03';SV.rev=0;}
     S.sb.state='idle';render();
   }).catch(function(){SV.err='Keine Verbindung zur Datenbank';render();});
 }
@@ -791,7 +791,7 @@ function flush(){
 function syncBadge(){var sy=DOC.getElementById('sync');if(!sy)return;sy.hidden=!S.live;if(!S.live)return;
   var st=SV.err?'err':(SV.busy||SV.pending.length)?'busy':'ok';sy.className='sync '+st;
   sy.textContent=st==='err'?'⚠ '+SV.err:st==='busy'?'Speichert …':S.role==='spec'?'● Live':'✓ Gespeichert';}
-function testBox(){if(!S.live)return '';var forced=SV.date<'2027-01-07';
+function testBox(){if(!S.live)return '';var forced=SV.date<'2026-12-03';
   return '<p class="cap">'+(forced?'<b>Testabend:</b> Bis zum Neustart am 07.01.2027 zählen Abende nicht für die Rangliste.':'<button class="btn small'+(S.testMode?' on':'')+'" data-act="testtoggle" aria-pressed="'+S.testMode+'">'+(S.testMode?'✓ ':'')+'Testabend (zählt nicht)</button>')+'</p>';}
 /* Abgleich: alle paar Sekunden prüfen, ob ein anderes Gerät etwas gespeichert hat */
 if(!SITE)setInterval(function(){
@@ -1167,7 +1167,7 @@ function viewLive(){
 
 /* --- Saison --- */
 function seasonEvs(){return S.season==='all'?ARCHIVE.slice():ARCHIVE.filter(function(e){return e.season===S.season;});}
-function seasons(){var o={};o[CUR_SEASON]=1;ARCHIVE.forEach(function(e){o[e.season]=1;});return Object.keys(o).sort().reverse();}
+function seasons(){var o={},mOnly=SITE&&(!CSTATS||MFIX);o[CUR_SEASON]=1;ARCHIVE.forEach(function(e){var md=MODES[e.mode];if(mOnly&&!(md&&(md.masters||md.finals)))return;o[e.season]=1;});return Object.keys(o).sort().reverse();}
 function seasonLabel(s){return CSTATS&&!MFIX?'Jahr '+s:s==='2026'&&!REALHOST?'Simulation 2026 (ausgedacht)':'Masters-Saison '+s;}
 function seasonSelect(){return '<div class="sbar"><label for="ssel" class="muted">'+(CSTATS&&!MFIX?'Jahr':'Saison')+'</label><select id="ssel" data-season="1">'+seasons().map(function(s){return '<option value="'+s+'"'+(S.season===s?' selected':'')+'>'+seasonLabel(s)+'</option>';}).join('')+'<option value="all"'+(S.season==='all'?' selected':'')+'>'+(CSTATS?'Alle Jahre':'Alle Saisons (ewig)')+'</option></select>'+(SITE||REALHOST?'':'<span class="muted" style="font-size:.82rem">„Simulation 2026“ ist eine komplett ausgedachte Saison zum Anschauen. 2027 ist die echte Saison, sie beginnt am 07.01.2027.</span>')+'</div>';}
 var LBINFO={'CDA-Rating':'Wertung nach dem Elo-Prinzip: Jeder startet mit 1.500. Wer gewinnt, bekommt Punkte vom Gegner, gegen Stärkere mehr als gegen Schwächere. Zeigt die aktuelle Spielstärke, unabhängig davon, wie oft jemand da war.','Average (501)':'Durchschnittliche Punkte pro Aufnahme (3 Darts) in allen 501-Spielen der Saison. Gewertet ab 90 geworfenen Darts.','Hold-Quote':'Anteil der Legs, die ein Spieler gewinnt, wenn er selbst anwirft. Wer den eigenen Anwurf sicher durchbringt, hat eine hohe Hold-Quote.','Break-Quote':'Anteil der Legs, die ein Spieler gewinnt, obwohl der Gegner anwirft. Eine hohe Break-Quote heißt: Er holt auch Legs, in denen er hinten liegt.','Clutch: Decider gewonnen':'Der Decider ist das entscheidende Leg bei 1:1 (Best of 3) oder 2:2 (Best of 5). Gezeigt wird, wie viele davon jemand gewinnt. Gewertet ab 3 Decidern.','180er':'Anzahl der geworfenen 180er in der Saison, in allen Spielmodi.'};
@@ -1403,7 +1403,7 @@ function doAct(t,a,b){
   else if(a==='legadj'){var mdl=MODES[S.mode],idsL=ckPlayers().filter(function(p){return S.checked[p.id];}).length,cur=chooseLegs(mdl,mdl.doubles?Math.floor(idsL/2):idsL).L,kk=t.getAttribute('data-k');
     var cc={};for(var ck in cur)cc[ck]=cur[ck];cur=cc;cur[kk]=Math.max(1,Math.min(4,(cur[kk]||1)+(+t.getAttribute('data-d'))));S.legs.custom=cur;S.legs.auto=false;}
   else if(a==='start'){var nv=newEv(S.mode,TONIGHT,S.boards);var mdS=MODES[S.mode],nS=ckPlayers().filter(function(p){return S.checked[p.id];}).length;nv.legs=chooseLegs(mdS,mdS.doubles?Math.floor(nS/2):nS).L;nv.venueName=VENUES[S.venue]?VENUES[S.venue].name:'Eigener Spielort';S.ev=nv;S.input={};S.msg={};start(nv,ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}));
-    if(S.live){nv.season=nv.date.slice(0,4);nv.test=nv.date<'2027-01-07'||!!S.testMode;nv.roster={};nv.pids.forEach(function(id){var p=pl(id);nv.roster[id]={name:p.name,team:p.team||'',guest:!!p.guest};});}}
+    if(S.live){nv.season=nv.date.slice(0,4);nv.test=nv.date<'2026-12-03'||!!S.testMode;nv.roster={};nv.pids.forEach(function(id){var p=pl(id);nv.roster[id]={name:p.name,team:p.team||'',guest:!!p.guest};});}}
   else if(a==='reset'){S.mode=calMode(TONIGHT);newTonight();}
   else if(a==='archive'&&S.live){ev.archived=true;ARCHIVE.push(ev);S.view='season';S.season=ev.season;}
   else if(a==='archive'){ARCHIVE.push(ev);TONIGHT=nextCalDate(TONIGHT);S.mode=calMode(TONIGHT);newTonight();S.view='season';S.season=CUR_SEASON;}
