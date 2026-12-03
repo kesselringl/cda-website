@@ -1030,7 +1030,10 @@ function evSummary(ev){try{
     avg:top(function(x){return Math.round(avgOf(x)*100)/100;}),t180:top(function(x){return x.t180;}),hf:top(function(x){return x.hf;}),best:top(function(x){return x.best;},true),
     n180:ids.reduce(function(a,id){return a+(st[id].t180||0);},0)};
 }catch(e){return null;}}
-function newLeg(m){m.legs.push({starter:m.legs.length%2,visits:[],winner:null});}
+function newLeg(m){m.legs.push({starter:(m.legs.length+(m.sw||0))%2,visits:[],winner:null});}
+// Anwurf tauschen (erstes Leg wird ausgebullt): geht, solange im ersten Leg noch nicht geworfen wurde
+function canSwap(m){return !!(m&&!m.over&&m.legs.length===1&&!m.legs[0].visits.length);}
+function swapStart(m){if(!canSwap(m))return;m.sw=m.sw?0:1;m.legs[0].starter=m.sw;}
 function thrower(ev,m,leg,side){var mem=ev.parts[side===0?m.a:m.b].members,k=leg.visits.filter(function(v){return v.p===side;}).length,li=m.legs.indexOf(leg);return mem[(k+li)%mem.length];}
 function restX(ev,m,leg,side){var r=ev.parts[side===0?m.a:m.b].start;leg.visits.forEach(function(v){if(v.p===side&&!v.bust)r-=v.score;});return r;}
 function isIn(ev,leg,side){return !MD(ev).di||leg.visits.some(function(v){return v.p===side&&!v.bust&&v.score>0;});}
@@ -1768,7 +1771,7 @@ function callScreen(ev,b,m){
   return '<div class="call"><span class="stage">Board '+(b+1)+' · '+MD(ev).name+' · '+m.stage+' · Best of '+(m.ft*2-1)+'</span><h2 class="callh">Match aufgerufen</h2>'+
     '<div class="vs"><span>'+partH(ev,m.a)+'</span><i>gegen</i><span>'+partH(ev,m.b)+'</span></div>'+
     '<div class="writer'+(m.writer?'':' none')+'"><span class="wl">✎ Schreiber</span><span class="wn">'+(m.writer?pnh(m.writer):'Bitte festlegen')+'</span></div>'+
-    '<p class="muted" style="margin:0">'+partH(ev,m.a)+' beginnt das erste Leg.</p><button class="btn primary" data-act="go" data-b="'+b+'">Alle da, Match starten'+(ev.btype[b]==='pc'?' <kbd>Enter</kbd>':'')+'</button></div>';
+    '<p class="muted" style="margin:0"><b>'+partH(ev,(m.legs[0]&&m.legs[0].starter)?m.b:m.a)+'</b> beginnt das erste Leg. Ausbullen entscheidet? <button class="btn small" data-act="swapst" data-b="'+b+'">⇄ Anwurf tauschen</button></p><button class="btn primary" data-act="go" data-b="'+b+'">Alle da, Match starten'+(ev.btype[b]==='pc'?' <kbd>Enter</kbd>':'')+'</button></div>';
 }
 function overPanel(ev,b,m){
   var w=m.winner,cr=MD(ev).kind==='cricket';
@@ -1795,7 +1798,7 @@ function viewBoard(b){
   if(ev.phase==='done')return ceremony(ev);
   if(!m)return '<div class="panel idle"><div class="big-n">Board '+(b+1)+'</div><p class="muted" style="margin:0">'+(ev.phase==='checkin'?'Der Abend ist noch nicht gestartet.':'Gerade kein Match. Sobald zwei Teilnehmer frei sind, erscheint es hier automatisch.')+'</p></div>';
   if(!m.started)return callScreen(ev,b,m);
-  var leg=curLeg(m),t=turn(leg),dv=devType(),tab=dv==='tablet',head='<div class="sb-head"><span class="stage">Board '+(b+1)+devTag(dv)+' · '+MD(ev).name+' · '+m.stage+'</span>'+'<span class="wsmall">Schreiber: '+(m.writer?pnh(m.writer):'offen')+'</span><span class="fmt num">Leg '+m.legs.length+' · '+MD(ev).sub+' · Best of '+(m.ft*2-1)+'</span></div>';
+  var leg=curLeg(m),t=turn(leg),dv=devType(),tab=dv==='tablet',head='<div class="sb-head"><span class="stage">Board '+(b+1)+devTag(dv)+' · '+MD(ev).name+' · '+m.stage+'</span>'+'<span class="wsmall">Schreiber: '+(m.writer?pnh(m.writer):'offen')+'</span><span class="fmt num">Leg '+m.legs.length+' · '+MD(ev).sub+' · Best of '+(m.ft*2-1)+'</span>'+(canSwap(m)?'<button class="btn small" data-act="swapst" data-b="'+b+'" title="Wer das Ausbullen gewinnt, beginnt">⇄ Anwurf tauschen</button>':'')+'</div>';
   return '<div class="scorer'+(tab?' tablet':'')+(MD(ev).kind==='cricket'?' cr':' x01')+(m.over?' is-over':'')+'">'+head+(MD(ev).kind==='cricket'?cricketBoard(ev,b,m,leg,t):x01Board(ev,b,m,leg,t))+'</div>';
 }
 function x01Board(ev,b,m,leg,t){
@@ -2113,6 +2116,7 @@ function doAct(t,a,b){
   else if(a==='undo'){S.msg[b]=undo(ev,b);}
   else if(a==='commit'){commit(ev,b);S.msg[b]='';}
   else if(a==='go'){var gm=byId(ev,ev.boards[b]);if(gm)gm.started=true;}
+  else if(a==='swapst'){swapStart(byId(ev,ev.boards[b]));}
   else if(a==='cd'){var gm2=byId(ev,ev.boards[b]);if(gm2)gm2.started=true;S.msg[b]=cDart(ev,b,+t.getAttribute('data-n'),+t.getAttribute('data-m'));}
   else if(a==='cend'){S.msg[b]=cEnd(ev,b,false);}
   else if(a==='sort'){var k=t.getAttribute('data-k');if(S.sort.k===k)S.sort.d*=-1;else S.sort={k:k,d:k==='name'||k==='best'?1:-1};}
