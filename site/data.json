@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T02:32:07.281Z",
+ "updated": "2026-12-03T21:00:52.570Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-03T02:32:07.281Z",
+   "fetched": "2026-12-03T21:00:52.570Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-03T02:32:07.281Z",
+   "fetched": "2026-12-03T21:00:52.570Z",
    "table": [
     {
      "pos": 1,
@@ -480,27 +480,27 @@
     },
     {
      "pos": 2,
-     "name": "Clochard Darter Augsburg II",
-     "played": 7,
-     "w": 6,
-     "d": 1,
-     "l": 0,
-     "sets": "45:25",
-     "legs": "159:119",
-     "points": "13:1",
-     "us": true
+     "name": "D´Augschburger",
+     "played": 8,
+     "w": 7,
+     "d": 0,
+     "l": 1,
+     "sets": "51:29",
+     "legs": "182:132",
+     "points": "14:2",
+     "us": false
     },
     {
      "pos": 3,
-     "name": "D´Augschburger",
-     "played": 7,
+     "name": "Clochard Darter Augsburg II",
+     "played": 8,
      "w": 6,
-     "d": 0,
+     "d": 1,
      "l": 1,
-     "sets": "45:25",
-     "legs": "161:115",
-     "points": "12:2",
-     "us": false
+     "sets": "49:31",
+     "legs": "176:140",
+     "points": "13:3",
+     "us": true
     },
     {
      "pos": 4,
@@ -697,7 +697,7 @@
      "moved": true,
      "home": "Clochard Darter Augsburg II",
      "away": "D´Augschburger",
-     "score": null,
+     "score": "4:6",
      "venue": "Billardcafe Dinkelscherben"
     },
     {
@@ -858,8 +858,8 @@
    "players": [
     {
      "name": "Andreas Mors",
-     "games": 3,
-     "single": "4:2"
+     "games": 4,
+     "single": "5:3"
     },
     {
      "name": "Robert Strehl",
@@ -872,9 +872,9 @@
      "single": "0:2"
     },
     {
-     "name": "Simon Schmidbaur",
+     "name": "Andreas Wengenmayr",
      "games": 1,
-     "single": "0:2"
+     "single": "1:1"
     },
     {
      "name": "Claus Mader",
@@ -882,14 +882,19 @@
      "single": "4:0"
     },
     {
-     "name": "Sancha Koal",
+     "name": "Simon Schmidbaur",
      "games": 1,
-     "single": "2:0"
+     "single": "0:2"
     },
     {
      "name": "Jonas Thoma",
      "games": 6,
      "single": "11:1"
+    },
+    {
+     "name": "Sancha Koal",
+     "games": 1,
+     "single": "2:0"
     },
     {
      "name": "Leo Hörmann",
@@ -898,8 +903,8 @@
     },
     {
      "name": "Ewald Lautenschlager",
-     "games": 7,
-     "single": "6:8"
+     "games": 8,
+     "single": "6:10"
     },
     {
      "name": "Dominik Thoma",
@@ -908,8 +913,8 @@
     },
     {
      "name": "Martin Hungbaur",
-     "games": 3,
-     "single": "4:2"
+     "games": 4,
+     "single": "5:3"
     }
    ]
   },
@@ -918,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-03T02:32:07.281Z",
+   "fetched": "2026-12-03T21:00:52.570Z",
    "table": [
     {
      "pos": 1,
@@ -1313,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-03T02:32:07.281Z",
+   "fetched": "2026-12-03T21:00:52.570Z",
    "table": [
     {
      "pos": 1,
