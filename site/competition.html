@@ -207,9 +207,17 @@ kbd{font-family:var(--f-body);font-size:.75rem;border:1px solid var(--line);bord
 .side .legs small{font-size:.8rem!important;text-align:center!important;margin-top:4px;letter-spacing:.14em}
 .side .pn{padding-right:130px!important}
 .side .pn{font-size:clamp(1.3rem,2.4vw,1.9rem)!important;padding-right:90px!important}
-.side .st{font-size:clamp(1rem,1.6vw,1.25rem)!important;gap:8px 28px!important}
+.side .st{font-size:clamp(1rem,1.6vw,1.25rem)!important;gap:10px!important}
 .side .st b{font-family:var(--f-display);font-weight:800;font-size:1.35em;margin-right:4px}
-.side .visits span{font-size:1.05rem!important;padding:3px 9px!important}
+.side .visits{gap:8px;margin-top:6px;align-items:center}
+.side .visits span{font-family:var(--f-display);font-weight:800;font-size:clamp(1.3rem,2.2vw,1.8rem)!important;padding:4px 14px!important;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;min-width:3.2ch;text-align:center}
+.side .visits span.hi{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.side .visits span.last{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 30%,transparent)}
+.side .visits span.last.hi{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.side .visits span.last.bust{background:#7a1820;border-color:#E30212;color:#fff}
+.side .st{margin-top:4px}
+.side .st span{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:6px 14px;color:var(--ink)}
+.side .st b{color:var(--green-ink,#2BC653)!important}
 .side .co{font-size:1.15rem}
 .thrower{font-size:1rem}
 .side .rest{font-size:clamp(5rem,16vw,13rem)!important}
@@ -1840,7 +1848,7 @@ function x01Board(ev,b,m,leg,t){
   var side=function(p){
     var id=p?m.b:m.a,part=ev.parts[id],r=restX(ev,m,leg,p),vs=leg.visits.filter(function(v){return v.p===p;}),dt=sum(vs.map(function(v){return v.darts;}));
     var inn=isIn(ev,leg,p),co='';/* Checkout-Wege werden bewusst nicht angezeigt – die Spieler rechnen selbst (Vorstand 26.11.2026) */if(md.di&&!inn)co='<span class="badge-di">Double-In offen</span>';
-    var last=vs.slice(-6).map(function(v){return '<span class="'+(v.bust?'bust':v.score>=100?'hi':'')+'">'+v.score+'</span>';}).join('');
+    var l6=vs.slice(-6),last=l6.map(function(v,i){return '<span class="'+(v.bust?'bust':v.score>=100?'hi':'')+(i===l6.length-1?' last':'')+'">'+v.score+'</span>';}).join('');
     var thr=part.members.length>1?'<span class="thrower">Am Board: <b>'+pnh(thrower(ev,m,leg,p))+'</b></span>':'';
     return '<div class="side'+(!m.over&&t===p?' on':'')+'"><span class="legs num">'+legsWon(m,p)+'<small>Legs</small></span><span class="pn">'+(leg.starter===p?'● ':'')+partH(ev,id)+'</span>'+thr+'<span class="rest num">'+r+'</span><span class="co">'+co+'</span><div class="visits">'+last+'</div>'+
       '<div class="st"><span><b class="num">'+sideQ(ev,m,p).replace('Ø ','')+'</b> Avg</span><span><b class="num">'+dt+'</b> Darts</span><span><b class="num">'+vs.length+'</b> Aufnahmen</span></div></div>';
