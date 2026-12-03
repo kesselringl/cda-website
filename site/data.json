@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T21:00:52.570Z",
+ "updated": "2026-12-03T21:16:34.902Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-03T21:00:52.570Z",
+   "fetched": "2026-12-03T21:16:34.902Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-03T21:00:52.570Z",
+   "fetched": "2026-12-03T21:16:34.902Z",
    "table": [
     {
      "pos": 1,
@@ -553,13 +553,13 @@
     {
      "pos": 8,
      "name": "Steeldarter Kühlenthal",
-     "played": 7,
+     "played": 8,
      "w": 2,
-     "d": 1,
+     "d": 2,
      "l": 4,
-     "sets": "27:43",
-     "legs": "117:158",
-     "points": "5:9",
+     "sets": "32:48",
+     "legs": "140:177",
+     "points": "6:10",
      "us": false
     },
     {
@@ -601,13 +601,13 @@
     {
      "pos": 12,
      "name": "DJK Lechhausen III",
-     "played": 6,
+     "played": 7,
      "w": 0,
-     "d": 0,
+     "d": 1,
      "l": 6,
-     "sets": "17:43",
-     "legs": "88:152",
-     "points": "0:12",
+     "sets": "22:48",
+     "legs": "107:175",
+     "points": "1:13",
      "us": false
     }
    ],
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-03T21:00:52.570Z",
+   "fetched": "2026-12-03T21:16:34.902Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-03T21:00:52.570Z",
+   "fetched": "2026-12-03T21:16:34.902Z",
    "table": [
     {
      "pos": 1,
