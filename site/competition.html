@@ -846,12 +846,22 @@ function makePlan(n,mode,nb,L,fmt){
   var fm=fmt||(S&&S.fmt);if(!md.finals&&fm==='dko'&&n>=4)return dkoPlan(n,md,nb,L);
   if(!md.finals&&fm==='sko'&&n>=4)return skoPlan(n,md,nb,L);
   if(md.finals)return finalsPlan(n,md,nb,L);
+  if(fm!=='dko'&&fm!=='sko'&&typeof S!=='undefined'&&S&&S.gc&&S.gc.g){var gp=grpPlan(n,md,nb,L,S.gc);if(gp)return gp;}
   var g=n<=6?1:n<=10?2:n<=11?3:4,q=g===1?2:g===2?4:8,sizes=sizesFor(n,g),gm=pairsIn(sizes);
   var ko=q===2?1:q===4?4:8;
   var dur=Math.round((gm*mMin(md,L.g)+(ko-1)*mMin(md,L.ko)+mMin(md,L.fin))/nb*1.1);
   var txt=g===1?'Jeder gegen jeden, danach Finale':g+' Gruppen, danach '+(q===4?'Halbfinale, Spiel um Platz 3 und Finale':'Viertelfinale, Halbfinale, Spiel um Platz 3 und Finale');
   return{n:n,g:g,q:q,sizes:sizes,gm:gm,total:gm+ko,dur:dur,txt:txt,warn:n>7*nb};
 }
+/* ===== Gruppenphase von Hand: Anzahl Gruppen und Weiterkommende je Gruppe einstellbar, danach Single- oder Doppel-K.-o. ===== */
+function grpPlan(n,md,nb,L,c){var g=Math.max(1,Math.min(+c.g||1,Math.floor(n/2))),sizes=sizesFor(n,g),mn=Math.min.apply(null,sizes),adv=Math.max(1,Math.min(+c.adv||2,mn-1)),q=g*adv;
+  if(q<2)return null;var ko=c.ko==='dko'&&q>=4?'dko':'sko',gm=pairsIn(sizes);
+  var D=ko==='sko'?skoNodes(q):dkoNodes(q),ft=ko==='sko'?skoFt:dkoFt,koMin=0;D.real.forEach(function(x){koMin+=mMin(md,ft(x,L));});
+  var tail=ko==='sko'?mMin(md,L.late||L.ko)+mMin(md,L.fin):2*mMin(md,L.side||L.ko)+mMin(md,L.fin);
+  var dur=Math.round(gm*mMin(md,L.g)/nb*1.1+koMin/nb*1.1+(1-1/nb)*tail);
+  var gtxt=g===1?'Eine Gruppe ('+n+')':sizes.every(function(x){return x===sizes[0];})?g+' Gruppen à '+sizes[0]:g+' Gruppen ('+sizes.join(', ')+')';
+  return{fko:ko,man:true,n:n,g:g,sizes:sizes,adv:adv,q:q,gm:gm,total:gm+D.real.length,dur:dur,warn:n>7*nb,
+    txt:gtxt+' · '+(g===1?'die besten '+adv:'je '+adv)+' weiter → '+(q===2?'Finale':q+' im '+(ko==='sko'?'K.-o.'+(q>=4?' mit Spiel um Platz 3':''):'Doppel-K.-o.')+(q&(q-1)?' (Freilose für die Besten)':''))};}
 /* ===== Doppel-K.-o.: Gewinnerseite (W) und Verliererseite (L), wer zweimal verliert, ist raus =====
    Freilose werden schon beim Auslosen herausgerechnet: es entstehen nur echte Spiele. */
 function dkoNodes(n){
@@ -989,7 +999,7 @@ function hasKO(ev){return ev.matches.some(function(m){return m.kind==='KO';});}
 function fill(ev){
   var md=MD(ev);resolveKO(ev);
   if(ev.phase==='running'&&!hasKO(ev)){
-    if(md.finals&&ev.plan.fko){
+    if(ev.plan.fko){
       if(phaseDone(ev,1)){var adv=ev.plan.adv,sd=rankAcross(ev,1).filter(function(r){return r.place<adv;}).map(function(r){return r.id;});
         if(ev.plan.fko==='sko')buildSKO(ev,sd);else buildDKO(ev,sd);koSeparate(ev);}
     }else if(md.finals){
@@ -1583,19 +1593,25 @@ function finBox(md,n){if(!md.finals)return '';var c=finCfg(),p=makePlan(n,S.mode
   return '<div class="fmtsel finsel"><span class="muted" style="font-size:.85rem">Turnierform der Finals</span><div class="finrow">'+
     '<label>Gruppengröße '+sel('gs',gs,c.gs)+'</label><label>Weiter je Gruppe '+sel('adv',ad,Math.min(c.adv,c.gs-1))+'</label><label>K.-o.-Runde '+sel('ko',[['dko','Doppel-K.-o.'],['sko','Single-K.-o.']],c.ko)+'</label></div>'+
     (p?'<p class="cap" style="margin:6px 0 0"><b>'+n+' Spieler</b> → '+p.txt+' · '+p.total+' Matches ('+p.gm+' in den Gruppen).'+(p.q&(p.q-1)?' Bei '+p.q+' im K.-o. bekommen die Besten der Gruppenphase ein Freilos.':'')+' In der ersten K.-o.-Runde trifft niemand auf jemanden aus der eigenen Gruppe.</p>':'<p class="warn">So geht es nicht auf: mindestens 4 müssen in den K.-o. kommen.</p>')+'</div>';}
+function gcBox(n,p){var c=S.gc||{},on=!!c.g,maxG=Math.max(1,Math.floor(n/3)),G=on?Math.min(c.g,Math.floor(n/2)):p.g||1,sz=sizesFor(n,Math.max(1,G)),mn=Math.min.apply(null,sz);
+  var sel=function(k,opts,cur){return '<select data-gc="'+k+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(cur)===String(o[0])?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';};
+  var gs=[['0','Automatisch']];for(var i=1;i<=Math.max(maxG,1);i++){var s2=sizesFor(n,i);gs.push([i,i===1?'1 Gruppe ('+n+')':i+' Gruppen ('+s2.join(', ')+')']);}
+  var ad=[];for(var a=1;a<=Math.min(4,mn-1);a++)ad.push([a,G===1?'die besten '+a:a===1?'nur Gruppensieger':'die besten '+a]);
+  return '<div class="finrow gcrow"><label>Gruppen '+sel('g',gs,on?G:'0')+'</label>'+(on?'<label>Weiter je Gruppe '+sel('adv',ad,Math.min(c.adv||2,mn-1))+'</label><label>K.-o.-Runde '+sel('ko',[['sko','K.-o. (mit Platz 3)'],['dko','Doppel-K.-o.']],c.ko||'sko')+'</label>':'')+'</div>'+
+    (on?'<p class="cap" style="margin:6px 0 0">'+p.txt+'. In der ersten K.-o.-Runde trifft niemand auf jemanden aus der eigenen Gruppe.</p>':'');}
 function fmtBox(md,n,LG){if(md.finals||n<4)return '';
   var pg=makePlan(n,S.mode,S.boards.length,LG.L,'groups'),pd=makePlan(n,S.mode,S.boards.length,LG.L,'dko'),ps=makePlan(n,S.mode,S.boards.length,LG.L,'sko');if(!pg||!pd||!ps)return '';
   var b=function(f,lab,p){return '<button class="fmtb'+(S.fmt===f?' on':'')+'" data-act="fmt" data-f="'+f+'" aria-pressed="'+(S.fmt===f)+'"><b>'+lab+'</b><span>'+p.total+' Matches · Ende ca. '+clock(p.dur)+' Uhr</span></button>';};
   var cur=S.fmt==='dko'?pd:S.fmt==='sko'?ps:pg,alt=[[pd,'Doppel-K.-o.'],[pg,'Gruppen + K.-o.'],[ps,'Single-K.-o.']].filter(function(x){return x[0]!==cur&&fitTarget(md,x[0]);}).sort(function(a,b){return b[0].total-a[0].total;})[0];
   var tip=!fitTarget(md,cur)&&alt?'<p class="warn" style="margin:8px 0 0">Mit so vielen Teilnehmern wird es eng. Mit '+alt[1]+' wärt ihr ca. '+Math.max(0,cur.dur-alt[0].dur)+' Minuten früher fertig.</p>':'';
-  return '<div class="fmtsel"><span class="muted" style="font-size:.85rem">Turnierform</span><div class="fmtrow">'+b('groups','Gruppen + K.-o.',pg)+b('dko','Doppel-K.-o.',pd)+b('sko','Single-K.-o.',ps)+'</div>'+tip+'<p class="cap" style="margin:6px 0 0">'+(S.fmt==='sko'?'Single-K.-o.: am schnellsten, aber nach einer Niederlage ist Schluss. Gut bei vielen Teilnehmern oder wenig Zeit.':S.fmt==='dko'?'Doppel-K.-o.: Jeder hat eine zweite Chance, erst die zweite Niederlage scheidet aus.':'Gruppen + K.-o.: Die meisten Spiele für alle, danach K.-o. der Gruppenbesten.')+'</p></div>';}
+  return '<div class="fmtsel"><span class="muted" style="font-size:.85rem">Turnierform</span><div class="fmtrow">'+b('groups','Gruppen + K.-o.',pg)+b('dko','Doppel-K.-o.',pd)+b('sko','Single-K.-o.',ps)+'</div>'+(S.fmt!=='dko'&&S.fmt!=='sko'?gcBox(n,pg):'')+tip+'<p class="cap" style="margin:6px 0 0">'+(S.fmt==='sko'?'Single-K.-o.: am schnellsten, aber nach einer Niederlage ist Schluss. Gut bei vielen Teilnehmern oder wenig Zeit.':S.fmt==='dko'?'Doppel-K.-o.: Jeder hat eine zweite Chance, erst die zweite Niederlage scheidet aus.':'Gruppen + K.-o.: Die meisten Spiele für alle, danach K.-o. der Gruppenbesten.')+'</p></div>';}
 function legBox(md,LG,p){
   var L=LG.L,btn=function(act,lab,on,extra){return '<button class="btn small'+(on?' on':'')+'" data-act="'+act+'"'+(extra||'')+' aria-pressed="'+!!on+'">'+lab+'</button>';};
   var seg=LEG_LVL.map(function(n,i){return btn('leglvl',n,!S.legs.auto&&!S.legs.custom&&S.legs.lvl===i,' data-l="'+i+'"');}).join('')+btn('legauto','Automatisch',S.legs.auto);
   var tgt='';
   if(S.legs.auto)tgt=md.finals?'<label class="legt">Maximale Spielzeit <select data-legfh="1">'+[5,6,7,8,9].map(function(h){return '<option value="'+h+'"'+(S.legs.fh===h?' selected':'')+'>'+h+' Stunden</option>';}).join('')+'</select></label>'
     :'<label class="legt">Fertig bis <select data-legtarget="1">'+['22:30','23:00','23:30'].map(function(t){return '<option'+(S.legs.target===t?' selected':'')+'>'+t+' Uhr</option>';}).join('')+'</select></label>';
-  var dko=p&&p.dko,sko=p&&p.sko,rows=(p&&p.fko==='dko'?[['g','Gruppenphase'],['wb','Gewinnerseite'],['late','Halbfinale Gewinnerseite'],['side','Finale Gewinnerseite'],['lb','Verliererseite (alle Runden)'],['fin','Großes Finale']]:p&&p.fko==='sko'?[['g','Gruppenphase'],['sk','Erste K.-o.-Runden'],['late','Halbfinale'],['side','Spiel um Platz 3'],['fin','Finale']]:sko?[['sk','Erste Runden'],['late','Halbfinale'],['side','Spiel um Platz 3'],['fin','Finale']]:dko?[['wb','Gewinnerseite (Anfang)'],['lb','Verliererseite (Anfang)'],['late','Halbfinals beider Seiten'],['side','Finale Gewinner- und Verliererseite'],['fin','Großes Finale']]:md.finals?[['g','Vorrunde'],['g2','Zwischenrunde'],['ko','K.-o.-Runde'],['fin','Finale']]:[['g','Gruppenphase'],['ko','K.-o.-Runde'],['fin','Finale']]).map(function(r){var ft=L[r[0]]||1,def=legPreset(md,0)[r[0]];
+  var dko=p&&p.dko,sko=p&&p.sko,rows=(p&&p.fko==='dko'?[['g','Gruppenphase'],['wb','Gewinnerseite'],['late','Halbfinale Gewinnerseite'],['side','Finale Gewinnerseite'],['lb','Verliererseite (alle Runden)'],['fin','Großes Finale']]:p&&p.fko==='sko'?[['g','Gruppenphase'],['sk','Erste K.-o.-Runden'],['late','Halbfinale'],['side','Spiel um Platz 3'],['fin','Finale']]:sko?[['sk','Erste Runden'],['late','Halbfinale'],['side','Spiel um Platz 3'],['fin','Finale']]:dko?[['wb','Gewinnerseite (Anfang)'],['lb','Verliererseite (Anfang)'],['late','Halbfinals beider Seiten'],['side','Finale Gewinner- und Verliererseite'],['fin','Großes Finale']]:md.finals?[['g','Vorrunde'],['g2','Zwischenrunde'],['ko','K.-o.-Runde'],['fin','Finale']]:[['g','Gruppenphase'],['ko','K.-o.-Runde'],['fin','Finale']]).map(function(r){var ft=(L[r[0]]||(/^(sk|late|side|wb|lb)$/.test(r[0])?L.ko:0)||1),def=legPreset(md,0)[r[0]];
     return '<li class="'+(ft<def?'cut':'')+'"><span>'+r[1]+'</span><span class="lsw"><button data-act="legadj" data-k="'+r[0]+'" data-d="-1" aria-label="'+r[1]+' kürzer"'+(ft<=1?' disabled':'')+'>−</button><b>'+bo(ft)+'</b><button data-act="legadj" data-k="'+r[0]+'" data-d="1" aria-label="'+r[1]+' länger"'+(ft>=4?' disabled':'')+'>+</button></span></li>';}).join('');
   if(p&&p.fko)return '<div class="legbox"><h3>Legs</h3><div class="legseg">'+seg+'</div>'+tgt+'<ul class="legrows">'+rows+'</ul><p class="cap">'+(S.legs.auto?(LG.fit?'Der Computer hat <b>„'+LEG_LVL[LG.lvl]+'“</b> gewählt, damit es in die maximale Spielzeit passt. ':'<span class="warn-t">Auch mit den kürzesten Legs wird es knapp.</span> '):S.legs.custom?'Eigene Einstellung. ':'')+'Standard: Gruppenphase Best of 5, Gewinnerseite Best of 7, Verliererseite Best of 5, Finale Best of 7. Mit − und + lässt sich jede Phase einzeln einstellen.</p></div>';
   if(sko){var noteS=(S.legs.auto&&S.legs.target==='23:00'?'Vorgabe: Der Abend ist immer bis 23 Uhr fertig. ':'')+(S.legs.auto?(LG.fit?'Der Computer hat <b>„'+LEG_LVL[LG.lvl]+'“</b> gewählt. ':'<span class="warn-t">Auch mit den kürzesten Legs wird es knapp. Mehr Boards einplanen.</span> '):S.legs.custom?'Eigene Einstellung. ':'')+
@@ -2095,7 +2111,7 @@ function doAct(t,a,b){
   else if(a==='showall'){S.showAll=!S.showAll;}
 }
 
-LT.addEventListener('change',function(e){if(!e.target.getAttribute)return;if(e.target.getAttribute('data-season')){S.season=e.target.value;render();}else if(e.target.getAttribute('data-me')){S.me=+e.target.value||null;render();}else if(e.target.getAttribute('data-legtarget')){S.legs.target=e.target.value.replace(' Uhr','');render();}else if(e.target.getAttribute('data-legfh')){S.legs.fh=+e.target.value;render();}else if(e.target.getAttribute('data-fin')){var fc=finCfg();fc[e.target.getAttribute('data-fin')]=e.target.getAttribute('data-fin')==='ko'?e.target.value:+e.target.value;if(fc.adv>=fc.gs)fc.adv=fc.gs-1;S.fin=fc;render();}});
+LT.addEventListener('change',function(e){if(!e.target.getAttribute)return;if(e.target.getAttribute('data-gc')){var gk=e.target.getAttribute('data-gc'),gc=S.gc||{g:0,adv:2,ko:'sko'};gc[gk]=gk==='ko'?e.target.value:+e.target.value;S.gc=gc.g?gc:null;render();return;}if(e.target.getAttribute('data-season')){S.season=e.target.value;render();}else if(e.target.getAttribute('data-me')){S.me=+e.target.value||null;render();}else if(e.target.getAttribute('data-legtarget')){S.legs.target=e.target.value.replace(' Uhr','');render();}else if(e.target.getAttribute('data-legfh')){S.legs.fh=+e.target.value;render();}else if(e.target.getAttribute('data-fin')){var fc=finCfg();fc[e.target.getAttribute('data-fin')]=e.target.getAttribute('data-fin')==='ko'?e.target.value:+e.target.value;if(fc.adv>=fc.gs)fc.adv=fc.gs-1;S.fin=fc;render();}});
 LT.addEventListener('submit',function(e){
   if(e.target.id==='loginform'){e.preventDefault();var code=DOC.getElementById('lg-code').value,role=DOC.getElementById('lg-role').value;
     if(!LIVEAUTH){if(code.trim().toLowerCase()!=='cda'){S.login={err:'Code stimmt nicht.'};render();return;}S.login={};S.role=role;S.view=role;render();top();return;}
