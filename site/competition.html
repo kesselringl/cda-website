@@ -1068,7 +1068,7 @@ function fill(ev){
     if(ev.boards[b])continue;
     var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});
     /* ab ev.v=2: Finale und Spiel um Platz 3 laufen gleichzeitig auf zwei Boards, Schreiber sind dort Freiwillige */
-    if(ev.v>=2&&ev.boards.length>=2){var p3=ev.matches.filter(function(x){return x.stage==='Spiel um Platz 3'&&x.status==='wait';})[0],fi=p3&&ev.matches.filter(function(x){return x.stage==='Finale'&&x.status==='wait';})[0];
+    if((ev.v>=2||ev.date==='2026-12-03')&&ev.boards.length>=2){var p3=ev.matches.filter(function(x){return x.stage==='Spiel um Platz 3'&&x.status==='wait';})[0],fi=p3&&ev.matches.filter(function(x){return x.stage==='Finale'&&x.status==='wait';})[0];
       if(p3&&fi){var ok=c.indexOf(p3)>=0&&c.indexOf(fi)>=0,fb=[];for(var bb=0;bb<ev.boards.length;bb++)if(!ev.boards[bb])fb.push(bb);
         c=c.filter(function(x){return x!==p3&&x!==fi;});
         if(ok&&fb.length>=2&&!c.length){[[fi,fb[0]],[p3,fb[1]]].forEach(function(pr){var mm=pr[0],bx=pr[1];mm.status='live';mm.board=bx;ev.boards[bx]=mm.id;newLeg(mm);mm.writer=null;mm.vol=true;});continue;}}}
