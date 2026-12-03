@@ -6,20 +6,4 @@ jobs:
     steps:
       - run: |
           K=sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd
-          curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/events?date=eq.2026-12-03&select=*" -H "apikey: $K" > ev.json
-          python3 - <<'PY'
-          import json
-          x=json.load(open('ev.json'))
-          print(type(x), len(x))
-          for e in x:
-            print({k:(v if not isinstance(v,(dict,list)) else type(v).__name__) for k,v in e.items()})
-            for k,v in e.items():
-              if isinstance(v,dict) and 'matches' in v:
-                ev=v
-                print('archived',ev.get('archived'),'v',ev.get('v'),'date',ev.get('date'),'boards',ev.get('boards'),'phase',ev.get('phase'),'plan',{a:ev['plan'].get(a) for a in ('fko','q','g','adv')})
-                print('late',ev.get('late'),'prevLoser',ev.get('prevLoser'),'ask',ev.get('ask'),'btype',ev.get('btype'),'off',ev.get('off'),ev.get('paused'))
-                for pid in ('1004','1003','1000','1011'): print(pid, ev['parts'].get(pid))
-                print('keys',sorted(ev.keys()))
-                for m in ev['matches']:
-                  if m.get('kind')=='KO': print(m['id'],m['stage'],m['status'],'board',m.get('board'),'a',m.get('a'),'b',m.get('b'),'w',m.get('writer'),'from',m.get('fromA'),m.get('fromB'))
-          PY
+          curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/events?select=date,mode,test,summary:state->summary&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date.desc&limit=200" -H "apikey: $K" | head -c 1500
