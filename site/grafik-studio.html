@@ -1197,6 +1197,22 @@ var TYPES={
       var b=V===1?[C.label(f.kicker),C.head(f.title,200),C.sub(f.modus,28,{max:2}),C.date(f._date,{time:'20:00 UHR'}),big,C.names(n,{max:12}),C.tag(f.slogan)]
         :[C.label(f.kicker),C.date(f._date,{time:'20:00 UHR'}),C.head(f.title,160),C.sub(f.modus,28,{max:2}),C.kv(lines(f.list)),big,C.names(n,{max:12}),C.tag(f.slogan)];
       return img?{hero:[img,'right'],cb:'left',b:b}:{b:b};}},
+  last_comp:{g:'Letzter Aufruf',label:'Letzter Aufruf – Competition',look:'kneipe',src:'compdate',n:2,story:true,fields:function(){var d=compDates(false),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Competition-Termin gefunden.'};S.pick=e.date;
+      var sg=SIGN[e.date]||[],n=sg.length,m=MODE[e.mode]||MODE.alt,td=e.date===today();
+      return{kicker:(td?'Heute':dow(e.date)+', '+dmy(e.date))+' · 20 Uhr · Bismarck Bistro',title:'Letzter Aufruf',sub:(e.mode==='alt'?'Competition':m[0])+' – noch schnell anmelden und dabei sein!',count:String(n),
+        names:sg.join('\n'),slogan:n>=12?'Volle Boards – wer will noch?':'Noch Plätze frei · 3 € Startgeld · 100 % Ausschüttung',_date:e.date,_note:'Am besten am Spieltag mittags posten – die Anmeldungen kommen live aus der Datenbank.'};},
+    poster:function(f,V){var nm=lines(f.names).map(function(a){return a[0];}),big=C.big(f.count||'0',f.count==='1'?'ist schon dabei':'sind schon dabei',{h:V===1?250:200,rays:true});
+      var b=V===1?[C.label(f.kicker),C.head(f.title,190),C.sub(f.sub,30,{max:2}),big,C.names(nm,{max:14}),C.tag(f.slogan)]
+        :[C.label(f.kicker),C.head(f.title,170),big,C.sub(f.sub,28,{max:2}),C.names(nm,{max:14}),C.tag(f.slogan)];
+      return{rays:V===1,b:b};}},
+  last_ms:{g:'Letzter Aufruf',label:'Letzter Aufruf – CDA Masters',look:'buehne',src:'mastersdate',n:2,story:true,fields:function(){var d=compDates(true),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Masters-Termin gefunden.'};S.pick=e.date;
+      var y=+e.date.slice(0,4),pot=potFor(y),sg=SIGN[e.date]||[],n=sg.length,td=e.date===today();
+      return{kicker:(td?'Heute':dow(e.date)+', '+dmy(e.date))+' · 20 Uhr · Masters #'+(e.no||''),title:'Letzter Aufruf',sub:pot?'Schon '+euro(pot)+' im Masters-Pott – jeder Abend zählt für die Rangliste.':(td?'Der Masters-Pott startet heute':'Der Masters-Pott startet an diesem Abend')+' – jeder Abend zählt für die Rangliste.',count:String(n),
+        names:sg.join('\n'),slogan:'Punkte holen · Pott füllen · Finals sichern',_date:e.date,_note:'Am besten am Masters-Tag mittags posten – Anmeldungen und Pott kommen live.'};},
+    poster:function(f,V){var nm=lines(f.names).map(function(a){return a[0];}),big=C.big(f.count||'0',f.count==='1'?'ist schon dabei':'sind schon dabei',{h:V===1?250:200,rays:true});
+      var b=V===1?[C.label(f.kicker),C.head(f.title,190),C.sub(f.sub,30,{max:2}),big,C.names(nm,{max:14}),C.tag(f.slogan)]
+        :[C.label(f.kicker),C.head(f.title,170),big,C.sub(f.sub,28,{max:2}),C.names(nm,{max:14}),C.tag(f.slogan)];
+      return{rays:true,b:b};}},
   anmstand:{g:'Competition',label:'Anmeldestand („Schon X dabei“)',look:'flutlicht',src:'anydate',n:2,story:true,fields:function(){var d=anyDates(),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Termin gefunden.'};S.pick=e.date;
       var sg=SIGN[e.date]||[],n=sg.length,ms=e.mode==='m501',m=MODE[e.mode]||MODE.alt;
       return{kicker:ms?'CDA Masters #'+e.no:'CDA Competition',title:n>1?'Schon '+n+' sind dabei':n===1?'Der Erste ist dabei':'Wer macht den Anfang?',sub:(e.mode==='alt'?'Competition':m[0])+' · Bismarck Bistro · 20 Uhr',names:sg.join('\n'),count:String(n),
@@ -1625,8 +1641,8 @@ function preload(){var f=S.f,imgs=[f.name,f.p1,f.p2,f.p3,f.foto].map(photoSrc);l
 var qd=0;function queueDraw(){cancelAnimationFrame(qd);qd=requestAnimationFrame(draw);}
 
 // ================= Zeichnen =================
-var STK={comp:1,masters:1,anmstand:1,ms_aus:1,ms_how:1,ms_pot:1,ms_count:1,ms_fin:1,ms_kal:1};
-function signDate(){if(S.type==='comp'||S.type==='masters'||S.type==='anmstand')return S.pick;if(/^ms_/.test(S.type)){var t=today(),n=compDates(true).filter(function(e){return e.date>=t;})[0];return n?n.date:null;}return null;}
+var STK={comp:1,masters:1,anmstand:1,last_comp:1,last_ms:1,ms_aus:1,ms_how:1,ms_pot:1,ms_count:1,ms_fin:1,ms_kal:1};
+function signDate(){if(S.type==='comp'||S.type==='masters'||S.type==='anmstand'||S.type==='last_comp'||S.type==='last_ms')return S.pick;if(/^ms_/.test(S.type)){var t=today(),n=compDates(true).filter(function(e){return e.date>=t;})[0];return n?n.date:null;}return null;}
 function signLink(){var d=signDate();return 'https://cda-ev.eu/?s=ig#kontakt'+(d?'/'+d:'');}
 function stickerOn(){return S.format==='story'&&STK[S.type]&&$('stchk').checked;}
 function draw(){
@@ -1846,6 +1862,8 @@ function apItems(){
       M('fcd7',apAdd(fd,-7),'⏳','Countdown zu den Masters-Finals','noch 7 Tage – Zuschauer einladen',{type:'ms_count',pick:'finals'},'story');
       M('fcd1',apAdd(fd,-1),'🏆','Morgen: Masters-Finals','Story mit Countdown, Ort und Uhrzeit',{type:'ms_count',pick:'finals'},'story');}
   })();
+  // Letzter Aufruf am Spieltag selbst (mittags posten)
+  upcoming().filter(function(e){return e.mode!=='finals'&&e.date>=T&&e.date<=apAdd(T,7);}).forEach(function(e){if(!apPreMove())add({id:'last-'+e.date,post:e.date,icon:'📣',title:'Letzter Aufruf '+(e.mode==='m501'?'Masters':'Competition')+' – '+dow(e.date)+' '+dmy(e.date).slice(0,6),why:'am Spieltag mittags als Story, mit Anmeldestand und Link-Sticker',set:{type:e.mode==='m501'?'last_ms':'last_comp',pick:e.date},fmt:'story'});});
   // Anmeldestand am Vortag jedes Abends: „Schon X dabei“ zieht weitere Leute an
   upcoming().filter(function(e){return e.mode!=='finals'&&e.date>T&&e.date<=apAdd(T,7);}).forEach(function(e){if(!apPreMove())add({id:'anm-'+e.date,post:apAdd(e.date,-1),icon:'👥',title:'Anmeldestand für '+dow(e.date)+' '+dmy(e.date).slice(0,6),why:'„Schon X dabei“ mit Namen – kurz vor dem Posten erstellen',set:{type:'anmstand',pick:e.date},fmt:'story'});});
   if(!apPreMove()&&ERF&&ERF.recent&&ERF.recent.awards&&ERF.recent.awards.length&&ERF.recent.date>=apAdd(T,-3))add({id:'abz-'+ERF.recent.date,post:apAdd(ERF.recent.date,1),icon:'🏅',title:'Neue Abzeichen vom '+dmy(ERF.recent.date).slice(0,6),why:ERF.recent.awards.length+' Abzeichen vergeben',set:{type:'abzeichen',pick:'recent'}});
