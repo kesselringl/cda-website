@@ -468,6 +468,7 @@ th.sorted{color:var(--green-ink)}
 
 /* Board-Bildschirm auf Bildschirmhöhe zugeschnitten (PC und Tablet, ab 600 px Breite) */
 .fitb body{overflow:hidden}
+.fitb .wrap{max-width:none}
 .fitb .scorer.x01{height:var(--avail,80vh);display:grid;grid-template-rows:auto minmax(0,50fr) minmax(0,50fr) auto;gap:min(1.4vh,12px);container-type:size}
 .fitb .scorer.x01 .duel{min-height:0;height:100%}
 .fitb .scorer.x01 .side{min-height:0;overflow:hidden;padding:min(2.2cqh,22px) min(2cqw,26px);display:flex;flex-direction:column;justify-content:space-between}
@@ -477,7 +478,10 @@ th.sorted{color:var(--green-ink)}
 .fitb .scorer.x01 .side .legs{font-size:min(6.5cqh,4rem)}
 .fitb .scorer.x01 .side .co{font-size:min(2.6cqh,1.4rem);min-height:1.2em}
 .fitb .scorer.x01 .side .visits{margin:0}.fitb .scorer.x01 .side .visits span{font-size:min(2.2cqh,1.15rem);padding:min(.6cqh,6px) min(1cqw,12px)}
-.fitb .scorer.x01 .side .st{font-size:min(2.3cqh,1.25rem)}
+.fitb .scorer.x01 .side .st{font-size:min(2.2cqh,1.2rem)!important;gap:min(1cqh,10px)!important}
+.fitb .scorer.x01 .side .st span{padding:min(.6cqh,6px) min(1.2cqw,14px)}
+.fitb .scorer.x01 .side .visits{gap:min(1cqh,8px)}
+.fitb .scorer.x01 .side .visits span{font-size:min(3.6cqh,1.8rem)!important;padding:min(.5cqh,4px) min(1.2cqw,14px)!important}
 .fitb .scorer.x01 .entry2{height:100%;min-height:0;max-width:none;width:100%;grid-template-columns:minmax(0,2fr) minmax(0,3fr);justify-content:stretch}
 .fitb .scorer.x01 .quick2{height:100%;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-rows:auto}
 .fitb .scorer.x01 .quick2 button{min-height:0;font-size:min(4.4cqh,2.6rem)}
@@ -1323,9 +1327,18 @@ var HITS={};function hit(p){if(SITE||HITS[p]||location.protocol==='file:'||navig
 function devType(){try{var coarse=matchMedia('(pointer: coarse)').matches,fine=matchMedia('(any-pointer: fine)').matches,touch=navigator.maxTouchPoints>0;
   return (coarse||(touch&&!fine))?'tablet':'pc';}catch(e){return 'pc';}}
 /* Board-Bildschirm: Anzeige genau auf die Bildschirmhöhe zuschneiden, damit alles ohne Scrollen sichtbar ist */
-function fitBoard(){var on=/^b\d$/.test(S.view||'')&&innerWidth>=600,sc=on&&DOC.querySelector('.scorer.x01,.scorer.cr');
-  DOC.documentElement.classList.toggle('fitb',!!sc);if(!sc)return;
-  var top=sc.getBoundingClientRect().top+(window.scrollY||0);sc.style.setProperty('--avail',Math.max(420,innerHeight-top-12)+'px');}
+/* Bildschirmgröße ermitteln: Die Board-Ansicht ist für ca. 1300×820 gebaut und wird auf jedem Bildschirm
+   (Full-HD, WQHD, 4K, herausgezoomter Browser, kleiner Laptop) passend hoch- bzw. herunterskaliert, damit sie immer den ganzen Bildschirm füllt. */
+function boardZoom(){var w=innerWidth,h=innerHeight,z=Math.min(w/1300,h/820);return Math.max(.7,Math.min(z,4));}
+function fitBoard(){var de=DOC.documentElement,on=/^b\d$/.test(S.view||'')&&innerWidth>=600,sc=on&&DOC.querySelector('.scorer.x01,.scorer.cr');
+  de.classList.toggle('fitb',!!sc);
+  if(!sc){if(de.style.zoom){de.style.zoom='';}return;}
+  var z=boardZoom();de.style.zoom=z.toFixed(3);
+  var top=sc.getBoundingClientRect().top+(window.scrollY||0);
+  /* Chrome/Edge/Firefox liefern Maße mit Zoom bereits skaliert oder unskaliert – beides abfangen */
+  var vh=innerHeight/z,tops=[top,top/z].filter(function(t){return t>=0&&t<vh;}),t2=Math.min.apply(null,tops.length?tops:[top]);
+  sc.style.setProperty('--avail',Math.max(360,vh-t2-10)+'px');
+  var r=sc.getBoundingClientRect(),over=r.bottom-innerHeight;if(over>2&&!sc._fix){sc._fix=1;sc.style.setProperty('--avail',Math.max(360,vh-t2-10-over/z)+'px');}}
 window.addEventListener('resize',function(){try{fitBoard();}catch(e){}});
 function render(){
   var v0=S.view;hit('spielbetrieb');if(S.view==='live'||S.view==='s-live')hit('live');if(S.view==='lead')hit('leitung');if(/^b\d$/.test(S.view))hit('board');
