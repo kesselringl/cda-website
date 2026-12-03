@@ -17,6 +17,9 @@ jobs:
               if isinstance(v,dict) and 'matches' in v:
                 ev=v
                 print('v',ev.get('v'),'date',ev.get('date'),'boards',ev.get('boards'),'phase',ev.get('phase'),'plan',{a:ev['plan'].get(a) for a in ('fko','q','g','adv')})
+                print('late',ev.get('late'),'prevLoser',ev.get('prevLoser'),'ask',ev.get('ask'),'btype',ev.get('btype'),'off',ev.get('off'),ev.get('paused'))
+                for pid in ('1004','1003','1000','1011'): print(pid, ev['parts'].get(pid))
+                print('keys',sorted(ev.keys()))
                 for m in ev['matches']:
                   if m.get('kind')=='KO': print(m['id'],m['stage'],m['status'],'board',m.get('board'),'a',m.get('a'),'b',m.get('b'),'w',m.get('writer'),'from',m.get('fromA'),m.get('fromB'))
           PY
