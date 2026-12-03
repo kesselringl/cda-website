@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1510">
+<title>Live – Clochard Darter Augsburg</title>
+<link rel="icon" href="logo.png">
+<style>
+html,body{margin:0;min-height:100%;background:#0B110D;color:#EEF2EC;font:16px/1.5 Archivo,system-ui,-apple-system,Arial,sans-serif}
+body{display:grid;place-items:center;min-height:100vh;padding:24px 16px;box-sizing:border-box;background:radial-gradient(600px 400px at 85% 0,rgba(12,161,45,.3),transparent 70%),radial-gradient(500px 360px at 0 100%,rgba(227,2,18,.25),transparent 70%),#0B110D}
+main{max-width:440px;width:100%;text-align:center}
+img{width:84px;height:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#E30212;margin-right:8px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+.k{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#2BC653;margin:18px 0 6px}
+h1{font:900 44px/0.95 "Big Shoulders Display",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 12px}
+p{color:#C9D6CD;margin:0 0 14px}
+.st{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin:18px 0}
+a.btn{display:block;background:#0CA12D;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:14px;margin-top:10px}
+a.btn.g{background:transparent;border:1px solid rgba(255,255,255,.25)}
+small{color:#7f9184}
+</style></head><body><main>
+<img src="logo.png" alt="Clochard Darter Augsburg">
+<p class="k"><span class="dot"></span>Competition live</p>
+<h1 id="h">Gleich geht's los</h1>
+<div class="st" id="st">Die Live-Ansicht öffnet sich automatisch, sobald die Turnierleitung den Abend startet. Diese Seite einfach offen lassen.</div>
+<a class="btn" id="go" href="competition.html#live" hidden>Zur Live-Ansicht</a>
+<a class="btn g" id="anm" href="./?s=qr#kontakt">Noch nicht angemeldet? Hier anmelden</a>
+<p style="margin-top:18px"><small id="chk">Wird geprüft …</small></p>
+</main>
+<script>
+(function(){
+  // QR-Code am Spielabend: wartet auf den heutigen Abend und springt dann direkt in die Live-Ansicht
+  var U='https://qeevsqrmltewbtrnfrfm.supabase.co',K='sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd';
+  function today(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);}
+  var D=today();document.getElementById('anm').href='./?s=qr#kontakt/'+D;
+  try{fetch(U+'/rest/v1/rpc/cda_hit',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p_page:'live-qr'})}).catch(function(){});}catch(e){}
+  function check(){
+    fetch(U+'/rest/v1/events?date=eq.'+D+'&select=status',{headers:{apikey:K},cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(x){
+      if(x&&x[0]){location.replace('competition.html#live');return;}
+      var t=new Date();document.getElementById('chk').textContent='Zuletzt geprüft um '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' Uhr – prüft alle 20 Sekunden.';
+    }).catch(function(){document.getElementById('chk').textContent='Keine Verbindung – neuer Versuch in 20 Sekunden.';});
+  }
+  check();setInterval(check,20000);
+})();
+</script>
+</body></html>
