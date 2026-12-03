@@ -683,6 +683,7 @@ select option{background:#151a17;color:#f2f2ee;font-size:1.05rem;font-weight:600
 .evrows .d{color:var(--muted);font-variant-numeric:tabular-nums}
 .evrows .pl{font-family:var(--f-display);font-weight:800;font-size:1.15rem}
 @media (max-width:640px){.prof-head{grid-template-columns:110px minmax(0,1fr)}.podium3{grid-template-columns:1fr}.pod{min-height:0!important;border-radius:var(--radius)}.pod.p1{order:-1}.evrows li{grid-template-columns:56px 1fr auto}.evrows li .x{display:none}}
+.chip.late{opacity:.75}.chip.late.on{opacity:1;border-color:#E6B43A;background:rgba(230,180,58,.14)}.latebar{border-color:#E6B43A}
 </style>
 
 <header class="top">
@@ -987,11 +988,13 @@ function resolveKO(ev){ev.matches.forEach(function(m){
   if(m.fromA&&!m.a){var x=byId(ev,m.fromA);m.a=m.fromAL?loserPart(x):winnerPart(x);}
   if(m.fromB&&!m.b){var y=byId(ev,m.fromB);m.b=m.fromBL?loserPart(y):winnerPart(y);}});}
 function memBusy(ev,pid){return ev.boards.some(function(id){var m=byId(ev,id);if(!m)return false;if(m.writer===pid)return true;return [m.a,m.b].some(function(p){return ev.parts[p]&&ev.parts[p].members.indexOf(pid)>=0;});});}
+// Nachzügler: wer noch nicht da ist, bekommt noch kein Match und schreibt nicht – seine Spiele werden später nachgeholt
+function isLate(ev,id){return !!(ev.late&&ev.parts[id]&&ev.parts[id].members.some(function(p){return ev.late[p];}));}
 function partBusy(ev,id){return ev.parts[id].members.some(function(p){return memBusy(ev,p);});}
 function inMatch(ev,m,pid){return [m.a,m.b].some(function(p){return ev.parts[p]&&ev.parts[p].members.indexOf(pid)>=0;});}
 function pickWriter(ev,b,m){
-  var lp=ev.prevLoser[b],cand=lp?ev.parts[lp].members.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p);}):[];
-  if(!cand.length)cand=ev.pids.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p);});
+  var nl=function(p){return !(ev.late&&ev.late[p]);},lp=ev.prevLoser[b],cand=lp?ev.parts[lp].members.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&nl(p);}):[];
+  if(!cand.length)cand=ev.pids.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&nl(p);});
   cand.sort(function(x,y){return (ev.writes[x]||0)-(ev.writes[y]||0);});
   return cand[0]||null;
 }
@@ -1010,7 +1013,7 @@ function fill(ev){
   resolveKO(ev);
   for(var b=0;b<ev.boards.length;b++){
     if(ev.boards[b])continue;
-    var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b);});
+    var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
     if(c[0]){var m=c[0];m.status='live';m.board=b;ev.boards[b]=m.id;newLeg(m);m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}
@@ -1430,7 +1433,7 @@ function viewCheckin(){
     '<section class="panel"><h2>Was spielen wir heute?</h2><div class="modes">'+modes+'</div></section>'+
     sbPanel()+
     '<div class="grid g2"><section class="panel"><h2>Check-in</h2><p class="muted" style="margin:0 0 10px">Wer heute mitspielt, antippen.'+(md.finals?' Die Zahl zeigt die Masters-Abende, ab '+MIN_QUALI+' ist man qualifiziert.':' Gäste mit Vornamen anlegen.')+'</p>'+
-      '<div class="selall"><button class="btn small" data-act="selq">'+(md.finals?'Alle Qualifizierten':'Alle')+'</button><button class="btn small" data-act="selnone">Keine</button></div><div class="players">'+chips+'</div>'+
+      '<div class="selall"><button class="btn small" data-act="selq">'+(md.finals?'Alle Qualifizierten':'Alle')+'</button><button class="btn small" data-act="selnone">Keine</button></div><div class="players">'+chips+'</div>'+lateBox(ids)+
       '<form class="add" id="addform"><label for="guest" style="position:absolute;left:-9999px">Neuer Gast</label><input id="guest" placeholder="Neuer Gast: Vor- und Nachname" autocomplete="off"><label for="guestby" style="position:absolute;left:-9999px">Mitgebracht von</label><select id="guestby" class="bysel"><option value="">mitgebracht von …</option>'+ckPlayers().filter(function(x){return !x.guest;}).map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'</option>';}).join('')+'</select><button class="btn" type="submit">Hinzufügen</button></form><p class="cap">Gäste kurz fragen, ob ihr Name in Teilnehmerliste und Ergebnissen erscheinen darf. Wenn nicht, nur den Vornamen eintragen.</p></section>'+
     '<section class="panel plan"><h2>Vorschlag für heute</h2>'+plan+'</section></div></div>';
 }
@@ -1726,13 +1729,19 @@ function viewTree(){
   }
   if(ev.phase==='done')out='<section class="panel"><h3>Endstand</h3>'+resultBoard(ev)+'</section>'+out;
   return head+out+'<p class="muted tcap" style="margin:0">Waagrecht wischen, um den ganzen Baum zu sehen. Rot = aufgerufen oder läuft gerade, mit Board und Schreiber.</p></div>';}
+function lateBox(ids){if(!ids.length)return '';S.late=S.late||{};
+  return '<div class="latebox"><p class="cap" style="margin:10px 0 6px"><b>Kommt später?</b> Antippen, wer nachkommt – er wird mit ausgelost, bekommt aber erst Spiele, wenn er da ist.</p><div class="players">'+
+    ids.map(function(id){var on=!!S.late[id];return '<button class="chip late'+(on?' on':'')+'" data-act="late" data-id="'+id+'" aria-pressed="'+on+'"><span class="box" aria-hidden="true">'+(on?'⏱':'')+'</span><span>'+esc(pn(id))+'</span></button>';}).join('')+'</div></div>';}
+function lateBar(ev){var L=ev.late?Object.keys(ev.late).filter(function(k){return ev.late[k];}):[];if(!L.length||ev.phase==='done')return '';
+  return '<section class="panel latebar"><h3 style="margin:0 0 6px">⏱ Noch nicht da</h3><p class="muted" style="margin:0 0 8px;font-size:.85rem">Ihre Spiele werden zurückgestellt und nachgeholt. Sobald jemand da ist: antippen.</p><div class="row" style="flex-wrap:wrap;gap:8px">'+
+    L.map(function(pid){return '<button class="btn small primary" data-act="arrived" data-id="'+pid+'">'+esc(pn(+pid))+' ist da ✓</button>';}).join('')+'</div></section>';}
 function viewLead(){
   var ev=S.ev,done=ev.matches.filter(function(m){return m.status==='done';}).length,total=ev.plan.total;
   var pd=ev.phase==='done'?podium(ev):null;
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
     '<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+(pd?'Sieger: '+partH(ev,pd[0].part):'Abend läuft')+'</h2><span class="muted num">'+done+' von '+total+' Matches gespielt · '+ev.plan.txt+' · '+legTxt(MD(ev),legsOf(ev),ev.plan)+'</span></div>'+
     '<div class="row">'+(pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
-    (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+
+    (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+lateBar(ev)+
     '<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b,true);}).join('')+'</div>'+
     '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'<p class="muted" style="font-size:.82rem;margin:10px 0 0">Wird ein Board frei, kommt automatisch das nächste Match drauf. Schreiber ist der Verlierer des letzten Matches am Board.</p></section>'+
     '<section class="panel"><h3>K.-o.-Runde</h3>'+koList(ev)+'</section></div><div class="grid g3">'+groupTables(ev)+'</div></div>';
@@ -2067,7 +2076,9 @@ function doAct(t,a,b){
       .then(function(r){if(!r.ok)throw new Error('Löschen fehlgeschlagen ('+r.status+')');SV.pending=[];SV.rev=0;SV.gate=null;SV.gateLoaded=false;S.view='lead';return enterLive();})
       .catch(function(x){SV.err=x.message;render();});
     return 'stop';}
-  if(a==='toggle'){var id=+t.getAttribute('data-id');S.checked[id]=!S.checked[id];}
+  if(a==='toggle'){var id=+t.getAttribute('data-id');S.checked[id]=!S.checked[id];if(!S.checked[id]&&S.late)delete S.late[id];}
+  else if(a==='late'){var lid=+t.getAttribute('data-id');S.late=S.late||{};if(S.late[lid])delete S.late[lid];else S.late[lid]=1;}
+  else if(a==='arrived'){var aid=t.getAttribute('data-id');if(ev&&ev.late){delete ev.late[aid];fill(ev);}}
   else if(a==='mode'){S.mode=t.getAttribute('data-m');S.legs.custom=null;ev.mode=S.mode;if(MODES[S.mode].finals){S.venue='tsv';S.boards=VENUES.tsv.boards.slice();}}
   else if(a==='venue'){S.venue=t.getAttribute('data-v');S.boards=VENUES[S.venue].boards.slice();}
   else if(a==='bplus'){if(S.boards.length<12)S.boards.push(S.boards[S.boards.length-1]||'pc');S.venue='custom';}
@@ -2086,7 +2097,7 @@ function doAct(t,a,b){
   else if(a==='legauto'){S.legs.auto=!S.legs.auto||t.closest('.warn')!==null;S.legs.custom=null;}
   else if(a==='legadj'){var mdl=MODES[S.mode],idsL=ckPlayers().filter(function(p){return S.checked[p.id];}).length,cur=chooseLegs(mdl,mdl.doubles?Math.floor(idsL/2):idsL).L,kk=t.getAttribute('data-k');
     var cc={};for(var ck in cur)cc[ck]=cur[ck];cur=cc;cur[kk]=Math.max(1,Math.min(4,(cur[kk]||1)+(+t.getAttribute('data-d'))));S.legs.custom=cur;S.legs.auto=false;}
-  else if(a==='start'){var nv=newEv(S.mode,TONIGHT,S.boards);var mdS=MODES[S.mode],nS=ckPlayers().filter(function(p){return S.checked[p.id];}).length;nv.legs=chooseLegs(mdS,mdS.doubles?Math.floor(nS/2):nS).L;nv.venueName=VENUES[S.venue]?VENUES[S.venue].name:'Eigener Spielort';S.ev=nv;S.input={};S.msg={};start(nv,ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}));
+  else if(a==='start'){var nv=newEv(S.mode,TONIGHT,S.boards);var mdS=MODES[S.mode],nS=ckPlayers().filter(function(p){return S.checked[p.id];}).length;nv.legs=chooseLegs(mdS,mdS.doubles?Math.floor(nS/2):nS).L;nv.venueName=VENUES[S.venue]?VENUES[S.venue].name:'Eigener Spielort';S.ev=nv;S.input={};S.msg={};var lt={};Object.keys(S.late||{}).forEach(function(k){if(S.checked[k]&&S.late[k])lt[k]=1;});if(Object.keys(lt).length)nv.late=lt;S.late={};start(nv,ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}));
     if(S.live){nv.season=nv.date.slice(0,4);nv.test=nv.date<'2027-01-07'||!!S.testMode;nv.roster={};nv.pids.forEach(function(id){var p=pl(id);nv.roster[id]={name:p.name,team:p.team||'',guest:!!p.guest};});}}
   else if(a==='reset'){S.mode=calMode(TONIGHT);newTonight();}
   else if(a==='archive'&&S.live){ev.archived=true;ARCHIVE.push(ev);S.view='season';S.season=ev.season;}
