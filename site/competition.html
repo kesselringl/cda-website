@@ -842,6 +842,32 @@ function grpOf(ev){var o={};(ev.groups||[]).forEach(function(g,gi){g.forEach(fun
 function koSeparate(ev){var G=grpOf(ev),r1=ev.matches.filter(function(m){return m.kind==='KO'&&m.a&&m.b&&!m.fromA&&!m.fromB&&m.dk!=='L';});
   var bad=function(m){return G[m.a]!=null&&G[m.a]===G[m.b];};
   r1.forEach(function(m){if(!bad(m))return;for(var i=0;i<r1.length;i++){var o=r1[i];if(o===m)continue;if(G[o.b]!==G[m.a]&&G[m.b]!==G[o.a]){var t=m.b;m.b=o.b;o.b=t;return;}}});}
+/* ===== K.-o.-Setzliste nach der Gruppenphase (ab ev.v=2) =====
+   Üblich wie bei WM/EM und im Dartsport: Gruppensieger sind gesetzt und treffen in Runde 1 auf einen Gruppenzweiten
+   einer anderen Gruppe (über Kreuz, z. B. 1. A – 2. D). Spieler derselben Gruppe kommen in verschiedene Turnierhälften,
+   bei zwei Weiterkommenden je Gruppe können sie sich also frühestens im Finale wiedersehen.
+   Rangfolge innerhalb der Plätze: erst alle Ersten, dann alle Zweiten usw. (jeweils nach Siegen, Legdifferenz, Average).
+   Die Zweiten (Dritten …) werden so ausgelost, dass Gruppengegner sich möglichst spät treffen; unter gleich guten
+   Varianten entscheidet ein fester Zufall aus Datum und Teilnehmern (damit jedes Gerät dasselbe Ergebnis rechnet). */
+function hashR(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000;};}
+function koSeeds(ev,rows,q){
+  var G=grpOf(ev),pick=rows.slice(0,q),K=2;while(K<q)K*=2;var order=bracketOrder(K),pos={};order.forEach(function(sd,i){pos[sd]=i;});
+  var seeds=pick.map(function(r){return r.id;}),tiers={};pick.forEach(function(r,i){(tiers[r.place]=tiers[r.place]||[]).push(i);});
+  var rnd=hashR((ev.date||'')+'|'+seeds.slice().sort().join(','));
+  var meet=function(i,j){var x=pos[i+1]^pos[j+1],r=0;while(x){r++;x>>=1;}return r;};
+  var PL={};pick.forEach(function(r){PL[r.id]=r.place;});
+  /* Bewertung: zuerst das früheste Aufeinandertreffen zweier Gruppengegner (je später, desto besser), dann gewichtet:
+     die Besten einer Gruppe (1. und 2.) sollen sich am spätesten treffen */
+  var lim=0,score=function(arr){var v=[],w=0;for(var i=0;i<arr.length;i++)for(var j=i+1;j<arr.length;j++)if(PL[arr[i]]<=lim&&PL[arr[j]]<=lim&&G[arr[i]]!=null&&G[arr[i]]===G[arr[j]]){var mr=meet(i,j);v.push(mr);w+=mr*Math.pow(4,8-Math.min(8,PL[arr[i]]+PL[arr[j]]));}v.sort(function(a,b){return a-b;});v.push(w);return v;};
+  var better=function(a,b){for(var i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return a[i]>b[i];return false;};
+  Object.keys(tiers).map(Number).sort(function(a,b){return a-b;}).forEach(function(t){if(t===0)return;
+    lim=t;var slots=tiers[t],mem=slots.map(function(i){return seeds[i];}),best=null,bs=null,bt=0,n=mem.length;
+    var tryP=function(perm){var arr=seeds.slice();slots.forEach(function(sl,k){arr[sl]=perm[k];});var sc=score(arr),tb=rnd();
+      if(!best||better(sc,bs)||(!better(bs,sc)&&tb>bt)){best=arr;bs=sc;bt=tb;}};
+    if(n<=8){var used=[],cur=[];(function rec(){if(cur.length===n){tryP(cur.slice());return;}for(var i=0;i<n;i++)if(!used[i]){used[i]=1;cur.push(mem[i]);rec();cur.pop();used[i]=0;}})();}
+    else{for(var it=0;it<4000;it++){var pm=mem.slice();for(var i=n-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),tt=pm[i];pm[i]=pm[j];pm[j]=tt;}tryP(pm);}}
+    seeds=best;});
+  return seeds;}
 function finalsShape(n){var target=Math.ceil(n*.75),K=4;while(K*2*1.5<=target)K*=2;return{g1:Math.ceil(n/4),A:K*1.5,K:K};}
 /* Legs: ft = first to (1 = Best of 1, 2 = Best of 3, 3 = Best of 5, 4 = Best of 7) */
 var LEG_LVL=['Standard','Kürzer','Kurz','Sehr kurz'];
@@ -950,6 +976,7 @@ function start(ev,pids){
   if(md.finals){var MTs=mastersTable(ARCHIVE.filter(function(e){return e.season===ev.season;}));var spt=function(p){return MTs[p]?MTs[p].pts:0;};ids.sort(function(a,b){var pa=ev.parts[a].members[0],pb=ev.parts[b].members[0];return spt(pb)-spt(pa)||pl(pb).skill-pl(pa).skill;});}
   else shuffle(ids);
   var plan=makePlan(ids.length,ev.mode,ev.boards.length,legsOf(ev));if(!plan)return false;ev.plan=plan;
+  ev.v=2;/* ab 03.12.2026: Setzliste nach Gruppen (1. gegen 2., Gruppengegner frühestens im Finale) + Schreiber gleichmäßig in der eigenen Gruppe. Ältere Abende behalten die alten Regeln. */
   if(plan.dko){ev.groups=[];ev.groups2=null;ev.matches=[];buildDKO(ev,ids);ev.phase='running';fill(ev);return true;}
   if(plan.sko){ev.groups=[];ev.groups2=null;ev.matches=[];buildSKO(ev,ids);ev.phase='running';fill(ev);return true;}
   ev.groups=snake(ids,plan.g);ev.groups2=null;ev.matches=[];
@@ -1007,27 +1034,40 @@ function isLate(ev,id){return !!(ev.late&&ev.parts[id]&&ev.parts[id].members.som
 function partBusy(ev,id){return ev.parts[id].members.some(function(p){return memBusy(ev,p);});}
 function inMatch(ev,m,pid){return [m.a,m.b].some(function(p){return ev.parts[p]&&ev.parts[p].members.indexOf(pid)>=0;});}
 function pickWriter(ev,b,m){
+  if(ev.v>=2&&m.kind==='G'){var gw=pickGroupWriter(ev,m);if(gw)return gw;}
   var nl=function(p){return !(ev.late&&ev.late[p]);},lp=ev.prevLoser[b],cand=lp?ev.parts[lp].members.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&nl(p);}):[];
   if(!cand.length)cand=ev.pids.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&nl(p);});
   cand.sort(function(x,y){return (ev.writes[x]||0)-(ev.writes[y]||0);});
   return cand[0]||null;
 }
+/* Gruppenphase (ab ev.v=2): Es schreibt immer jemand aus derselben Gruppe, gleichmäßig verteilt – wer in der Gruppe
+   bisher am wenigsten geschrieben hat, ist dran (nicht der Verlierer). Erst im K.-o. schreibt wieder der Verlierer. */
+function pickGroupWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return null;ev.gw=ev.gw||{};
+  var free=function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&!(ev.late&&ev.late[p]);},cand=[];
+  grp.forEach(function(id){(ev.parts[id]?ev.parts[id].members:[]).forEach(function(p){if(free(p))cand.push(p);});});
+  if(!cand.length){/* ganze Gruppe gerade beschäftigt: aushelfen darf, wer insgesamt am wenigsten geschrieben hat */
+    cand=ev.pids.filter(free);cand.sort(function(x,y){return (ev.writes[x]||0)-(ev.writes[y]||0);});return cand[0]||null;}
+  cand.sort(function(x,y){return (ev.gw[x]||0)-(ev.gw[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});
+  var w=cand[0];ev.gw[w]=(ev.gw[w]||0)+1;return w;}
+function grpFreeWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return true;
+  return grp.some(function(id){return id!==m.a&&id!==m.b&&ev.parts[id]&&ev.parts[id].members.some(function(p){return !memBusy(ev,p)&&!(ev.late&&ev.late[p]);});});}
 function hasKO(ev){return ev.matches.some(function(m){return m.kind==='KO';});}
 function fill(ev){
   var md=MD(ev);resolveKO(ev);
   if(ev.phase==='running'&&!hasKO(ev)){
     if(ev.plan.fko){
-      if(phaseDone(ev,1)){var adv=ev.plan.adv,sd=rankAcross(ev,1).filter(function(r){return r.place<adv;}).map(function(r){return r.id;});
-        if(ev.plan.fko==='sko')buildSKO(ev,sd);else buildDKO(ev,sd);koSeparate(ev);}
+      if(phaseDone(ev,1)){var adv=ev.plan.adv,rws=rankAcross(ev,1).filter(function(r){return r.place<adv;}),sd=ev.v>=2?koSeeds(ev,rws,rws.length):rws.map(function(r){return r.id;});
+        if(ev.plan.fko==='sko')buildSKO(ev,sd);else buildDKO(ev,sd);if(!(ev.v>=2))koSeparate(ev);}
     }else if(md.finals){
       if(!ev.groups2&&phaseDone(ev,1)){var adv=rankAcross(ev,1).slice(0,ev.plan.A).map(function(r){return r.id;});ev.groups2=snake(adv,ev.plan.K/2);addRR(ev,ev.groups2,2,'Zwischenrunde');}
       else if(ev.groups2&&phaseDone(ev,2)){buildKO(ev,rankAcross(ev,2).slice(0,ev.plan.K).map(function(r){return r.id;}),true);}
-    }else if(phaseDone(ev,1)){buildKO(ev,rankAcross(ev,1).slice(0,ev.plan.q).map(function(r){return r.id;}),false);}
+    }else if(phaseDone(ev,1)){var rk=rankAcross(ev,1);buildKO(ev,ev.v>=2?koSeeds(ev,rk,ev.plan.q):rk.slice(0,ev.plan.q).map(function(r){return r.id;}),false);}
   }
   resolveKO(ev);
   for(var b=0;b<ev.boards.length;b++){
     if(ev.boards[b])continue;
     var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});
+    if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
     if(c[0]){var m=c[0];m.status='live';m.board=b;ev.boards[b]=m.id;newLeg(m);m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}
