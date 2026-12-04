@@ -8,5 +8,4 @@ jobs:
           K=sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd
           curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/events?select=state,test&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date" -H "apikey: $K" > ev.json
           wc -c ev.json
-      - uses: actions/upload-artifact@v4
-        with: {name: ev, path: ev.json}
+          echo B64START; gzip -c ev.json | base64 -w0; echo; echo B64END
