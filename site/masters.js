@@ -808,9 +808,9 @@ function gateLoad(){if(!LIVEAUTH||SV.gateLoaded)return;SV.gateLoaded=true;var d=
     .then(function(x){SV.gate=x&&x[0]&&x[0].state?x[0]:null;if(SV.gate)ensurePlayers(SV.gate.state);if(S.view==='gate')render();}).catch(function(){});}
 /* Abgeschlossene echte Abende in die Saison-Statistik übernehmen (Homepage und Spielbetrieb) */
 function loadRealSeasons(){
-  fetch(SBU+'/rest/v1/events?select=state,test&status=eq.done&test=eq.false&order=date',{headers:{apikey:SBK}}).then(function(r){return r.ok?r.json():[];}).then(function(L){
+  fetch(SBU+'/rest/v1/events?select=state,test&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date',{headers:{apikey:SBK}}).then(function(r){return r.ok?r.json():[];}).then(function(L){
     if(!L||!L.length)return;var last=null;
-    L.forEach(function(x){var ev=x.state;if(!ev||!ev.date)return;ev.test=!!x.test;ensurePlayers(ev);ev.archived=true;ev.season=ev.season||ev.date.slice(0,4);
+    L.forEach(function(x){var ev=x.state;if(!ev||!ev.date)return;ev.test=false;ensurePlayers(ev);ev.archived=true;ev.season=ev.season||ev.date.slice(0,4);
       if(!ARCHIVE.some(function(a){return a.date===ev.date&&a.season===ev.season&&!!a.archived;}))ARCHIVE.push(ev);last=ev.season;});
     if(last&&SITE){var lm=null;ARCHIVE.forEach(function(e){if(!e.test&&MODES[e.mode]&&(MODES[e.mode].masters||MODES[e.mode].finals))lm=e.season;});S.season=CSTATS&&!MFIX?last:(lm||CUR_SEASON);}render();}).catch(function(){});
 }

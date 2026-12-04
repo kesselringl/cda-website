@@ -6,4 +6,7 @@ jobs:
     steps:
       - run: |
           K=sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd
-          curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/events?select=date,mode,test,summary:state->summary&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date.desc&limit=200" -H "apikey: $K" | head -c 1500
+          curl -s "https://qeevsqrmltewbtrnfrfm.supabase.co/rest/v1/events?select=state,test&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date" -H "apikey: $K" > ev.json
+          wc -c ev.json
+      - uses: actions/upload-artifact@v4
+        with: {name: ev, path: ev.json}
