@@ -1370,6 +1370,10 @@ var PHOTOS={
   zielen:{label:'Zielen',fx:.5,fy:.5,dim:.1,mid:.15,sets:['masters','countdown','player']},
   turnierplan:{label:'Turnierplan',fx:.5,fy:.5,dim:.12,mid:.18,sets:['masters','stats']},
   speed:{label:'Im Flug',fx:.5,fy:.5,dim:.1,mid:.15,sets:['masters','countdown','comp']},
+  publikum:{label:'Volle Kneipe',fx:.5,fy:.5,dim:.12,mid:.15,sets:['masters','comp']},
+  medaillen:{label:'Medaillen',fx:.5,fy:.45,dim:.15,mid:.2,sets:['highlight','masters']},
+  doppel2:{label:'Spieler & Kneipe',fx:.5,fy:.45,dim:.1,mid:.15,sets:['masters','player']},
+  handschlag2:{label:'Fair Play',fx:.5,fy:.5,dim:.12,mid:.18,sets:['masters','liga']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
@@ -1377,7 +1381,7 @@ var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurv
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
 var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'triumph',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'fokus',masters:'triumph',sieger:'aquarell',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'turnierplan',ms_kal:'rauch',spieler:'rauch',abzeichen:'t180'};
+  last_comp:'uhr',last_ms:'fokus',masters:'triumph',sieger:'medaillen',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'turnierplan',ms_kal:'rauch',spieler:'doppel2',abzeichen:'t180'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
