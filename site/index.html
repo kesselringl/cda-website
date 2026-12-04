@@ -541,6 +541,18 @@ a.tab{text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .ms-sim{font-size:.9rem;color:var(--muted);border-left:3px solid var(--tbd);padding:2px 0 2px 12px;margin:0 0 20px;max-width:80ch}
 .ms-sim b{color:var(--tbd)}
 .ms-load{color:var(--muted)}
+.ab-head{margin:4px 0 18px}.ab-head h3{margin:0 0 4px}
+.ab-list{display:grid;gap:12px}
+.ab-year{font-family:var(--f-display,inherit);font-size:1.1rem;letter-spacing:.08em;color:var(--muted);margin:10px 0 0}
+.ab-card{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.ab-card:hover{border-color:var(--green);transform:translateY(-1px)}
+.ab-date{text-align:center;border-right:1px solid var(--line);padding-right:12px;line-height:1.1}
+.ab-date b{display:block;font-size:1.9rem;font-weight:900}.ab-date span{display:block;font-size:.85rem;font-weight:700}.ab-date i{font-style:normal;font-size:.75rem;color:var(--muted)}
+.ab-main p{margin:0}.ab-mode{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.ab-win{font-size:1.2rem;font-weight:800;margin:2px 0!important}.ab-pod{color:var(--muted);font-size:.92rem}
+.ab-hl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px!important;font-size:.85rem;color:var(--muted)}.ab-hl b{color:var(--ink)}
+.ab-go{font-weight:800;color:var(--green);white-space:nowrap;font-size:.92rem}
+@media(max-width:640px){.ab-card{grid-template-columns:56px 1fr;padding:12px 14px;gap:12px}.ab-go{grid-column:1/-1;text-align:right}.ab-date b{font-size:1.5rem}}
 #masters-app{min-height:400px}
 .ms-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .ms-rules article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:grid;gap:6px;align-content:start}
@@ -1031,6 +1043,7 @@ a.up-go{display:inline-block}
       <div class="tabs ms-tabs cp-tabs" role="tablist" aria-label="Competition">
         <button class="tab" role="tab" id="cpt-info" data-cp="info" aria-selected="true" aria-controls="cpp-info">Donnerstag</button>
         <button class="tab" role="tab" id="cpt-statistik" data-cp="statistik" aria-selected="false" aria-controls="cpp-statistik">Statistik</button>
+        <button class="tab" role="tab" id="cpt-abende" data-cp="abende" aria-selected="false" aria-controls="cpp-abende">Abende</button>
         <button class="tab" role="tab" id="cpt-termine" data-cp="termine" aria-selected="false" aria-controls="cpp-termine">Termine</button>
         <button class="tab" role="tab" id="cpt-ruhm" data-cp="ruhm" aria-selected="false" aria-controls="cpp-ruhm">Ruhmeshalle</button>
         <a class="tab ms-live" href="competition.html"><i></i>Spielbetrieb</a>
@@ -1052,10 +1065,14 @@ a.up-go{display:inline-block}
           </ul>
           <p>Jeder Abend ist spätestens um 23 Uhr fertig: Bei vielen Spielern kürzt das System automatisch die Legs, zuerst in der Gruppenphase. Alle Ergebnisse und Statistiken werden am Board direkt erfasst, auch an den Nicht-Masters-Abenden.</p>
         </div>
-        <div class="cp-cta"><a class="btn primary" href="#kontakt">Für Donnerstag anmelden</a><a class="btn ghost" href="#competition/statistik">Zur Statistik</a></div>
+        <div class="cp-cta"><a class="btn primary" href="#kontakt">Für Donnerstag anmelden</a><a class="btn ghost" href="#competition/statistik">Zur Statistik</a><a class="btn ghost" href="#competition/abende">Vergangene Abende</a></div>
       </div>
       <div id="cpp-statistik" role="tabpanel" aria-labelledby="cpt-statistik" hidden>
         <div id="comp-stats-app"><p class="ms-load">Statistik wird geladen …</p></div>
+      </div>
+      <div id="cpp-abende" role="tabpanel" aria-labelledby="cpt-abende" hidden>
+        <div class="ab-head"><h3>Vergangene Abende</h3><p class="ms-load">Jeder Donnerstag zum Nachschauen: Siegerehrung, Tabellen, Turnierbaum und jedes Match mit allen Aufnahmen.</p></div>
+        <div id="ab-list" class="ab-list"><p class="ms-load">Abende werden geladen …</p></div>
       </div>
       <div id="cpp-termine" role="tabpanel" aria-labelledby="cpt-termine" hidden>
         <div class="ms-abo">
@@ -2017,13 +2034,38 @@ a.up-go{display:inline-block}
       if(name==='termine'&&!calMDone){calMDone=true;renderCal('ms-cal-m',true);}
     }
     function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261204';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
+    /* Vergangene Abende: Liste mit Siegern und Highlights, Klick öffnet den kompletten Abend im Spielbetrieb (competition.html#abend/DATUM) */
+    var abDone=false;
+    function loadAbende(){
+      var el=document.getElementById('ab-list'),MN={m501:'CDA Masters',c501:'Competition 501',di301:'301 Double-In',friend:'Bring a Friend',lucky:'Lucky Doubles',cricket:'Cricket-Nacht',finals:'Masters-Finals'};
+      var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+      var WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MO=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
+      fetch(SB.url+'/rest/v1/events?select=date,mode,summary:state->summary&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date.desc&limit=200',{headers:{apikey:SB.key},cache:'no-store'})
+      .then(function(r){return r.ok?r.json():[];}).then(function(L){
+        L=(L||[]).filter(function(e){return e.summary;});
+        if(!L.length){el.innerHTML='<p class="ms-load">Noch kein Abend abgeschlossen. Nach dem nächsten Donnerstag steht er hier.</p>';return;}
+        var yr=null,h='';
+        L.forEach(function(e){var sm=e.summary||{},pd=sm.podium||[],d=new Date(e.date+'T12:00:00'),y=e.date.slice(0,4);
+          if(y!==yr){yr=y;h+='<h4 class="ab-year">'+y+'</h4>';}
+          var pn=function(i){return pd[i]?E(pd[i].name):'–';};
+          var hl=[];if(sm.hf)hl.push('<span><b>'+sm.hf.v+'</b> High Finish · '+E(sm.hf.name)+'</span>');if(sm.avg)hl.push('<span><b>'+String(sm.avg.v.toFixed?sm.avg.v.toFixed(2):sm.avg.v).replace('.',',')+'</b> bester Avg · '+E(sm.avg.name)+'</span>');
+          if(sm.n180)hl.push('<span><b>'+sm.n180+'×</b> 180</span>');if(sm.best)hl.push('<span><b>'+sm.best.v+'</b> Darts kürzestes Leg · '+E(sm.best.name)+'</span>');
+          h+='<a class="ab-card" href="competition.html#abend/'+e.date+'">'+
+            '<div class="ab-date"><b>'+d.getDate()+'.</b><span>'+MO[d.getMonth()]+'</span><i>'+WD[d.getDay()]+'</i></div>'+
+            '<div class="ab-main"><p class="ab-mode">'+E(MN[e.mode]||'Competition')+(sm.n?' · '+sm.n+' Spieler':'')+'</p>'+
+            '<p class="ab-win">🏆 '+pn(0)+'</p><p class="ab-pod">2. '+pn(1)+' · 3. '+pn(2)+'</p>'+
+            (hl.length?'<p class="ab-hl">'+hl.join('')+'</p>':'')+'</div><span class="ab-go">Ganzen Abend ansehen →</span></a>';});
+        el.innerHTML=h;
+      }).catch(function(){el.innerHTML='<p class="ms-load">Die Abende konnten nicht geladen werden.</p>';});
+    }
     function csub(name){
-      if(['info','statistik','termine','ruhm'].indexOf(name)<0)name='info';
-      ['info','statistik','termine','ruhm'].forEach(function(k){
+      if(['info','statistik','abende','termine','ruhm'].indexOf(name)<0)name='info';
+      ['info','statistik','abende','termine','ruhm'].forEach(function(k){
         document.getElementById('cpt-'+k).setAttribute('aria-selected',k===name);
         document.getElementById('cpp-'+k).hidden=k!==name;});
       if(name==='statistik')loadEngine();
       if(name==='termine'&&!calDone){calDone=true;renderCal();}
+      if(name==='abende'&&!abDone){abDone=true;loadAbende();}
       if(name==='ruhm'&&!ruhmDone){ruhmDone=true;loadRuhm();}
     }
 
