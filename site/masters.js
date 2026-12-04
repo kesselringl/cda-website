@@ -146,7 +146,7 @@ function dkoFt(x,L){var g=function(k,f){return L[k]||L[f]||1;};if(L.lbx&&x.br===
 function legsOf(ev){return ev.legs||legPreset(MD(ev),0);}
 function bo(ft){return 'Best of '+(ft*2-1);}
 var LEXP={1:1,2:2.5,3:4.1,4:5.6};
-function mMin(md,ft){return md.min*(.25+.75*LEXP[ft]/2.5);}
+var PACE=0.8;function mMin(md,ft){return md.min*PACE*(.25+.75*LEXP[ft]/2.5);}
 function legTxt(md,L,p){if(p&&p.fko)return 'Gruppenphase '+bo(L.g)+(p.fko==='sko'?' · K.-o. '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko):' · Gewinnerseite '+bo(L.wb||L.ko)+' (Halbfinale '+bo(L.late||L.ko)+', Finale '+bo(L.side||L.ko)+') · Verliererseite '+bo(L.lb||L.ko))+' · Finale '+bo(L.fin);if(p&&p.sko)return 'Erste Runden '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);if(p&&p.dko)return 'Gewinnerseite '+bo(L.wb||L.g)+' · Verliererseite '+bo(L.lb||L.g)+' · Halbfinals '+bo(L.late||L.ko)+' · Seitenfinals '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);return (md.finals?'Vorrunde '+bo(L.g)+' · Zwischenrunde '+bo(L.g2)+' · K.-o. '+bo(L.ko):'Gruppe '+bo(L.g)+' · K.-o. '+bo(L.ko))+' · Finale '+bo(L.fin);}
 function makePlan(n,mode,nb,L,fmt){
   var md=MODES[mode];if(n<3)return null;nb=nb||2;L=L||legPreset(md,0);

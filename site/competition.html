@@ -880,7 +880,11 @@ function dkoFt(x,L){var g=function(k,f){return L[k]||L[f]||1;};if(L.lbx&&x.br===
 function legsOf(ev){return ev.legs||legPreset(MD(ev),0);}
 function bo(ft){return 'Best of '+(ft*2-1);}
 var LEXP={1:1,2:2.5,3:4.1,4:5.6};
-function mMin(md,ft){return md.min*(.25+.75*LEXP[ft]/2.5);}
+/* Tempo-Faktor: Am 03.12.2026 (12 Spieler, 2 Boards) war die Prognose ca. 23:25, tatsächlich waren alle Matches gegen 22:35–22:50 fertig.
+   → Die Matches gehen ca. 20 % schneller als ursprünglich angenommen. Ab jetzt wird jede Match-Dauer gemessen (m.t0/m.t1) und der Faktor
+   aus den letzten Abenden automatisch nachgeführt (calibratePace). */
+var PACE=0.8;
+function mMin(md,ft){return md.min*PACE*(.25+.75*LEXP[ft]/2.5);}
 function legTxt(md,L,p){if(p&&p.fko)return 'Gruppenphase '+bo(L.g)+(p.fko==='sko'?' · K.-o. '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko):' · Gewinnerseite '+bo(L.wb||L.ko)+' (Halbfinale '+bo(L.late||L.ko)+', Finale '+bo(L.side||L.ko)+') · Verliererseite '+bo(L.lb||L.ko))+' · Finale '+bo(L.fin);if(p&&p.sko)return 'Erste Runden '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);if(p&&p.dko)return 'Gewinnerseite '+bo(L.wb||L.g)+' · Verliererseite '+bo(L.lb||L.g)+' · Halbfinals '+bo(L.late||L.ko)+' · Seitenfinals '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);return (md.finals?'Vorrunde '+bo(L.g)+' · Zwischenrunde '+bo(L.g2)+' · K.-o. '+bo(L.ko):'Gruppe '+bo(L.g)+' · K.-o. '+bo(L.ko))+' · Finale '+bo(L.fin);}
 function makePlan(n,mode,nb,L,fmt){
   var md=MODES[mode];if(n<3)return null;nb=nb||2;L=L||legPreset(md,0);
@@ -977,11 +981,12 @@ function start(ev,pids){
   else shuffle(ids);
   var plan=makePlan(ids.length,ev.mode,ev.boards.length,legsOf(ev));if(!plan)return false;ev.plan=plan;
   ev.v=2;/* ab 03.12.2026: Setzliste nach Gruppen (1. gegen 2., Gruppengegner frühestens im Finale) + Schreiber gleichmäßig in der eigenen Gruppe. Ältere Abende behalten die alten Regeln. */
+  ev.t0=Date.now();
   if(plan.dko){ev.groups=[];ev.groups2=null;ev.matches=[];buildDKO(ev,ids);ev.phase='running';fill(ev);return true;}
   if(plan.sko){ev.groups=[];ev.groups2=null;ev.matches=[];buildSKO(ev,ids);ev.phase='running';fill(ev);return true;}
   ev.groups=snake(ids,plan.g);ev.groups2=null;ev.matches=[];
   addRR(ev,ev.groups,1,md.finals&&!plan.fko?'Vorrunde':'Gruppe');
-  ev.phase='running';fill(ev);return true;
+  ev.phase='running';ev.t0=Date.now();fill(ev);return true;
 }
 function byId(ev,id){for(var i=0;i<ev.matches.length;i++)if(ev.matches[i].id===id)return ev.matches[i];return null;}
 function winnerPart(m){return m&&m.status==='done'?(m.winner===0?m.a:m.b):null;}
@@ -1076,21 +1081,37 @@ function fill(ev){
     if((ev.v>=2||ev.date==='2026-12-03')&&ev.boards.length>=2){var p3=ev.matches.filter(function(x){return x.stage==='Spiel um Platz 3'&&x.status==='wait';})[0],fi=p3&&ev.matches.filter(function(x){return x.stage==='Finale'&&x.status==='wait';})[0];
       if(p3&&fi){var ok=c.indexOf(p3)>=0&&c.indexOf(fi)>=0,fb=[];for(var bb=0;bb<ev.boards.length;bb++)if(!ev.boards[bb])fb.push(bb);
         c=c.filter(function(x){return x!==p3&&x!==fi;});
-        if(ok&&fb.length>=2&&!c.length){[[fi,fb[0]],[p3,fb[1]]].forEach(function(pr){var mm=pr[0],bx=pr[1];mm.status='live';mm.board=bx;ev.boards[bx]=mm.id;newLeg(mm);mm.writer=null;mm.vol=true;});continue;}}}
+        if(ok&&fb.length>=2&&!c.length){[[fi,fb[0]],[p3,fb[1]]].forEach(function(pr){var mm=pr[0],bx=pr[1];mm.status='live';mm.t0=Date.now();mm.board=bx;ev.boards[bx]=mm.id;newLeg(mm);mm.writer=null;mm.vol=true;});continue;}}}
     if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
-    if(c[0]){var m=c[0];m.status='live';m.board=b;ev.boards[b]=m.id;newLeg(m);m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}
+    if(c[0]){var m=c[0];m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}
   }
-  if(hasKO(ev)&&ev.matches.every(function(m){return m.status==='done';})){ev.phase='done';ev.summary=evSummary(ev);}
+  if(hasKO(ev)&&ev.matches.every(function(m){return m.status==='done';})){ev.phase='done';ev.t1=Date.now();ev.summary=evSummary(ev);}
 }
 // Kurzfassung eines fertigen Abends (für das Grafik-Studio / Instagram): Podium und Bestwerte
+/* Gemessenes Tempo: tatsächliche Match-Minuten ÷ Modell-Minuten (ohne Tempo-Faktor) – nur Matches mit Start- und Endzeit */
+function paceRatio(ev){var md=MODES[ev.mode],act=0,mod=0;if(!md||md.kind==='cricket')return null;
+  ev.matches.forEach(function(m){if(m.t0&&m.t1&&m.t1>m.t0&&m.ft){var a=(m.t1-m.t0)/6e4;if(a<1||a>90)return;act+=a;mod+=md.min*(.25+.75*LEXP[m.ft]/2.5);}});
+  return mod>30?act/mod:null;}
+/* Tempo-Faktor aus den letzten bis zu 6 gemessenen Abenden nachführen (Median, gedeckelt 0,55–1,3) */
+function calibratePace(){if(typeof fetch==='undefined')return;
+  fetch(SBU+'/rest/v1/events?select=pace:state->summary->pace&status=eq.done&order=date.desc&limit=12',{headers:{apikey:SBK}}).then(function(r){return r.ok?r.json():[];}).then(function(L){
+    var v=(L||[]).map(function(x){return +x.pace;}).filter(function(x){return x>0;}).slice(0,6).sort(function(a,b){return a-b;});
+    if(!v.length)return;var med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;PACE=Math.max(.55,Math.min(1.3,med));
+    if(S&&S.ev&&S.ev.phase==='checkin')render();}).catch(function(){});}
+/* Hochrechnung während des Abends: Restliche Matches × gemessenes Tempo dieses Abends ÷ Boards */
+function liveEta(ev){if(!ev||ev.phase!=='running')return null;var md=MODES[ev.mode],nbx=ev.boards.length||1,now=Date.now();
+  var r=paceRatio(ev)||PACE,rest=0,mm=function(m){return md.min*r*(.25+.75*LEXP[m.ft||2]/2.5);};
+  ev.matches.forEach(function(m){if(m.status==='done')return;var x=mm(m);if(m.status==='live'&&m.t0)x=Math.max(2,x-(now-m.t0)/6e4);rest+=x;});
+  var eta=new Date(now+rest/nbx*1.05*6e4);return String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0');}
 function evSummary(ev){try{
   var pd=podium(ev).slice(0,4).map(function(x){return{place:x.place,name:partN(ev,x.part),money:x.money||0,pts:x.pts||0};});
   var st=stats([ev]),ids=Object.keys(st);
   function top(f,low){var b=null;ids.forEach(function(id){var v=f(st[id]);if(v&&(!b||(low?v<b.v:v>b.v)))b={name:pn(+id),v:v};});return b;}
   var all=podium(ev).map(function(x){return{name:partN(ev,x.part),place:x.place,pts:x.pts||0};});
-  return{date:ev.date,mode:ev.mode,n:Object.keys(ev.parts).length,np:(ev.pids||[]).length,podium:pd,all:all,
+  var pr=paceRatio(ev);
+  return{date:ev.date,mode:ev.mode,n:Object.keys(ev.parts).length,np:(ev.pids||[]).length,pace:pr?Math.round(pr*1000)/1000:null,mins:ev.t0&&ev.t1?Math.round((ev.t1-ev.t0)/6e4):null,podium:pd,all:all,
     avg:top(function(x){return Math.round(avgOf(x)*100)/100;}),t180:top(function(x){return x.t180;}),hf:top(function(x){return x.hf;}),best:top(function(x){return x.best;},true),
     n180:ids.reduce(function(a,id){return a+(st[id].t180||0);},0)};
 }catch(e){return null;}}
@@ -1163,7 +1184,7 @@ function undo(ev,b){
 }
 function commit(ev,b){
   var m=byId(ev,ev.boards[b]);if(!m||!m.over)return;
-  m.status='done';m.board=null;ev.boards[b]=null;ev.prevLoser[b]=loserPart(m);ev.tick++;ev.last[m.a]=ev.tick;ev.last[m.b]=ev.tick;
+  m.status='done';m.t1=Date.now();m.board=null;ev.boards[b]=null;ev.prevLoser[b]=loserPart(m);ev.tick++;ev.last[m.a]=ev.tick;ev.last[m.b]=ev.tick;
   fill(ev);
 }
 function hl(ev,m,leg,who,s,co,ld,single){
@@ -1520,7 +1541,8 @@ function viewSpecStats(){
     '<div class="grid g2"><section class="panel"><h3>Highlights des Abends</h3>'+hlList(ev)+'</section><section class="panel"><h3>Saison</h3><p class="muted" style="margin:0 0 12px">Rangliste, Spielerprofile und alle Saisonstatistiken stehen auf der Homepage.</p><a class="btn small" href="index.html#masters">CDA Masters auf der Homepage</a></section></div></div>';
 }
 function flag(md){return md.finals?'<span class="flag ms-on">Saisonfinale</span>':md.masters?'<span class="flag ms-on">zählt für Masters</span>':'<span class="flag ms-off">Competition</span>';}
-function modeBar(ev){var md=MD(ev);return '<div class="modebar"><b>'+md.name+'</b><span>'+md.sub+' · '+wdS(ev.date)+' '+dshort(ev.date)+' · '+(ev.venueName||'Bismarck Bistro')+' · '+ev.boards.length+' Boards</span>'+flag(md)+'</div>';}
+function modeBar(ev){var md=MD(ev);return '<div class="modebar"><b>'+md.name+'</b><span>'+md.sub+' · '+wdS(ev.date)+' '+dshort(ev.date)+' · '+(ev.venueName||'Bismarck Bistro')+' · '+ev.boards.length+' Boards'+(function(){var e=liveEta(ev);return e?' · <b style="color:var(--gold)" title="Hochgerechnet aus dem Tempo der bisherigen Matches">Ende ca. '+e+' Uhr</b>':ev.phase==='done'&&ev.t0&&ev.t1?' · gespielt '+hm(ev.t0)+'–'+hm(ev.t1)+' Uhr':'';})()+'</span>'+flag(md)+'</div>';}
+function hm(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 
 function viewCheckin(){
   var ids=ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}),md=MODES[S.mode];
@@ -2282,6 +2304,7 @@ if(!SITE)document.addEventListener('keyup',function(e){if(KH.k&&e.key===KH.k)khF
 if(!SITE){try{var ss=JSON.parse(sessionStorage.getItem('cda-sb')||'null');if(ss&&ss.role&&(ss.role==='spec'||!LIVEAUTH)){S.role=ss.role;S.view=ss.view;S.me=ss.me||null;}}catch(e){}
   if(LIVEAUTH&&AUTH&&AUTH.role){S.role=AUTH.role;S.view=(ss&&ss.role===AUTH.role&&ss.view)||AUTH.role;authRefresh();enterLive();}
   else if(LIVEAUTH&&S.role==='spec'){S.role=null;S.view='gate';}
+  if(LIVEAUTH||REALHOST)calibratePace();
   /* Rückblick auf einen vergangenen Abend: competition.html#abend/2026-12-03[/baum|/stat|/tabelle] (Link aus der Homepage) */
   var ah=/#abend\/(\d{4}-\d\d-\d\d)(?:\/(\w+))?/.exec(location.hash);
   if(ah){S.arch=ah[1];S.role='spec';S.view=ah[2]==='baum'?'s-tree':ah[2]==='stat'?'s-stats':ah[2]==='tabelle'?'s-table':'s-live';S.live=true;SV.date=ah[1];
