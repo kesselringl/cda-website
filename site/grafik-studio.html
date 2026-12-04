@@ -1355,14 +1355,19 @@ var PHOTOS={
   brezn:{label:'Brezn & Bier',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp']},
   schatten:{label:'Schattenwurf',fx:.5,fy:.5,dim:.1,mid:.15,sets:['comp','countdown']},
   deckel:{label:'Bierdeckel',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp']},
+  wurf:{label:'Der Wurf',fx:.5,fy:.5,dim:.1,mid:.15,sets:['comp','countdown']},
+  hocker:{label:'Barhocker',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp']},
+  spiegel:{label:'Spiegel',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp']},
+  uhr:{label:'Dart-Uhr',fx:.5,fy:.45,dim:.15,mid:.2,sets:['comp','countdown']},
+  oche:{label:'Du bist dran',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
 var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
-var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'pyro',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'kneipe',
-  last_comp:'schatten',last_ms:'pyro',masters:'glas',sieger:'aquarell',highlights:'t180',rangliste:'rauch',ms_aus:'glas',ms_how:'doppel',ms_pot:'glas',ms_count:'tunnel',ms_fin:'pyro',ms_kal:'rauch',spieler:'rauch',abzeichen:'t180'};
+var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'pyro',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
+  last_comp:'uhr',last_ms:'pyro',masters:'glas',sieger:'aquarell',highlights:'t180',rangliste:'rauch',ms_aus:'glas',ms_how:'doppel',ms_pot:'glas',ms_count:'tunnel',ms_fin:'pyro',ms_kal:'rauch',spieler:'rauch',abzeichen:'t180'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
