@@ -1361,17 +1361,17 @@ var PHOTOS={
   uhr:{label:'Dart-Uhr',fx:.5,fy:.45,dim:.15,mid:.2,sets:['comp','countdown']},
   oche:{label:'Du bist dran',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp']},
   pokal:{label:'Der Pokal',fx:.5,fy:.5,dim:.18,mid:.22,sets:['masters','highlight']},
-  tresor:{label:'Der Pott (Tresor)',fx:.5,fy:.5,dim:.25,mid:.28,sets:['masters']},
-  krone:{label:'Krone',fx:.5,fy:.5,dim:.2,mid:.25,sets:['masters','highlight']},
-  ring:{label:'Champions-Ring',fx:.5,fy:.5,dim:.22,mid:.28,sets:['masters']},
+  triumph:{label:'Pokal-Moment',fx:.5,fy:.45,dim:.15,mid:.2,sets:['masters','highlight']},
+  fokus:{label:'Fokus am Oche',fx:.5,fy:.5,dim:.1,mid:.15,sets:['masters','comp','countdown']},
+  t180g:{label:'180 (grün)',fx:.5,fy:.12,dim:.05,mid:.1,sets:['highlight','masters']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
 var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
-var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'krone',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'pyro',masters:'pokal',sieger:'aquarell',highlights:'t180',rangliste:'rauch',ms_aus:'krone',ms_how:'doppel',ms_pot:'tresor',ms_count:'tunnel',ms_fin:'pyro',ms_kal:'rauch',spieler:'rauch',abzeichen:'t180'};
+var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'triumph',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
+  last_comp:'uhr',last_ms:'fokus',masters:'triumph',sieger:'aquarell',highlights:'t180',rangliste:'rauch',ms_aus:'fokus',ms_how:'doppel',ms_pot:'pokal',ms_count:'tunnel',ms_fin:'pyro',ms_kal:'rauch',spieler:'rauch',abzeichen:'t180'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
