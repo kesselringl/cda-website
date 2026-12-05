@@ -1379,6 +1379,7 @@ var PHOTOS={
   etui:{label:'Etui auf',fx:.5,fy:.5,dim:.12,mid:.18,sets:['masters','comp']},
   zielflagge:{label:'Zielflagge',fx:.5,fy:.5,dim:.12,mid:.18,sets:['masters','countdown']},
   sieger:{label:'Der Sieger',fx:.5,fy:.45,dim:.1,mid:.15,sets:['masters','highlight']},
+  halle:{label:'Finals-Halle',fx:.5,fy:.5,dim:.2,mid:.25,sets:['masters']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
@@ -1386,7 +1387,7 @@ var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurv
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
 var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'triumph',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'zielflagge',ms_kal:'rauch',spieler:'doppel2',abzeichen:'t180'};
+  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'rauch',spieler:'doppel2',abzeichen:'t180'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
