@@ -1902,11 +1902,11 @@ var HOOKS={
   _:{hype:['Das müsst ihr sehen. 👇','Clochard Darter – Darts mit Herz seit 1986. 💚❤️'],locker:['Kurze Durchsage aus dem Verein: 📢','Mal wieder was von uns: 👋']}};
 var CTAS={hype:['💬 Lasst ein 🎯 da, wenn ihr dabei seid!','💚❤️ Folgt uns, damit ihr nichts verpasst!','📲 Teilt das mit euren Darts-Kumpels!'],locker:['😄 Markiert den, der unbedingt mal mitkommen muss!','🎯 Wer ist dabei? Kommentar genügt.','👀 Wir sehen uns am Board!']};
 function caption(){var c=CAP[S.type];if(S.f._none||!c){$('caption').value='';return;}var R=CR(),r=c(S.f,R),tone=S.tone||'hype';
-  S.capLen=tone==='hype'?'lang':'kurz';var Lx=capLines(r[0]),H=HOOKS[S.type]||HOOKS._,link='🔗 '+(STK[S.type]?'Anmeldung: '+signLink():siteLink()).replace(/^https?:\/\//,'');
+  S.capLen=tone==='hype'?'lang':'kurz';var Lx=capLines(r[0]),H=HOOKS[S.type]||HOOKS._,link=STK[S.type]?'🔗 Anmeldung über den Link in der Bio (cda-ev.eu)':'🔗 Mehr auf cda-ev.eu (Link in der Bio)';if(Lx.join('\n').indexOf('Link in der Bio')>=0)link='';
   if(tone==='kurz'){var body=Lx.filter(function(l){return l&&l.trim();});var out=[body[0]||''];if(body[1])out.push(body[1]);out.push('',link,'',r[1].slice(0,3).join(' '));$('caption').value=out.join('\n');return;}
   var hook=one(R,H[tone]||HOOKS._[tone]),cta=one(R,CTAS[tone]);
   if(!/[A-ZÄÖÜ]{4,}/.test(Lx[0]||''))Lx=[hook,''].concat(Lx);if(!/Kommentar|Teilt|Folgt|Markiert|🎯 da/.test(Lx.join(' ')))Lx.push('',cta);
-  Lx.push('',link);Lx.push('',r[1].slice(0,5).join(' '));$('caption').value=Lx.join('\n').replace(/\n{3,}/g,'\n\n');}
+  if(link)Lx.push('',link);Lx.push('',r[1].slice(0,5).join(' '));$('caption').value=Lx.join('\n').replace(/\n{3,}/g,'\n\n');}
 
 // ---------- Speichern / Teilen ----------
 function fname(){return 'CDA_'+S.type+'_'+S.look+'_'+(S.f._md?S.f._md.date:S.f._date||today())+'_'+S.format+'.png';}
@@ -1972,7 +1972,7 @@ function aiPrompt(){var t=TYPES[S.type],f=S.f||{},L2=[],md=f._md,lig=t.g==='Liga
     '- Zeitangaben passend zum Posttag (nicht „heute“, wenn das Ereignis schon ein paar Tage her ist)',
     '- Nur Namen und Zahlen aus den Angaben oben verwenden, nichts dazuerfinden',
     '- Du/ihr-Ansprache, Emojis gezielt einsetzen, am Ende 5–8 passende Hashtags (u. a. #ClochardDarterAugsburg #CDA #Steeldarts #Augsburg)',
-    '- Link im Text erwähnen: '+(STK[S.type]?signLink():siteLink()).replace(/^https?:\/\//,'').replace(/\?.*$/,''),
+    '- Links sind in Instagram-Texten nicht klickbar: am Ende „Link in der Bio“ bzw. cda-ev.eu erwähnen, keine langen URLs.',
     '- Die Grafik hänge ich als Bild an.');
   var cur=($('caption').value||'').trim();if(cur)L2.push('','Bisheriger Vorschlag aus dem Studio (nur als Faktenbasis, gerne komplett neu formulieren):','"""',cur,'"""');
   return L2.join('\n');}
