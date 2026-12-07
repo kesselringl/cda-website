@@ -1380,6 +1380,26 @@ var PHOTOS={
   zielflagge:{label:'Zielflagge',fx:.5,fy:.5,dim:.12,mid:.18,sets:['masters','countdown']},
   sieger:{label:'Der Sieger',fx:.5,fy:.45,dim:.1,mid:.15,sets:['masters','highlight']},
   halle:{label:'Finals-Halle',fx:.5,fy:.5,dim:.2,mid:.25,sets:['masters']},
+  sp_lampen:{label:'Wand mit Lampen',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_etui:{label:'Etui & Türme',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_trikot:{label:'Trikot & Dart',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_bank:{label:'Trikot auf der Bank',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_aquarell:{label:'Oche (Aquarell)',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_spot:{label:'Spot an',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_schuhe:{label:'Alte Schuhe',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_spiegel:{label:'Spiegel & Handtuch',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_pokale:{label:'Pokale & Schal',fx:.5,fy:.5,dim:.08,mid:0,sets:['player','highlight']},
+  sp_regen:{label:'Regenfenster',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_zirbel:{label:'Augsburg & Zirbelnuss',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_deckel:{label:'Bierdeckel & Darts',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_fenster:{label:'Blick auf Augsburg',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_kreide:{label:'Kreide & Dart',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_teppich:{label:'Roter Teppich',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_stuhl:{label:'Stuhl mit Trikot',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_halter:{label:'Dart-Halter',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_leder:{label:'Leder-Etui',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
+  sp_medaille:{label:'Medaille',fx:.5,fy:.5,dim:.08,mid:0,sets:['player','highlight']},
+  sp_sofa:{label:'Pokal auf der Bank',fx:.5,fy:.5,dim:.08,mid:0,sets:['player','highlight']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
@@ -1387,7 +1407,7 @@ var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurv
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
 var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'triumph',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'rauch',spieler:'doppel2',abzeichen:'t180'};
+  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'rauch',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
