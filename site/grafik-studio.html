@@ -1321,8 +1321,8 @@ var TYPES={
       return{_mode:'one',_id:a.id,_date:a.date,kicker2:'Neues Abzeichen · '+dmy(a.date).slice(0,6),title:d2.label,name:a.name,sub:d2.desc,glyph:d2.glyph,slogan:'Glückwunsch, '+a.name.split(' ')[0]+'!',foto:''};},
     poster:function(f,V){return{rays:true,custom:function(top,y1){badgePoster(f,V,top,y1);}};}},
   // ---------- Jahresrückblick ----------
-  wrapped:{g:'Jahresrückblick',label:'CDA Wrapped (Karussell)',look:'duoton',src:'wslide',n:2,fields:function(){var s=S.pick&&WSL.some(function(x){return x[0]===S.pick;})?S.pick:'intro';S.pick=s;var r=WF[s]();r._s=s;
-      r._note=(r._note?r._note+' ':'')+'Folie '+(WSL.map(function(x){return x[0];}).indexOf(s)+1)+' von '+WSL.length+' – alle Folien nacheinander speichern und als Karussell posten.';return r;},
+  wrapped:{g:'Jahresrückblick',label:'CDA Wrapped (Karussell)',look:'duoton',src:'wslide',n:2,fields:function(){var s=S.pick&&wsl().some(function(x){return x[0]===S.pick;})?S.pick:'intro';S.pick=s;var r=WF[s]();r._s=s;
+      r._note=(r._note?r._note+' ':'')+'Folie '+(wsl().map(function(x){return x[0];}).indexOf(s)+1)+' von '+wsl().length+' – alle Folien nacheinander speichern und als Karussell posten.';return r;},
     poster:function(f,V){return WP[f._s]?WP[f._s](f,V):{b:[C.head(f.title,200)]};}}
 };
 // ================= Foto-Hintergründe (ChatGPT-Serien, von Leon ausgewählt) =================
@@ -1461,22 +1461,33 @@ Object.keys(PHOTOS).forEach(function(id){var P=PHOTOS[id];
     bg:function(){photoBg(id);}};});
 Object.keys(TDEF).forEach(function(k){if(TYPES[k])TYPES[k].look='p_'+TDEF[k];});
 // ================= CDA Wrapped (Jahresrückblick) =================
+function wsl(){var y=wYear(),m=EVENTS.some(function(e){return e.date.slice(0,4)===y&&e.mode==='m501';});return WSL.filter(function(x){return x[0]!=='masters'||m;});}
 var WSL=[['intro','Intro'],['zahlen','Das Jahr in Zahlen'],['teams','Unsere vier Teams'],['buli','2. Bundesliga'],['siege','Die meisten Einzelsiege'],['quote','Beste Siegquote'],['avg','Bester Average'],['spiel','Spiel des Jahres'],['doppel','Doppel des Jahres'],['masters','CDA Masters'],['danke','Danke']];
 var LIGA=null,LIGAP=null;
-function ligaLoad(){if(!LIGAP)LIGAP=fetch('liga.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){LIGA=j||{matches:[]};if(S.type==='wrapped')refill();});return LIGAP;}
+/* Spielberichte 2. Bundesliga: laufende Saison (liga.json) + Vorsaison (liga-vorsaison.json). Der Jahresrückblick zählt nach Kalenderjahr,
+   also z. B. 2026 = Rückrunde 25/26 (Jan.–Mai) + Hinrunde 26/27 (Sep.–Dez.). */
+function ligaLoad(){if(!LIGAP){var g=function(u){return fetch(u).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
+  LIGAP=Promise.all([g('liga.json'),g('liga-vorsaison.json')]).then(function(a){var cur=a[0]||{matches:[]},pv=a[1]||{matches:[]};
+    LIGA=Object.assign({},cur);LIGA.cur=cur.matches||[];LIGA.matches=(pv.matches||[]).concat(cur.matches||[]);if(S.type==='wrapped')refill();});}return LIGAP;}
 function wYear(){var d=new Date();return String(d.getMonth()===0?d.getFullYear()-1:d.getFullYear());}
 function wGames(){var y=wYear(),o=[];Object.keys(DATA.teams).forEach(function(k){var t=DATA.teams[k];
     (t.matchdays||[]).forEach(function(md){md.games.forEach(function(g){o.push({team:k,date:md.date,home:g.home,away:g.away,score:g.score});});});
     (t.matches||[]).forEach(function(m){if(isUs(m.home)||isUs(m.away))o.push({team:k,date:m.date,home:m.home,away:m.away,score:m.score});});});
   if(PREV&&PREV.matchdays)PREV.matchdays.forEach(function(md){md.games.forEach(function(g){o.push({team:'1',date:md.date,home:g.home,away:g.away,score:g.score});});});
+  if(PREVALL&&PREVALL.teams)Object.keys(PREVALL.teams).forEach(function(k){if(k==='1')return;(PREVALL.teams[k].matches||[]).forEach(function(m){if(isUs(m.home)||isUs(m.away))o.push({team:k,date:m.date,home:m.home,away:m.away,score:m.score});});});
   return o.filter(function(g){return g.score&&g.date&&g.date.slice(0,4)===y;});}
-function wPlayers(){var P={};Object.keys(DATA.teams).forEach(function(k){(DATA.teams[k].players||[]).forEach(function(p){var x=P[p.name]=P[p.name]||{name:p.name,teams:[],sw:0,sl:0,dw:0,dl:0,avg:null};
+/* Spielerwerte fürs Kalenderjahr: 1. Mannschaft exakt aus den Spielberichten (beide Saisons, nur Spiele im Jahr);
+   II–IV aus der laufenden Saison (nuLiga liefert nur Saisonsummen – die Rückrunde der Vorsaison ist dort nicht pro Spiel verfügbar). */
+function wPlayers(){var P={},WL=LIGA?wLiga():null;
+  if(WL)Object.keys(WL.pl).forEach(function(n){var q=WL.pl[n];P[n]={name:n,teams:[1],sw:q.sw,sl:q.sl,dw:q.dw,dl:q.dl,avg:q.av.length?q.av.reduce(function(a,b){return a+b;},0)/q.av.length:null,ng:q.av.length};});
+  Object.keys(DATA.teams).forEach(function(k){if(k==='1'&&WL)return;(DATA.teams[k].players||[]).forEach(function(p){var x=P[p.name]=P[p.name]||{name:p.name,teams:[],sw:0,sl:0,dw:0,dl:0,avg:null};
     if(x.teams.indexOf(+k)<0)x.teams.push(+k);var s=String(p.single||'').split(':').map(Number),d=String(p.double||'').split(':').map(Number);
     if(s.length===2&&!isNaN(s[0])){x.sw+=s[0];x.sl+=s[1];}if(d.length===2&&!isNaN(d[0])){x.dw+=d[0];x.dl+=d[1];}if(p.avg&&k==='1')x.avg=p.avg;});});
   return Object.keys(P).map(function(k){return P[k];});}
 function wTeamTag(p){return p.teams.map(function(t){return 'CDA '+['','I','II','III','IV'][t];}).join(' / ');}
-function wLiga(){var o={singles:[],pairs:{}};((LIGA&&LIGA.matches)||[]).forEach(function(m){var us=isUs(m.home)?'h':isUs(m.away)?'a':null;if(!us||!m.games)return;var th=us==='h'?'a':'h',opp=us==='h'?m.away:m.home;
+function wLiga(){var o={singles:[],pairs:{},pl:{}},y=wYear();((LIGA&&LIGA.matches)||[]).forEach(function(m){var us=isUs(m.home)?'h':isUs(m.away)?'a':null;if(!us||!m.games||!m.date||m.date.slice(0,4)!==y)return;var th=us==='h'?'a':'h',opp=us==='h'?m.away:m.home;
     m.games.forEach(function(g){var won=g['l'+us]>g['l'+th];
+      g[us].forEach(function(n){var q=o.pl[n]=o.pl[n]||{name:n,sw:0,sl:0,dw:0,dl:0,av:[]};if(g.t==='E'){q[won?'sw':'sl']++;if(g['a'+us])q.av.push(g['a'+us]);}else q[won?'dw':'dl']++;});
       if(g.t==='E')o.singles.push({name:g[us][0],avg:g['a'+us],legs:g['l'+us]+':'+g['l'+th],won:won,vs:g[th][0],opp:opp,date:m.date});
       else{var k=g[us].slice().sort().join(' & '),r=o.pairs[k]=o.pairs[k]||{k:k,c:0,w:0,av:[]};r.c++;if(won)r.w++;if(g['a'+us])r.av.push(g['a'+us]);}});});
   o.pairs=Object.keys(o.pairs).map(function(k){var r=o.pairs[k];r.avg=r.av.length?r.av.reduce(function(a,b){return a+b;},0)/r.av.length:0;return r;});return o;}
@@ -1484,7 +1495,7 @@ function wRows(ps,val,sub){return ps.slice(0,5).map(function(p,i){return (i+1)+'
 var WF={
   intro:function(){return{kicker:'CDA Wrapped',kicker2:'Jahresrückblick',title:'Wrapped',big:wYear(),sub:'Unser Dartjahr in Zahlen',slogan:'Wischen für mehr →'};},
   zahlen:function(){var g=wGames(),w=0,d=0,l=0,by={};g.forEach(function(x){var r=res(x);if(r==='S')w++;else if(r==='U')d++;else l++;var b=by[x.team]=by[x.team]||[0,0,0];b[0]++;if(r==='S')b[1]++;if(r==='N')b[2]++;});
-    return{_note:'Zählt alle Ligaspiele aller vier Mannschaften mit Datum '+wYear()+' (Rückrunde 25/26 der 1. Mannschaft inklusive).',kicker2:'Alle vier Mannschaften',title:'Das Jahr in Zahlen',big:String(w),biglabel:'Siege in '+wYear(),
+    return{_note:'Zählt alle Ligaspiele aller vier Mannschaften mit Datum '+wYear()+' – Rückrunde 25/26 und Hinrunde 26/27 zusammen.',kicker2:'Alle vier Mannschaften',title:'Das Jahr in Zahlen',big:String(w),biglabel:'Siege in '+wYear(),
       s1:'Spiele|'+g.length,s2:'Remis|'+d,s3:'Niederlagen|'+l,list:Object.keys(by).sort().map(function(k){var b=by[k];return 'CDA '+['','I','II','III','IV'][k]+'|'+b[0]+' Spiele · '+b[1]+' Siege';}).join('\n'),slogan:Math.round(w/Math.max(1,g.length)*100)+' % Siegquote'};},
   teams:function(){var rows=Object.keys(DATA.teams).map(function(k){var t=DATA.teams[k],u=(t.table||[]).filter(function(r){return r.us;})[0];return u?u.pos+'|'+t.label+'|'+pts(u)+'|'+(t.league||'').replace('3K WINMAU ','')+(u.l===0&&u.played>=3?' · ungeschlagen':''):'';}).filter(Boolean);
     var first=rows.filter(function(r){return r[0]==='1'&&r[1]==='|';}).length;
@@ -1496,20 +1507,20 @@ var WF={
       list:[row('Punkte',a&&a.p,b&&b.p),row('Siege',a&&a.w,b&&b.w),row('Niederlagen',a&&a.l,b&&b.l,true),row('Sets',a&&a.sw+':'+a.sl,b&&b.sw+':'+b.sl)].join('\n'),
       slogan:(pe?'Vorsaison Platz '+pe.pos+' · ':'')+(u?(u.pos===1?(u.l===0?'jetzt ungeschlagen auf Platz 1':'jetzt Tabellenführer'):'jetzt Platz '+u.pos):'')};},
   siege:function(){var ps=wPlayers().filter(function(p){return p.sw;}).sort(function(a,b){return b.sw-a.sw||a.sl-b.sl;});
-    return{_note:'Einzelsiege der laufenden Saison '+DATA.season+', alle Mannschaften zusammen.',kicker2:'Saison '+DATA.season,title:'Siegmaschinen',list:wRows(ps,function(p){return p.sw+' Siege';},function(p){return wTeamTag(p)+' · Einzel '+p.sw+':'+p.sl;}),slogan:'Die meisten Einzelsiege im Verein'};},
+    if(!LIGA)ligaLoad();return{_note:'Kalenderjahr '+wYear()+': 1. Mannschaft aus allen Bundesliga-Spielen im Jahr (Rückrunde 25/26 + Hinrunde 26/27), II–IV Saison '+DATA.season+'.',kicker2:'Jahr '+wYear()+' · alle Mannschaften',title:'Siegmaschinen',list:wRows(ps,function(p){return p.sw+' Siege';},function(p){return wTeamTag(p)+' · Einzel '+p.sw+':'+p.sl;}),slogan:'Die meisten Einzelsiege im Verein'};},
   quote:function(){var ps=wPlayers().filter(function(p){return p.sw+p.sl>=5;}).sort(function(a,b){return b.sw/(b.sw+b.sl)-a.sw/(a.sw+a.sl)||(b.sw+b.sl)-(a.sw+a.sl);});
-    return{_note:'Mindestens 5 Einzel; bei gleicher Quote liegt vorne, wer mehr gespielt hat.',kicker2:'Saison '+DATA.season,title:'Beste Quote',list:wRows(ps,function(p){return Math.round(p.sw/(p.sw+p.sl)*100)+' %';},function(p){return wTeamTag(p)+' · Einzel '+p.sw+':'+p.sl;}),slogan:'Kaum zu schlagen'};},
-  avg:function(){var ps=wPlayers().filter(function(p){return p.avg&&p.sw+p.sl>=4;}).sort(function(a,b){return b.avg-a.avg;});
-    return{kicker2:'2. Bundesliga · Saison '+DATA.season,title:'Bester Average',list:wRows(ps,function(p){return de(p.avg);},function(p){return 'Einzel '+p.sw+':'+p.sl;}),slogan:'Average im Einzel'};},
+    if(!LIGA)ligaLoad();return{_note:'Mindestens 5 Einzel im Jahr '+wYear()+'; bei gleicher Quote liegt vorne, wer mehr gespielt hat.',kicker2:'Jahr '+wYear()+' · alle Mannschaften',title:'Beste Quote',list:wRows(ps,function(p){return Math.round(p.sw/(p.sw+p.sl)*100)+' %';},function(p){return wTeamTag(p)+' · Einzel '+p.sw+':'+p.sl;}),slogan:'Kaum zu schlagen'};},
+  avg:function(){if(!LIGA){ligaLoad();return{_note:'Spielberichte werden geladen …',title:'Bester Average'};}var ps=wPlayers().filter(function(p){return p.avg&&p.teams.indexOf(1)>=0&&p.sw+p.sl>=6;}).sort(function(a,b){return b.avg-a.avg;});
+    return{_note:'Durchschnitt der Einzel-Averages aller Bundesliga-Spiele im Jahr '+wYear()+' (Rückrunde 25/26 + Hinrunde 26/27), mindestens 6 Einzel.',kicker2:'2. Bundesliga · Jahr '+wYear(),title:'Bester Average',list:wRows(ps,function(p){return de(p.avg);},function(p){return 'Einzel '+p.sw+':'+p.sl;}),slogan:'Average im Einzel'};},
   spiel:function(){if(!LIGA){ligaLoad();return{_note:'Spielberichte werden geladen …',title:'Spiel des Jahres'};}
     var s=wLiga().singles.filter(function(x){return x.avg;}).sort(function(a,b){return b.avg-a.avg;}),t=s[0];if(!t)return{_note:'Noch keine Spielberichte.',title:'Spiel des Jahres'};
-    return{_note:'Höchster Einzel-Average eines CDA-Spielers in einem Bundesliga-Spiel der Saison '+DATA.season+'.',kicker2:'Bester Einzel-Average',title:'Spiel des Jahres',big:de(t.avg),biglabel:t.name,
+    return{_note:'Höchster Einzel-Average eines CDA-Spielers in einem Bundesliga-Spiel im Jahr '+wYear()+'.',kicker2:'Bester Einzel-Average',title:'Spiel des Jahres',big:de(t.avg),biglabel:t.name,
       list:'Gegner|'+t.vs+' ('+short(t.opp)+')\nLegs|'+t.legs+(t.won?' gewonnen':'')+'\nDatum|'+dmy(t.date)+(s[1]?'\nPlatz 2|'+s[1].name+' · '+de(s[1].avg):'')+(s[2]?'\nPlatz 3|'+s[2].name+' · '+de(s[2].avg):''),slogan:'Was für ein Auftritt',foto:photoSrc(t.name)?t.name:''};},
   doppel:function(){if(!LIGA){ligaLoad();return{_note:'Spielberichte werden geladen …',title:'Doppel des Jahres'};}
     var p=wLiga().pairs.filter(function(r){return r.c>=2;}).sort(function(a,b){return ratio(b.w+':'+(b.c-b.w))-ratio(a.w+':'+(a.c-a.w))||b.avg-a.avg;}),t=p[0];if(!t)return{_note:'Noch nicht genug Doppel.',title:'Doppel des Jahres'};
-    return{_note:'Bestes Doppelpaar der 1. Mannschaft (mindestens 2 Doppel zusammen), Saison '+DATA.season+'.',kicker2:'2. Bundesliga',title:'Doppel des Jahres',sub:t.k,s1:'Bilanz|'+t.w+':'+(t.c-t.w),s2:'Average|'+de(t.avg),s3:'Doppel|'+t.c,
+    return{_note:'Bestes Doppelpaar der 1. Mannschaft (mindestens 2 Doppel zusammen) im Jahr '+wYear()+'.',kicker2:'2. Bundesliga',title:'Doppel des Jahres',sub:t.k,s1:'Bilanz|'+t.w+':'+(t.c-t.w),s2:'Average|'+de(t.avg),s3:'Doppel|'+t.c,
       list:p.slice(1,4).map(function(r,i){return (i+2)+'|'+r.k+'|'+r.w+':'+(r.c-r.w)+'|Ø '+de(r.avg);}).join('\n'),slogan:'Zusammen stärker'};},
-  masters:function(){var y=wYear(),ev=EVENTS.filter(function(e){return e.date.slice(0,4)===y;}),win={};ev.forEach(function(e){var p=(e.summary&&e.summary.podium||[])[0];if(p)win[p.name]=(win[p.name]||0)+1;});
+  masters:function(){var y=wYear(),ev=EVENTS.filter(function(e){return e.date.slice(0,4)===y&&e.mode==='m501';}),win={};ev.forEach(function(e){var p=(e.summary&&e.summary.podium||[])[0];if(p)win[p.name]=(win[p.name]||0)+1;});
     var top=Object.keys(win).sort(function(a,b){return win[b]-win[a];});
     return{_note:'Werbung für die CDA Masters erst posten, wenn der Umzug der Homepage erledigt ist.'+(ev.length?'':' In '+y+' gibt es keine Abende in der Datenbank – Werte bitte von Hand eintragen oder die Folie weglassen.'),kicker2:'Donnerstags im Bismarck Bistro',title:'CDA Masters',
       s1:'Abende|'+ev.length,s2:'Sieger|'+top.length,s3:'',list:top.slice(0,4).map(function(n,i){return (i+1)+'|'+n+'|'+win[n]+'×|Turniersiege';}).join('\n'),slogan:'Ab Januar geht es weiter – jeder kann mitspielen'};},
@@ -1602,9 +1613,9 @@ function cxStars(md){var ms=ligaOf(md.date),P={},D={},best=null,ourAvg=[];
     avg:ourAvg.length?ourAvg.reduce(function(a,b){return a+b;},0)/ourAvg.length:0,singles:ps.reduce(function(a,p){return[a[0]+p.w,a[1]+p.l];},[0,0])};}
 function cxMw(md){if(!BER||!BER.reports)return[];var r=BER.reports.filter(function(x){return x.team===S.team&&x.date===md.date;})[0];return r&&r.mw?r.mw:[];}
 // Form eines Gegners aus allen Spielberichten der Liga (nur CDA I)
-function cxOppForm(name){if(S.team!=='1'||!LIGA||!LIGA.matches)return null;var ms=LIGA.matches.filter(function(m){return m.score&&(m.home===name||m.away===name);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-5);if(!ms.length)return null;
+function cxOppForm(name){if(S.team!=='1'||!LIGA||!LIGA.matches)return null;var ms=(LIGA.cur||LIGA.matches).filter(function(m){return m.score&&(m.home===name||m.away===name);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-5);if(!ms.length)return null;
   var f=ms.map(function(m){var p=m.score.split(':').map(Number),me=m.home===name?p[0]:p[1],th=m.home===name?p[1]:p[0];return me>th?'S':me<th?'N':'U';});
-  var P={};LIGA.matches.forEach(function(m){if(!m.games||(m.home!==name&&m.away!==name))return;var h=m.home===name;m.games.forEach(function(g){if(g.t!=='E')return;var n=(h?g.h:g.a||[])[0],av=h?g.ah:g.aa;if(!n||!av)return;var p=P[n]||(P[n]={name:n,av:[],w:0});p.av.push(av);if((h?g.lh:g.la)>(h?g.la:g.lh))p.w++;});});
+  var P={};(LIGA.cur||LIGA.matches).forEach(function(m){if(!m.games||(m.home!==name&&m.away!==name))return;var h=m.home===name;m.games.forEach(function(g){if(g.t!=='E')return;var n=(h?g.h:g.a||[])[0],av=h?g.ah:g.aa;if(!n||!av)return;var p=P[n]||(P[n]={name:n,av:[],w:0});p.av.push(av);if((h?g.lh:g.la)>(h?g.la:g.lh))p.w++;});});
   var top=Object.keys(P).map(function(k){var p=P[k];p.avg=p.av.reduce(function(a,b){return a+b;},0)/p.av.length;return p;}).filter(function(p){return p.av.length>=2;}).sort(function(a,b){return b.avg-a.avg;}).slice(0,2);
   return{form:f,top:top};}
 function formIcons(f){return f.map(function(r){return r==='S'?'🟢':r==='U'?'⚪':'🔴';}).join('');}
@@ -1795,13 +1806,13 @@ function buildSrc(){
       return '<li>'+esc(r.name)+' <span>'+esc(['','I','II','III','IV'][r.team]?'CDA '+['','I','II','III','IV'][r.team]+' · ':'')+d.join(' · ')+' · '+de(r.score,1)+' P.</span></li>';}).join('')+'</ol><p class="hint">Wertung im Monat: Einzelsieg 3, Einzelniederlage −1, Doppelsieg 1,5, Doppelniederlage −0,5 (Bundesliga ×1,5); ab Januar zusätzlich Masters-Punkte ÷ 4 und 4 je Turniersieg. Bei Gleichstand zählt der Saison-Average.</p></div>';}
     else h+='<p class="hint">'+(ks.length?'In diesem Monat gibt es noch keine Spiele mit Ergebnis.':'Monatswerte entstehen ab dem nächsten nächtlichen Abruf.')+'</p>';
     h+='<label class="f">Spieler (vorausgewählt: Vorschlag)</label><select id="pick">'+allPlayers().map(function(p){return opt(p.name,p.name+(photoSrc(p.name)?' 📷':''));}).join('')+'</select>';}
-  else if(t.src==='wslide'){h+='<label class="f">Folie</label><select id="pick">'+WSL.map(function(x,i){return opt(x[0],(i+1)+'. '+x[1]);}).join('')+'</select><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="wprev" style="flex:1">← Folie zurück</button><button type="button" class="btn" id="wnext" style="flex:1">Nächste Folie →</button></div><p class="hint">Format „Beitrag 4:5“ für das Karussell. Alle Werte sind vorausgefüllt und lassen sich unten ändern.</p>';}
+  else if(t.src==='wslide'){h+='<label class="f">Folie</label><select id="pick">'+wsl().map(function(x,i){return opt(x[0],(i+1)+'. '+x[1]);}).join('')+'</select><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="wprev" style="flex:1">← Folie zurück</button><button type="button" class="btn" id="wnext" style="flex:1">Nächste Folie →</button></div><p class="hint">Format „Beitrag 4:5“ für das Karussell. Alle Werte sind vorausgefüllt und lassen sich unten ändern.</p>';}
   else if(t.src==='badge'){var aw=ERF?erfAwards():[];h+='<label class="f">Was posten?</label><select id="pick">'+opt('recent','Alle neuen Abzeichen vom letzten Abend')+(aw.length?aw.slice(0,80).map(function(a,i){return opt('a:'+i,a.name+' – '+ERF.defs[a.id].label+' ('+dmy(a.date).slice(0,6)+')');}).join(''):opt('one','Beispiel: ein Spieler, ein Abzeichen'))+'</select><p class="hint">Abzeichen vergibt das System automatisch nach jedem Competition-Abend (180er, Finishes, Siege, Serien …).</p>';}
   else if(t.src==='player'){h+='<label class="f">Spieler</label><select id="pick">'+allPlayers().map(function(p){return opt(p.name,p.name+(photoSrc(p.name)?' 📷':''));}).join('')+'</select>';}
   $('src').innerHTML=h;
   var tm=$('team');if(tm)tm.onchange=function(){S.team=tm.value;S.pick=null;buildSrc();refill();};
   var pk=$('pick');if(pk)pk.onchange=function(){S.pick=pk.value;refill();};
-  var wst=function(d){var i=WSL.map(function(x){return x[0];}).indexOf(S.pick)+d;if(i<0||i>=WSL.length)return;S.pick=WSL[i][0];buildSrc();refill();};if($('wprev')){$('wprev').onclick=function(){wst(-1);};$('wnext').onclick=function(){wst(1);};}
+  var wst=function(d){var i=wsl().map(function(x){return x[0];}).indexOf(S.pick)+d;if(i<0||i>=wsl().length)return;S.pick=wsl()[i][0];buildSrc();refill();};if($('wprev')){$('wprev').onclick=function(){wst(-1);};$('wnext').onclick=function(){wst(1);};}
   var cr=$('crit');if(cr)cr.onchange=function(){S.crit=cr.value;refill();};
   var mo=$('month');if(mo)mo.onchange=function(){S.month=mo.value;S.pick=null;buildSrc();refill();};
 }
