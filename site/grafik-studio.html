@@ -1420,14 +1420,32 @@ var PHOTOS={
   st_unschaerfe:{label:'Unschärfe',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
   st_trikot:{label:'Trikotstoff',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
   st_tresen:{label:'Grüner Tresen',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  rb_polaroid:{label:'Polaroid-Wand',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_tisch:{label:'Nach dem Abend',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_flights:{label:'Alte Flights',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_augsburg:{label:'Augsburg im Abendlicht',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_kneipe:{label:'Kneipe im Regen',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_flatlay:{label:'Erinnerungstisch',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_treffer:{label:'Drei Treffer',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_pokal:{label:'Pokal & Konfetti',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_haken:{label:'Trikot am Haken',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_leer:{label:'Feierabend',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_etui:{label:'Altes Etui',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_fotos:{label:'Fotos auf dem Tisch',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_gang:{label:'Der Gang',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_faust:{label:'Gemeinsam',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_schatten:{label:'Schatten an der Wand',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_film:{label:'Filmstreifen',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_medaille:{label:'Medaille & Scheibe',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
+  rb_ecke:{label:'Stammecke',fx:.5,fy:.5,dim:.15,mid:.2,sets:['rb']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
 var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
-  ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
+  ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'rb'};
 var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180'};
+  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
