@@ -1400,14 +1400,34 @@ var PHOTOS={
   sp_leder:{label:'Leder-Etui',fx:.5,fy:.5,dim:.08,mid:0,sets:['player']},
   sp_medaille:{label:'Medaille',fx:.5,fy:.5,dim:.08,mid:0,sets:['player','highlight']},
   sp_sofa:{label:'Pokal auf der Bank',fx:.5,fy:.5,dim:.08,mid:0,sets:['player','highlight']},
+  st_tafel:{label:'Kreidetafel',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_oel:{label:'Tisch mit Block',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_holz:{label:'Grünes Holz',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_sisal:{label:'Sisal-Makro',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_aquarell:{label:'Aquarell & Dart',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_leder:{label:'Lederbank & Schal',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_pinsel:{label:'Pinsel & Flight',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_bokeh:{label:'Lichter-Bokeh',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_schwamm:{label:'Schwamm & Kreide',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_stoff:{label:'Stoff mit Saum',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_schwung:{label:'Farbschwung',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_regen:{label:'Regenscheibe',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_filz:{label:'Filz & Darts',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_kreide2:{label:'Pastell & Bleistift',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_ziegel:{label:'Ziegelwand',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_spachtel:{label:'Spachtel-Öl',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_schatten:{label:'Scheiben-Schatten',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_unschaerfe:{label:'Unschärfe',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_trikot:{label:'Trikotstoff',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
+  st_tresen:{label:'Grüner Tresen',fx:.5,fy:.5,dim:.12,mid:.15,sets:['stats']},
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
 var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'stats'};
-var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'rauch',formkurve:'rauch',meilenstein:'triumph',saison:'rauch',top5:'rauch',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'tafel',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'rauch',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180'};
+var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'boards',anmstand:'oche',
+  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180'};
 function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
