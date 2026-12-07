@@ -8,12 +8,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { firstLast, berlinDateTime } from './parsers.mjs';
 
 const ROOT = new URL('..', import.meta.url);
-const OUT = new URL('site/liga.json', ROOT);
+const OUT = new URL(process.env.LIGA_OUT || 'site/liga.json', ROOT);
 const API = 'https://backend-ddv.3k-darts.com/2k-backend-ddv/api/v1/frontend/';
 const UA = 'CDA-Website/1.0 (+https://cda-ev.eu; Vereinsseite Clochard Darter Augsburg)';
 
 const sources = JSON.parse(await readFile(new URL('scripts/sources.json', ROOT), 'utf8'));
-const cfg = Object.values(sources.teams).find(t => t.type === '3k');
+const cfg = Object.assign({}, Object.values(sources.teams).find(t => t.type === '3k'));
+// Vorsaison: LIGA_EVENT=297 LIGA_OUT=site/liga-vorsaison.json (Phase wird aus dem Event gelesen)
+if (process.env.LIGA_EVENT) { cfg.eventId = +process.env.LIGA_EVENT; cfg.phaseId = null; cfg.league = (cfg.league || '') + ' ' + (process.env.LIGA_SEASON || ''); }
 
 async function get(url) {
   for (let a = 1; a <= 3; a++) {
@@ -37,6 +39,7 @@ const names = p => String((p && p.displayName) || '').split(/\s*&\s*/).filter(Bo
 
 try {
   const base = API + 'event/' + cfg.eventId;
+  if (!cfg.phaseId) cfg.phaseId = (await get(base)).phases[0].id;
   const phase = await get(`${base}/phase/${cfg.phaseId}`);
   const matches = [];
   let fetched = 0;
@@ -72,7 +75,7 @@ try {
       matches.push(row);
     }
   }
-  const out = { updated: new Date().toISOString(), league: cfg.league, us: cfg.teamName, matches };
+  const out = { updated: new Date().toISOString(), league: cfg.league, us: cfg.teamName, season: process.env.LIGA_SEASON || undefined, matches };
   await writeFile(OUT, JSON.stringify(out));
   console.log(`liga.json: ${matches.length} Begegnungen, ${matches.filter(m => m.games.length).length} mit Spielbericht (${fetched} neu geholt)`);
 } catch (e) {

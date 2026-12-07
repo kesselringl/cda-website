@@ -1,0 +1,19 @@
+name: Vorsaison-Spielberichte 1. Mannschaft holen (einmalig)
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ['.github/workflows/vorsaison-berichte.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: LIGA_EVENT=297 LIGA_SEASON=2025/26 LIGA_OUT=site/liga-vorsaison.json node scripts/build-liga.mjs
+      - run: |
+          git config user.name "CDA Ergebnis-Bot"; git config user.email "actions@users.noreply.github.com"
+          git add site/liga-vorsaison.json && git commit -m "Spielberichte 2. Bundesliga 2025/26" && git pull --rebase && git push || echo "nichts zu committen"
