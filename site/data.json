@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T07:21:10.133Z",
+ "updated": "2026-12-07T10:23:51.956Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-07T07:21:10.133Z",
+   "fetched": "2026-12-07T10:23:51.956Z",
    "table": [
     {
      "pos": 1,
@@ -916,7 +916,9 @@
      "games": 4,
      "single": "5:3"
     }
-   ]
+   ],
+   "stale": true,
+   "failSince": "2026-12-07T10:23:51.956Z"
   },
   "3": {
    "label": "CDA III",
@@ -1311,7 +1313,9 @@
      "games": 7,
      "single": "6:8"
     }
-   ]
+   ],
+   "stale": true,
+   "failSince": "2026-12-07T10:23:51.956Z"
   },
   "4": {
    "label": "CDA IV",
@@ -1721,7 +1725,9 @@
      "games": 4,
      "single": "1:5"
     }
-   ]
+   ],
+   "stale": true,
+   "failSince": "2026-12-07T10:23:51.956Z"
   }
  },
  "week": "2026-W50"
