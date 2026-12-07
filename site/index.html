@@ -199,6 +199,7 @@ tr:last-child td{border-bottom:0}
 .pc-name{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(5,8,6,.88));color:#fff}
 .pc-name small{display:block;font-size:.78rem;font-weight:600;opacity:.85;line-height:1.2}
 .pc-name b{display:block;font-family:var(--f-display);font-weight:900;font-size:1.55rem;text-transform:uppercase;line-height:.95;overflow-wrap:anywhere}
+.pc-stats[hidden]{display:none}
 .pc-stats{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--red)}
 .pc-stats div{padding:8px 10px;display:flex;flex-direction:column;min-width:0}
 .pc-stats div+div{border-left:1px solid var(--line)}
@@ -847,6 +848,7 @@ a.up-go{display:inline-block}
 #teams .team-info{position:relative;overflow:hidden;background:linear-gradient(160deg,#134222,var(--board) 58%);border:1px solid rgba(255,255,255,.06);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
 #teams .team-info::after{content:"";position:absolute;right:-90px;top:-90px;width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(rgba(227,2,18,.22) 0 9deg,rgba(43,198,83,.22) 9deg 18deg);-webkit-mask:radial-gradient(circle,transparent 0 50%,#000 51% 68%,transparent 69%);mask:radial-gradient(circle,transparent 0 50%,#000 51% 68%,transparent 69%);pointer-events:none}
 #teams .team-info .roman{display:flex;align-items:flex-end;gap:14px;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:6.4rem;letter-spacing:.02em;color:#fff;text-shadow:0 0 40px rgba(43,198,83,.45);position:relative}
+#teams .team-info .roman.pas{font-size:4.2rem}#teams .team-info .roman.pas::before{content:"FÜR DEN"}
 #teams .team-info .roman::before{content:"CDA";font-family:var(--f-display);font-weight:900;font-size:1.1rem;letter-spacing:.3em;color:var(--green-bright);text-shadow:none;margin-bottom:.5em}
 #teams .team-info dl{position:relative}#teams .team-info dl>div{padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
 @media(min-width:1001px){#teams .team-info{position:sticky;top:96px}}
@@ -1006,13 +1008,14 @@ a.up-go{display:inline-block}
     <div class="wrap">
       <div class="sec-head">
         <div><p class="eyebrow">Gemeldete Spielerinnen und Spieler</p><h2 id="teams-title">Unsere Teams</h2></div>
-        <p class="lead">Vier Mannschaften, ein Verein. Wer in mehreren Teams gemeldet ist, steht in beiden Kadern.</p>
+        <p class="lead">Vier Mannschaften, ein Verein – und unsere passiven Mitglieder. Wer in mehreren Teams gemeldet ist, steht in beiden Kadern.</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Mannschaften">
         <button class="tab" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-team">CDA I</button>
         <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-team">CDA II</button>
         <button class="tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-team">CDA III</button>
         <button class="tab" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-team">CDA IV</button>
+        <button class="tab" role="tab" id="tab-p" aria-selected="false" aria-controls="panel-team">Passive</button>
       </div>
       <div class="team" id="panel-team" role="tabpanel" aria-labelledby="tab-1">
         <div class="team-info">
@@ -1519,16 +1522,21 @@ a.up-go{display:inline-block}
   };
   // Spieler, die in mehreren Mannschaften gemeldet sind – automatisch aus den Kaderlisten
   var multi={};Object.keys(teams).forEach(function(k){teams[k].p.forEach(function(n){(multi[n]=multi[n]||[]).push(teams[k].roman);});});
+  // Passive Mitglieder (Liste von Adi) – unterstützen den Verein, ohne in einer Mannschaft zu spielen
+  teams.p={roman:'P',passive:true,note:'Ohne sie geht es nicht: Unsere passiven Mitglieder unterstützen den Verein, ohne in einer Mannschaft gemeldet zu sein. Passiv dabei sein kostet 25 € im Jahr.',
+    p:['Karl Füssel','Christoph Maschke','Markus Ossadnik','Ronny Rosenthal','Jacklin Rosenthal','Renate Seidl','Robert Stelzer','Beate Uhrich']};
   // Wer ausgeholfen hat (nicht für diese Mannschaft gemeldet), erscheint als Ersatz – nicht im Kader gezählt
   function addEx(tm,n){if(tm.p.indexOf(n)>=0)return;tm.ex=tm.ex||[];if(tm.ex.indexOf(n)<0)tm.ex.push(n);}
   function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function tbd(t){return '<i class="tbd">'+t+'</i>';}
   function show(id){
     var t=teams[id];
-    document.getElementById('t-roman').textContent=t.roman;
+    var rmn=document.getElementById('t-roman');rmn.textContent=t.passive?'Verein':t.roman;rmn.classList.toggle('pas',!!t.passive);
+    document.getElementById('t-liga').parentNode.hidden=document.getElementById('t-ort').parentNode.hidden=!!t.passive;
     document.getElementById('t-liga').innerHTML=t.liga?esc(t.liga):tbd('Liga wird ergänzt');
     document.getElementById('t-ort').innerHTML=t.ort?esc(t.ort):tbd('Spielort wird ergänzt');
-    document.getElementById('tm-count').textContent=t.p.length+' Spieler'+(t.ex&&t.ex.length?' · '+t.ex.length+' Ersatz':'');
+    document.getElementById('tm-count').previousElementSibling.textContent=t.passive?'Mitglieder':'Kader';
+    document.getElementById('tm-count').textContent=t.p.length+(t.passive?' passive Mitglieder':' Spieler')+(t.ex&&t.ex.length?' · '+t.ex.length+' Ersatz':'');
     document.getElementById('t-note').textContent=t.note;
     var tw=document.getElementById('t-table-wrap');tw.hidden=!t.table;
     if(t.table)document.getElementById('t-table').textContent=t.table.label;
@@ -1576,9 +1584,9 @@ a.up-go{display:inline-block}
     var fields=FIELDS.filter(function(f){return pr[f[0]];}),bs=(ERF.players[n]||[]).filter(function(b){return ERF.defs[b.id];}),hasP=!!(fields.length||pr.motto);
     var has=hasP||bs.length>0;
     var front='<div class="pc-face pc-front"><div class="pc-photo">'+(pr.photo?'<img src="'+esc(pr.photo)+'" alt="Foto von '+esc(n)+'" loading="lazy">':'<span class="pc-mono" aria-hidden="true">'+ini+'</span>')+
-      (isEx?'<span class="pc-badge b2">Ersatz'+(other.length?' · CDA '+other.join(' + '):'')+'</span>':'<span class="pc-badge">CDA '+t.roman+'</span>'+(other.length?'<span class="pc-badge b2">auch CDA '+other.join(' + ')+'</span>':''))+
+      (isEx?'<span class="pc-badge b2">Ersatz'+(other.length?' · CDA '+other.join(' + '):'')+'</span>':'<span class="pc-badge">'+(t.passive?'Passives Mitglied':'CDA '+t.roman)+'</span>'+(other.length?'<span class="pc-badge b2">auch CDA '+other.join(' + ')+'</span>':''))+
       '<span class="pc-name"><small>'+esc(first)+(pr.nick?' · „'+pr.nick+'“':'')+'</small><b>'+esc(last)+'</b></span></div>'+
-      '<div class="pc-stats'+(t.avg?' three':'')+'"><div><b>'+rec+'</b><span>Einzel 26/27</span></div><div><b>'+q+'</b><span>Siegquote</span></div>'+(t.avg?'<div><b>'+(t.avg[n]?t.avg[n].toFixed(2).replace('.',','):'–')+'</b><span>Average</span></div>':'')+'</div>'+
+      '<div class="pc-stats'+(t.avg?' three':'')+'"'+(t.passive?' hidden':'')+'><div><b>'+rec+'</b><span>Einzel 26/27</span></div><div><b>'+q+'</b><span>Siegquote</span></div>'+(t.avg?'<div><b>'+(t.avg[n]?t.avg[n].toFixed(2).replace('.',','):'–')+'</b><span>Average</span></div>':'')+'</div>'+
       (bs.length?'<div class="pc-ach" aria-label="'+bs.length+' Abzeichen">'+bs.slice(0,4).map(function(b){var d=ERF.defs[b.id];return '<i class="t-'+d.tier+'" title="'+esc(d.label)+'">'+d.icon+'</i>';}).join('')+(bs.length>4?'<span>+'+(bs.length-4)+'</span>':'')+'</div>':'')+
       '<div class="pc-hint">'+(hasP?'Antippen für Steckbrief'+(bs.length?' & Abzeichen':''):bs.length?'Antippen für Abzeichen':'Steckbrief folgt')+'</div></div>';
     var WIDE={walkon:1,typ:1,erfolg:1,highlight:1,cda:1,darts:1};
