@@ -21,6 +21,13 @@ header.top a{margin-left:auto;color:var(--mute);font-size:13px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1 1 auto;background:#202623;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:600 13px Archivo,Arial,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.aibox{background:rgba(43,198,83,.08);border:1px solid rgba(43,198,83,.35);border-radius:10px;padding:10px 12px;margin-bottom:10px}.aibox input[type=date]{width:auto;margin-bottom:8px}
+.ownbtn{display:block;text-align:center;margin-top:10px;cursor:pointer}.ownph{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ownt{position:relative;width:52px;height:78px;border-radius:6px;background:#222 center/cover}.ownt button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#E30212;color:#fff;font-size:12px;cursor:pointer;padding:0}
+.lastp{margin:6px 0 0}.lastp span{opacity:.65}
+#reelv .reelwrap{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:24px;align-items:start}#reelv .reelside textarea,#reelv .reelside input,#reelv .reelside select{width:100%;box-sizing:border-box}
+#reelv .reelstage{display:flex;justify-content:center}#reelv .reelcv{width:min(360px,100%);height:auto;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#07140b}
+#reelv .rclip{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;display:grid;gap:6px}#reelv .rclip b{font-size:13px}
+@media(max-width:760px){#reelv .reelwrap{grid-template-columns:1fr}#reelv .reelstage{order:-1}}
 .tgroups{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
 .tgroups button{background:#202623;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font:700 12px Archivo,Arial,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tgroups button b{font-size:20px;line-height:1}.tgroups button[aria-pressed=true]{background:var(--green);border-color:var(--green)}
@@ -106,7 +113,7 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
 <header class="top">
   <img src="logo.png" alt="" width="296" height="378">
   <h1>CDA <span>Grafik-Studio</span></h1>
-  <nav class="vtabs" id="vtabs" hidden><button type="button" data-view="g" aria-pressed="true">🎨 Grafiken</button><button type="button" data-view="a" aria-pressed="false">Autopilot</button><button type="button" data-view="w" aria-pressed="false">WhatsApp</button><button type="button" class="vmb" id="vmb" aria-expanded="false">Mehr ▾<span id="pbadge2" class="pbadge" hidden></span></button><span class="vmore" id="vmore" hidden><button type="button" data-view="s" aria-pressed="false">Besucherzahlen</button><button type="button" data-view="o" aria-pressed="false">Gegner-Check</button><button type="button" data-view="m" aria-pressed="false">Mitglieder</button><button type="button" data-view="p" aria-pressed="false">Steckbriefe<span id="pbadge" class="pbadge" hidden></span></button></span></nav>
+  <nav class="vtabs" id="vtabs" hidden><button type="button" data-view="g" aria-pressed="true">🎨 Grafiken</button><button type="button" data-view="a" aria-pressed="false">Autopilot</button><button type="button" data-view="r" aria-pressed="false">🎬 Reels</button><button type="button" data-view="w" aria-pressed="false">WhatsApp</button><button type="button" class="vmb" id="vmb" aria-expanded="false">Mehr ▾<span id="pbadge2" class="pbadge" hidden></span></button><span class="vmore" id="vmore" hidden><button type="button" data-view="s" aria-pressed="false">Besucherzahlen</button><button type="button" data-view="o" aria-pressed="false">Gegner-Check</button><button type="button" data-view="m" aria-pressed="false">Mitglieder</button><button type="button" data-view="p" aria-pressed="false">Steckbriefe<span id="pbadge" class="pbadge" hidden></span></button></span></nav>
   <button type="button" id="sapp" class="sapp" hidden>📲 Als App installieren</button><a href="./">zur Homepage</a><a href="#" id="logout" hidden style="margin-left:14px">Abmelden</a>
 </header>
 <div class="smodal" id="smodal" hidden role="dialog" aria-modal="true" aria-labelledby="smt"><div class="sbox"><button type="button" class="sx" aria-label="Schließen">×</button>
@@ -151,6 +158,7 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
 <section class="statsv" id="apv" hidden></section>
 <section class="statsv" id="hpv" hidden></section>
 <section class="statsv" id="memv" hidden></section>
+<section class="statsv" id="reelv" hidden></section>
 <script>
 /* Gegner-Check: 2. Bundesliga, Doppelspieltag = zwei Gegner am selben Tag (Daten: liga.json aus den 3K-Spielberichten) */
 (function(){
@@ -267,6 +275,8 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
       <div class="two"><button class="btn sec" id="variant">Layout wechseln</button><button class="btn red" id="surprise">Zufälliges Foto</button></div>
       <div class="seg" id="formats" style="margin-top:10px"></div>
       <label class="chk"><input type="checkbox" id="partners" checked> Partnerleiste anzeigen</label>
+      <label class="btn sec ownbtn">📷 Eigene Fotos hinzufügen<input type="file" id="upph" accept="image/*" multiple hidden></label>
+      <div id="ownph" class="ownph"></div><p class="hint" id="ownhint">Fotos vom Spieltag oder Donnerstag werden automatisch angeglichen und stehen dann bei jeder Vorlage ganz vorne. Sie bleiben auf diesem Gerät gespeichert.</p>
     </div>
     <div class="box">
       <h2>Texte</h2>
@@ -287,10 +297,15 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
     <div class="acts">
       <button class="btn" id="dl">Bild speichern</button>
       <button class="btn red" id="share" hidden>Teilen</button>
+      <button class="btn sec" id="dlzip">📦 Beitrag + Story (Zip)</button>
       <button class="btn sec" id="addbun">➕ Zum Sammelpost</button>
     </div>
+    <p class="hint lastp" id="lastp"></p>
     <div class="cap box">
       <h2>Bildunterschrift</h2>
+      <div class="aibox"><label class="f" for="pdate">Geplant zu posten am</label><input type="date" id="pdate">
+        <div class="two"><button class="btn" id="aicopy">✨ Text für Claude kopieren</button><button class="btn red" id="aishare" hidden>📲 Grafik + Text an Claude</button></div>
+        <p class="hint">Kopiert alle Infos zur Grafik als Auftrag. Im Claude-Chat einfügen, Grafik anhängen – Claude schreibt dir individuelle Varianten.</p><p class="note" id="aihint" hidden></p></div>
       <textarea id="caption"></textarea>
       <div class="seg" id="tone"><button type="button" data-v="hype" aria-pressed="true">🔥 Hype</button><button type="button" data-v="locker" aria-pressed="false">😄 Locker</button><button type="button" data-v="kurz" aria-pressed="false">⚡ Kurz</button></div>
       <div class="two"><button class="btn sec" id="recap">🔄 Anderer Text</button><button class="btn" id="copy">Text kopieren</button></div><button class="btn sec" id="caplen" hidden>Kürzer</button>
@@ -492,7 +507,7 @@ canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 10px
       db('PATCH','players?id=eq.'+id,{active:!p.active}).then(members).catch(function(e){alert('Ging nicht: '+e.message);});};}
   document.getElementById('vtabs').onclick=function(e){var mb=e.target.closest('#vmb');if(mb){var mo=document.getElementById('vmore');mo.hidden=!mo.hidden;mb.setAttribute('aria-expanded',!mo.hidden);mb.textContent=mo.hidden?'Mehr ▾':'Weniger ▴';return;}
     var b=e.target.closest('[data-view]');if(!b)return;document.getElementById('vmb').classList.toggle('on',!!b.closest('#vmore'));var v=b.getAttribute('data-view');this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
-    document.getElementById('statsv').hidden=v!=='s';document.getElementById('profv').hidden=v!=='p';document.getElementById('gegv').hidden=v!=='o';document.getElementById('wav').hidden=v!=='w';document.getElementById('apv').hidden=v!=='a';document.getElementById('hpv').hidden=v!=='h';document.getElementById('memv').hidden=v!=='m';if(v==='m')members();document.getElementById('app').hidden=v!=='g';if(v==='s')stats();if(v==='p')profiles();if(v==='o')window.cdaGegner();if(v==='w')window.cdaWA();if(v==='a')window.cdaAP();if(v==='h')window.cdaHP();};
+    document.getElementById('statsv').hidden=v!=='s';document.getElementById('profv').hidden=v!=='p';document.getElementById('gegv').hidden=v!=='o';document.getElementById('wav').hidden=v!=='w';document.getElementById('apv').hidden=v!=='a';document.getElementById('hpv').hidden=v!=='h';document.getElementById('memv').hidden=v!=='m';if(v==='m')members();document.getElementById('reelv').hidden=v!=='r';if(v==='r')window.dispatchEvent(new Event('cda-reel'));document.getElementById('app').hidden=v!=='g';if(v==='s')stats();if(v==='p')profiles();if(v==='o')window.cdaGegner();if(v==='w')window.cdaWA();if(v==='a')window.cdaAP();if(v==='h')window.cdaHP();};
   // Zahl neuer Einsendungen gleich nach dem Anmelden im Reiter anzeigen
   window.addEventListener('cda-open',function(){rpc('cda_steckbrief_list').then(function(rows){PROWS=rows||[];badge();}).catch(function(){});});
 })();
@@ -1227,7 +1242,7 @@ var TYPES={
         :[C.label(f.kicker),C.date(f._date,{time:'20:00 UHR'}),C.head(f.title,160),C.sub(f.modus,28,{max:2}),C.kv(lines(f.list)),big,C.names(n,{max:12}),C.tag(f.slogan)];
       return img?{hero:[img,'right'],cb:'left',b:b}:{b:b};}},
   last_comp:{g:'Letzter Aufruf',label:'Letzter Aufruf – Competition',look:'kneipe',src:'compdate',n:2,story:true,fields:function(){var d=compDates(false),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Competition-Termin gefunden.'};S.pick=e.date;
-      var sg=SIGN[e.date]||[],n=sg.length,m=MODE[e.mode]||MODE.alt,td=e.date===today();
+      var sg=SIGN[e.date]||[],n=sg.length,m=MODE[e.mode]||MODE.alt,td=e.date===(S.postDate||today());
       return{kicker:(td?'Heute':dow(e.date)+', '+dmy(e.date))+' · 20 Uhr · Bismarck Bistro',title:'Letzter Aufruf',sub:(e.mode==='alt'?'Competition':m[0])+' – noch schnell anmelden und dabei sein!',count:String(n),
         names:sg.join('\n'),slogan:n>=12?'Volle Boards – wer will noch?':'Noch Plätze frei · 3 € Startgeld · 100 % Ausschüttung',_date:e.date,_note:'Am besten am Spieltag mittags posten – die Anmeldungen kommen live aus der Datenbank.'};},
     poster:function(f,V){var nm=lines(f.names).map(function(a){return a[0];}),big=C.big(f.count||'0',f.count==='1'?'ist schon dabei':'sind schon dabei',{h:V===1?250:200,rays:true});
@@ -1235,7 +1250,7 @@ var TYPES={
         :[C.label(f.kicker),C.head(f.title,170),big,C.sub(f.sub,28,{max:2}),C.names(nm,{max:14}),C.tag(f.slogan)];
       return{rays:V===1,b:b};}},
   last_ms:{g:'Letzter Aufruf',label:'Letzter Aufruf – CDA Masters',look:'buehne',src:'mastersdate',n:2,story:true,fields:function(){var d=compDates(true),e=d.filter(function(x){return x.date===S.pick;})[0]||d[0];if(!e)return{_none:'Kein Masters-Termin gefunden.'};S.pick=e.date;
-      var y=+e.date.slice(0,4),pot=potFor(y),sg=SIGN[e.date]||[],n=sg.length,td=e.date===today();
+      var y=+e.date.slice(0,4),pot=potFor(y),sg=SIGN[e.date]||[],n=sg.length,td=e.date===(S.postDate||today());
       return{kicker:(td?'Heute':dow(e.date)+', '+dmy(e.date))+' · 20 Uhr · Masters #'+(e.no||''),title:'Letzter Aufruf',sub:pot?'Schon '+euro(pot)+' im Masters-Pott – jeder Abend zählt für die Rangliste.':(td?'Der Masters-Pott startet heute':'Der Masters-Pott startet an diesem Abend')+' – jeder Abend zählt für die Rangliste.',count:String(n),
         names:sg.join('\n'),slogan:'Punkte holen · Pott füllen · Finals sichern',_date:e.date,_note:'Am besten am Masters-Tag mittags posten – Anmeldungen und Pott kommen live.'};},
     poster:function(f,V){var nm=lines(f.names).map(function(a){return a[0];}),big=C.big(f.count||'0',f.count==='1'?'ist schon dabei':'sind schon dabei',{h:V===1?250:200,rays:true});
@@ -1446,7 +1461,7 @@ var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurv
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'rb'};
 var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'boards',anmstand:'oche',
   last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
-function photoBg(id){var P=PHOTOS[id],src='studio-bg/'+id+'.jpg',im=IMG[src];
+function photoBg(id){var P=PHOTOS[id],src=P.src||'studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
   else if(im){var sc=Math.max(W/im.width,H/im.height),dw=im.width*sc,dh=im.height*sc;ctx.drawImage(im,(W-dw)*P.fx,(H-dh)*P.fy,dw,dh);}
@@ -1643,9 +1658,9 @@ var CAP={
     return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAWrapped','#Jahresrückblick','#Steeldarts','#Augsburg']];},
   ergebnis:function(f,R){var md=f._md,gs=md.games,rs=gs.map(res),w=rs.filter(function(x){return x==='S';}).length,d=rs.filter(function(x){return x==='U';}).length,l=rs.length-w-d,p=w*2+d,T=String(f.title||'').toUpperCase(),tb=cxTable(),run=cxRun(),st=cxStars(md),mw=cxMw(md);
     var opps=gs.map(function(g){return short(opp(g));}),city=team().matchdays&&md.city?md.city.replace(/,.*/,''):'',wo=md.home?one(R,['vor heimischer Kulisse','zu Hause','in eigener Halle']):(city?'in '+city:'auswärts');
-    var hook=w===gs.length?one(R,['🎯🔥 '+T+'! 🔥🎯','💥 '+T+' – VOLLE PUNKTE! 💥','🚀 '+T+'! WAS FÜR EIN SPIELTAG! 🚀']):l===gs.length?one(R,['😤 Heute hat es nicht gereicht.','🎯 Kein guter Tag – aber wir kommen zurück! 💪']):one(R,['🎯 '+T+'! 💪','⚖️ '+T+' – Punkte gesammelt! 🎯']);
+    var hook=w===gs.length?one(R,['🎯🔥 '+T+'! 🔥🎯','💥 '+T+' – VOLLE PUNKTE! 💥','🚀 '+T+'! WAS FÜR EIN SPIELTAG! 🚀']):l===gs.length?one(R,['😤 '+relCap(md.date)+' hat es nicht gereicht.','🎯 Kein guter Tag – aber wir kommen zurück! 💪']):one(R,['🎯 '+T+'! 💪','⚖️ '+T+' – Punkte gesammelt! 🎯']);
     var intro=w===gs.length?one(R,['Was für ein Auftritt der Mannschaft! 💪 '+wo.replace(/^./,function(c){return c.toUpperCase();})+' holen wir gegen '+andJoin(opps)+' volle '+p+' Punkte.','Konzentriert, eiskalt, als Team: '+wo.replace(/^./,function(c){return c.toUpperCase();})+' lassen wir gegen '+andJoin(opps)+' nichts anbrennen und nehmen alle '+p+' Punkte mit! ✨','Mission erfüllt! ✅ '+andJoin(opps)+(opps.length>1?' mussten':' musste')+' sich '+wo+' geschlagen geben – '+p+' von '+p+' Punkten für uns.']):
-      l===gs.length?one(R,['Wir haben alles reingeworfen, aber gegen '+andJoin(opps)+' war heute nichts zu holen. Mund abputzen, Kopf hoch – nächstes Mal sieht das wieder anders aus! 💪','Nicht unser Tag. Gegen '+andJoin(opps)+' fehlte am Ende das Quäntchen Glück an den Doppeln. Wir schauen nach vorne! 💪']):
+      l===gs.length?one(R,['Wir haben alles reingeworfen, aber gegen '+andJoin(opps)+' war '+relDay(md.date)+' nichts zu holen. Mund abputzen, Kopf hoch – nächstes Mal sieht das wieder anders aus! 💪','Nicht unser Tag. Gegen '+andJoin(opps)+' fehlte am Ende das Quäntchen Glück an den Doppeln. Wir schauen nach vorne! 💪']):
       one(R,['Ein Spieltag mit Höhen und Tiefen – am Ende stehen '+p+' Punkte aus den Spielen gegen '+andJoin(opps)+' auf unserem Konto. Daran bauen wir auf! 💪','Licht und Schatten '+wo+': '+p+' von '+gs.length*2+' möglichen Punkten. Wir nehmen die Punkte mit und greifen beim nächsten Mal wieder voll an! 🎯']);
     var Lx=[hook,'',intro];
     // Spielverlauf in einem Satz
@@ -1664,7 +1679,7 @@ var CAP={
     if(run.unbeaten>=3)Lx.push('~🔥 Seit '+run.unbeaten+' Ligaspielen ungeschlagen'+(run.wins>=3?' – davon die letzten '+run.wins+' gewonnen':'')+'!');
     var nx=cxNext(md);if(nx)Lx.push('',nx);
     Lx.push('',cxCta(R,'erg'),'',cxThanks(R),'',cxSign(R));return[Lx,tagsLiga()];},
-  vorschau:function(f,R){var md=f._md,T=String(f.title||'').toUpperCase(),tb=cxTable(),dd=daysTo(md.date),Lx=[one(R,['🎯🔥 '+T+'! 🔥🎯','📣 ES IST WIEDER SOWEIT: '+T+'! 🎯','⏳ COUNTDOWN LÄUFT – '+T+'! 🎯']),'',
+  vorschau:function(f,R){var md=f._md,T=String(f.title||'').toUpperCase(),tb=cxTable(),dd=pdTo(md.date),Lx=[one(R,['🎯🔥 '+T+'! 🔥🎯','📣 ES IST WIEDER SOWEIT: '+T+'! 🎯','⏳ COUNTDOWN LÄUFT – '+T+'! 🎯']),'',
       (dd===0?'Heute ist es so weit! ':dd===1?'Morgen geht\'s los! ':dd>1&&dd<8?'Noch '+dd+' Tage! ':'')+(md.home?one(R,['Wir laden euch herzlich ein: Kommt vorbei, macht Lärm und tragt uns zu den Punkten! 📢💚❤️','Heimspiel heißt: volle Halle, gute Stimmung, beste Darts. Seid dabei! 🏠🎯','Unser Wohnzimmer ruft! 🏠 Kommt vorbei und erlebt Bundesliga-Darts aus nächster Nähe.']):one(R,['Wir sind auswärts gefordert – drückt uns die Daumen und verfolgt die Ergebnisse! 🤞🎯','Auf geht\'s auf die Reise! 🚌 Jetzt zählt jedes Leg.','Koffer gepackt, Pfeile geschärft – wir holen uns die Punkte auswärts! 🚌🎯'])),'',
       '📅 '+dow(md.date)+', '+dmy(md.date)];
     md.games.forEach(function(g){Lx.push('🕛 '+g.time+' Uhr: '+short(g.home)+' 🆚 '+short(g.away)+(spitze(opp(g))?'  🔥 Spitzenspiel!':''));});
@@ -1777,7 +1792,7 @@ function pickType(k){var sel=$('type');sel.value=k;sel.onchange.call(sel);buildT
 $('tgroups').onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;var g=TGR.filter(function(x){return x[0]===b.dataset.g;})[0];if(g&&g[3].indexOf(S.type)<0)pickType(g[3].filter(function(k){return TYPES[k];})[0]);};
 $('tchips').onclick=function(e){var b=e.target.closest('[data-t]');if(b)pickType(b.dataset.t);};
 function buildThemes(){try{buildTiles();}catch(x){}var set=TSET[S.type],ks=Object.keys(LOOKS),ph=ks.filter(function(k){return LOOKS[k].photo;}),cl=ks.filter(function(k){return !LOOKS[k].photo;});
-  var fit=ph.filter(function(k){return PHOTOS[LOOKS[k].photo].sets.indexOf(set)>=0;}),rest=ph.filter(function(k){return fit.indexOf(k)<0;});
+  var fit=ph.filter(function(k){return PHOTOS[LOOKS[k].photo].sets.indexOf(set)>=0;}).sort(function(a,b){return (PHOTOS[LOOKS[b].photo].own?1:0)-(PHOTOS[LOOKS[a].photo].own?1:0);}),rest=ph.filter(function(k){return fit.indexOf(k)<0;});
   var b=function(k,cls){return '<button type="button" class="'+(cls||'')+'" data-v="'+k+'" aria-pressed="'+(S.look===k)+'"><i style="background:'+LOOKS[k].sw+'"></i>'+LOOKS[k].label+'</button>';};
   var openC=cl.indexOf(S.look)>=0;
   $('themes').innerHTML='<p class="thl">Passt zu dieser Vorlage</p><div class="phs">'+fit.map(function(k){return b(k,'ph');}).join('')+'</div>'+
@@ -1792,6 +1807,7 @@ function buildSrc(){
   if(t.src==='match'||t.src==='next'){h+=teamSel();var l=matchdays().filter(function(m){return t.src==='match'?played(m):!played(m)&&m.date>=today();});if(t.src==='match')l=l.slice().reverse();
     h+='<label class="f">'+(t.src==='match'?'Spieltag':'Nächster Spieltag')+'</label><select id="pick">'+l.map(function(m){return opt(m.key,m.label+' · '+dmy(m.date));}).join('')+'</select>';}
   else if(t.src==='team')h+=teamSel();
+  else if(t.src==='week'){var f0=nextFri(today());h+='<label class="f">Woche (Samstag bis Freitag)</label><select id="pick">'+[0,1,2,3,4,5].map(function(i){var e=apAdd(f0,-7*i);return opt(e,dmy(apAdd(e,-6)).slice(0,6)+' – '+dmy(e)+(i===0?' (diese Woche)':''));}).join('')+'</select><p class="hint">Alle Spiele von CDA II, III und IV in dieser Woche. Der Autopilot schlägt den Post jeden Freitag vor.</p>';}
   else if(t.src==='saison'){var n=matchdays().filter(played).length,nl=team().matchdays?'Spieltag':'Spiel';h+=teamSel()+'<label class="f">Vergleich nach dem … '+nl+' (beide Saisons zum gleichen Zeitpunkt)</label><select id="pick">'+Array.from({length:n},function(_,i){return opt(i+1,(i+1)+'. '+nl);}).join('')+'</select>';}
   else if(t.src==='opponent'){h+=teamSel()+'<label class="f">Gegner</label><select id="pick">'+(team().table||[]).filter(function(r){return !r.us;}).map(function(r){return opt(r.name,r.pos+'. '+r.name);}).join('')+'</select>';}
   else if(t.src==='crit'){h+=teamSel()+'<label class="f">Sortiert nach</label><select id="crit">'+[['avg','Average'],['single','Einzel-Bilanz'],['total','Gesamt-Bilanz']].map(function(c){return '<option value="'+c[0]+'"'+(S.crit===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select>';}
@@ -1889,7 +1905,7 @@ function caption(){var c=CAP[S.type];if(S.f._none||!c){$('caption').value='';ret
   S.capLen=tone==='hype'?'lang':'kurz';var Lx=capLines(r[0]),H=HOOKS[S.type]||HOOKS._,link='🔗 '+(STK[S.type]?'Anmeldung: '+signLink():siteLink()).replace(/^https?:\/\//,'');
   if(tone==='kurz'){var body=Lx.filter(function(l){return l&&l.trim();});var out=[body[0]||''];if(body[1])out.push(body[1]);out.push('',link,'',r[1].slice(0,3).join(' '));$('caption').value=out.join('\n');return;}
   var hook=one(R,H[tone]||HOOKS._[tone]),cta=one(R,CTAS[tone]);
-  Lx=[hook,''].concat(Lx);if(!/Kommentar|Teilt|Folgt|Markiert|🎯 da/.test(Lx.join(' ')))Lx.push('',cta);
+  if(!/[A-ZÄÖÜ]{4,}/.test(Lx[0]||''))Lx=[hook,''].concat(Lx);if(!/Kommentar|Teilt|Folgt|Markiert|🎯 da/.test(Lx.join(' ')))Lx.push('',cta);
   Lx.push('',link);Lx.push('',r[1].slice(0,5).join(' '));$('caption').value=Lx.join('\n').replace(/\n{3,}/g,'\n\n');}
 
 // ---------- Speichern / Teilen ----------
@@ -1909,6 +1925,192 @@ $('surprise').onclick=function(){var set=TSET[S.type],k=Object.keys(LOOKS).filte
 $('partners').onchange=function(e){S.partners=e.target.checked;draw();};
 
 // ---------- Start ----------
+// ================= Postdatum: Texte passen sich dem Tag an, an dem gepostet wird =================
+S.postDate=today();
+function pdTo(iso){return Math.round((new Date(iso+'T12:00:00')-new Date((S.postDate||today())+'T12:00:00'))/864e5);}
+function relDay(iso){if(!iso)return '';var d=pdTo(iso);return d===0?'heute':d===-1?'gestern':d===1?'morgen':Math.abs(d)<7?'am '+dow(iso):'am '+dmy(iso).slice(0,6);}
+function relCap(iso){var s=relDay(iso);return s.charAt(0).toUpperCase()+s.slice(1);}
+(function(){var p=$('pdate');if(!p)return;p.value=S.postDate;p.onchange=function(){S.postDate=p.value||today();refill();};})();
+
+// ================= Ergebnisse der Woche (Sammelpost II–IV) =================
+function nextFri(iso){var d=new Date(iso+'T12:00:00'),k=(5-d.getDay()+7)%7;return apAdd(iso,k);}
+function weekGames(end){var start=apAdd(end,-6),out=[];['2','3','4'].forEach(function(k){var t=DATA.teams[k];if(!t)return;
+    (t.matches||[]).forEach(function(m){if(m.date>=start&&m.date<=end&&(isUs(m.home)||isUs(m.away)))out.push({team:k,label:t.label,m:m});});});
+  return out.sort(function(a,b){return a.m.date<b.m.date?-1:a.m.date>b.m.date?1:a.team<b.team?-1:1;});}
+TYPES.woche={g:'Liga',label:'Ergebnisse der Woche (II–IV)',look:'print',src:'week',n:1,fields:function(){
+    var end=/^\d{4}-\d\d-\d\d$/.test(S.pick||'')?S.pick:nextFri(today());S.pick=end;var start=apAdd(end,-6),gs=weekGames(end).filter(function(x){return x.m.score;}),w=0,d=0,l=0;
+    if(!gs.length)return{_none:'Keine Ergebnisse von CDA II–IV zwischen '+dmy(start)+' und '+dmy(end)+'.'};
+    var rows=gs.map(function(x){var m=x.m,r=res(m),u=(DATA.teams[x.team].table||[]).filter(function(q){return q.us;})[0];if(r==='S')w++;else if(r==='U')d++;else l++;
+      return ['','I','II','III','IV'][+x.team]+'|'+short(isUs(m.home)?m.away:m.home)+'|'+usScore(m)+'|'+dow(m.date).slice(0,2)+' '+dmy(m.date).slice(0,6)+' · '+(isUs(m.home)?'Heim':'Auswärts')+' · '+(r==='S'?'Sieg':r==='U'?'Remis':'Niederlage')+(u?' · jetzt Platz '+u.pos:'')+'|'+r;});
+    return{kicker:'CDA II – IV',kicker2:dmy(start).slice(0,6)+' – '+dmy(end),title:'Ergebnisse der Woche',sub:gs.length+(gs.length===1?' Spiel':' Spiele')+' · '+w+(w===1?' Sieg':' Siege')+(d?' · '+d+' Remis':'')+(l?' · '+l+(l===1?' Niederlage':' Niederlagen'):''),
+      list:rows.join('\n'),slogan:w>l?'Starke Woche für den CDA!':'Weiter geht\'s – Kopf hoch!',_note:'Spalten: Team | Gegner | Ergebnis (aus CDA-Sicht) | Details | S/U/N. Am besten freitags posten.',_w:[w,d,l]};},
+  poster:function(f,V){var Lr=lines(f.list).filter(function(a){return a[1];}),rh=Lr.length>6?78:Lr.length>4?92:108;
+    return{b:[C.label(f.kicker2),C.head(f.title,V?140:170),C.sub(f.sub,30,{max:2}),C.list(Lr.map(function(a){return{rank:a[0],name:a[1],value:a[2],sub:a[3],hl:a[4]==='S'};}),{rh:rh}),C.tag(f.slogan)]};}};
+TSET.woche='liga';TDEF.woche='handschlag';TYPES.woche.look='p_handschlag';
+TGR[0][3].splice(2,0,'woche');
+CAP.woche=function(f,R){var Lr=lines(f.list).filter(function(a){return a[1];}),w=(f._w||[0])[0],Lx=[one(R,['📦 Die Woche unserer Teams II bis IV – kurz und kompakt:','🎯 Was lief bei CDA II, III und IV? Hier der Überblick:','📋 Wochenrückblick aus den Bezirksligen:']),''];
+  Lr.forEach(function(a){var sym=a[4]==='S'?'✅':a[4]==='U'?'🤝':'❌';Lx.push(sym+' CDA '+a[0]+' '+a[2]+' gegen '+a[1]+(a[3]?' ('+a[3].split(' · ').slice(0,2).join(', ')+')':''));});
+  Lx.push('',w>=Lr.length/2?one(R,['Starke Leistung, Jungs und Mädels! 💪','Die Breite im Verein zahlt sich aus! 💚❤️']):one(R,['Nicht jede Woche läuft alles rund – nächste Woche greifen wir wieder an! 💪','Abhaken, weitertrainieren, nächste Woche wieder voll da! 🎯']));
+  return[Lx,['#ClochardDarterAugsburg','#CDA','#Steeldarts','#Darts','#Bezirksliga','#Augsburg']];};
+HOOKS.woche={hype:['📦 Die Woche unserer Teams II bis IV!','🎯 Drei Teams, eine Woche – so lief\'s:'],locker:['Kurzer Wochenrückblick aus der zweiten Reihe – die ist nämlich stark! 😎']};
+
+// ================= Bildunterschrift von Claude (Text zum Einfügen in den Claude-Chat) =================
+function aiPrompt(){var t=TYPES[S.type],f=S.f||{},L2=[],md=f._md,lig=t.g==='Liga'&&DATA.teams[S.team];
+  L2.push('Schreib mir bitte eine Instagram-Bildunterschrift für unseren Steeldart-Verein Clochard Darter Augsburg (CDA, Instagram @clocharddarteraugsburg).','');
+  L2.push('Grafik: '+t.label+(lig&&S.type!=='woche'?' – '+DATA.teams[S.team].label+' ('+league()+')':'')+' · Format: '+(S.format==='story'?'Story 9:16':'Beitrag 4:5'));
+  L2.push('Geplant zu posten am: '+dow(S.postDate)+', '+dmy(S.postDate));
+  if(md&&md.date)L2.push('Bezug: Spieltag am '+dow(md.date)+', '+dmy(md.date)+' – vom Posttag aus gesehen „'+relDay(md.date)+'“');
+  else if(/^\d{4}-\d\d-\d\d$/.test(S.pick||''))L2.push('Bezug: '+dow(S.pick)+', '+dmy(S.pick)+' – vom Posttag aus gesehen „'+relDay(S.pick)+'“');
+  L2.push('','Was auf der Grafik steht:');
+  Object.keys(f).filter(function(k){return k[0]!=='_'&&k!=='foto'&&f[k]!=null&&String(f[k]).trim();}).forEach(function(k){var v=String(f[k]);L2.push('- '+(LABEL[k]||k)+': '+(v.indexOf('\n')>=0?'\n    '+v.split('\n').join('\n    '):v));});
+  if(md&&md.games){L2.push('','Ergebnisse:');md.games.forEach(function(g){L2.push('- '+g.home+' '+(g.score||'–')+' '+g.away);});
+    try{var u=usRow();if(u)L2.push('Tabelle: Platz '+u.pos+' von '+(team().table||[]).length+', '+pts(u)+' Punkte, Bilanz '+u.w+'-'+u.d+'-'+u.l);}catch(e){}
+    try{ligaOf(md.date).forEach(function(m){var us=isUs(m.home)?'h':'a',th=us==='h'?'a':'h';L2.push('','Einzelspiele gegen '+short(us==='h'?m.away:m.home)+' ('+m.score+'):');
+      m.games.forEach(function(g){L2.push('- '+(g.t==='E'?'Einzel':'Doppel')+': '+g[us].join(' & ')+' '+g['l'+us]+':'+g['l'+th]+' gegen '+g[th].join(' & ')+(g['a'+us]?' (Avg '+de(g['a'+us])+')':''));});});}catch(e){}}
+  L2.push('','Bitte beachten:','- 3 Varianten zur Auswahl: 1) mitreißend, 2) locker mit Augenzwinkern, 3) kurz und knackig',
+    '- Jede Variante anders beginnen, keine Standard-Floskeln – es soll nicht bei jedem Post gleich klingen',
+    '- Zeitangaben passend zum Posttag (nicht „heute“, wenn das Ereignis schon ein paar Tage her ist)',
+    '- Nur Namen und Zahlen aus den Angaben oben verwenden, nichts dazuerfinden',
+    '- Du/ihr-Ansprache, Emojis gezielt einsetzen, am Ende 5–8 passende Hashtags (u. a. #ClochardDarterAugsburg #CDA #Steeldarts #Augsburg)',
+    '- Link im Text erwähnen: '+(STK[S.type]?signLink():siteLink()).replace(/^https?:\/\//,'').replace(/\?.*$/,''),
+    '- Die Grafik hänge ich als Bild an.');
+  var cur=($('caption').value||'').trim();if(cur)L2.push('','Bisheriger Vorschlag aus dem Studio (nur als Faktenbasis, gerne komplett neu formulieren):','"""',cur,'"""');
+  return L2.join('\n');}
+function aiHint(t){var h=$('aihint');h.textContent=t;h.hidden=false;clearTimeout(aiHint.t);aiHint.t=setTimeout(function(){h.hidden=true;},9000);}
+$('aicopy').onclick=function(){var tx=aiPrompt();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){aiHint('✅ Kopiert! Jetzt im Claude-Chat (Projekt „Instagramm Account CDA“) einfügen und die Grafik als Bild anhängen.');markPosted('ai');})
+  .catch(function(){var ta=$('caption');var old=ta.value;ta.value=tx;ta.select();try{document.execCommand('copy');aiHint('✅ Kopiert!');}catch(e){aiHint('Kopieren ging nicht – Text steht jetzt im Feld, bitte von Hand kopieren.');return;}ta.value=old;});};
+try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})){$('aishare').hidden=false;$('aishare').onclick=function(){var tx=aiPrompt();
+  cv.toBlob(function(b){navigator.share({files:[new File([b],fname(),{type:'image/png'})],text:tx}).catch(function(){});},'image/png');};}}catch(e){}
+
+// ================= Zuletzt erstellt: hakt passende Autopilot-Vorschläge ab =================
+var PKEY='cda-studio-posted';
+function postedLog(){try{return JSON.parse(localStorage.getItem(PKEY)||'[]');}catch(e){return[];}}
+function markPosted(how){var t=TYPES[S.type],lg=postedLog(),lig=t.g==='Liga'&&DATA.teams[S.team],title=t.label+(lig&&S.type!=='woche'?' '+DATA.teams[S.team].label:'')+(S.f&&S.f._md?' · '+dmy(S.f._md.date).slice(0,6):/^\d{4}-\d\d-\d\d$/.test(S.pick||'')?' · '+dmy(S.pick).slice(0,6):'');
+  lg=lg.filter(function(x){return !(x.type===S.type&&x.team===S.team&&String(x.pick)===String(S.pick));});lg.unshift({type:S.type,team:S.team,pick:S.pick,title:title,t:Date.now(),how:how||'bild'});lg=lg.slice(0,30);
+  try{localStorage.setItem(PKEY,JSON.stringify(lg));}catch(e){}
+  try{apItems().forEach(function(a){var s=a.set;if(s&&s.type===S.type&&(!s.team||s.team===S.team)&&(s.pick==null||String(s.pick)===String(S.pick)))apSet(a.id,true);});apBadge();}catch(e){}
+  lastList();}
+function lastList(){var el=$('lastp');if(!el)return;var lg=postedLog().slice(0,5);el.innerHTML=lg.length?'<b>Zuletzt erstellt:</b> '+lg.map(function(x){var d=new Date(x.t);return esc(x.title)+' <span>('+d.getDate()+'.'+(d.getMonth()+1)+'.)</span>';}).join(' · '):'';}
+(function(){var od=$('dl').onclick;$('dl').onclick=function(){od.apply(this,arguments);markPosted('bild');};var sh=$('share');if(sh&&sh.onclick){var os=sh.onclick;sh.onclick=function(){os.apply(this,arguments);markPosted('teilen');};}lastList();})();
+
+// ================= Beitrag + Story als Zip =================
+/* Kleiner Zip-Packer (ohne Kompression, PNGs sind schon komprimiert) – keine externe Bibliothek nötig */
+var CRCT=null;function crc32(u){if(!CRCT){CRCT=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0;}}var x=0xFFFFFFFF;for(var i=0;i<u.length;i++)x=CRCT[(x^u[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0;}
+function zipBlob(files){var enc=new TextEncoder(),parts=[],cen=[],off=0;files.forEach(function(f){var nm=enc.encode(f.n),d=f.u,c=crc32(d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);parts.push(h.buffer,nm,d);
+    var e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);cen.push(e.buffer,nm);off+=30+nm.length+d.length;});
+  var cs=cen.reduce(function(a,b){return a+(b.byteLength||b.length);},0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[z.buffer]),{type:'application/zip'});}
+function blobU8(b){return b.arrayBuffer().then(function(a){return new Uint8Array(a);});}
+function snapFmt(fmt){return new Promise(function(ok){var keep=S.format;S.format=fmt;draw();setTimeout(function(){var n=fname();cv.toBlob(function(b){S.format=keep;ok({b:b,n:n});},'image/png');},150);});}
+$('dlzip').onclick=function(){var bt=this;bt.disabled=true;bt.textContent='⏳ Wird gepackt …';
+  snapFmt('feed').then(function(fe){return snapFmt('story').then(function(st){return Promise.all([blobU8(fe.b),blobU8(st.b)]).then(function(u){return zipBlob([{n:fe.n,u:u[0]},{n:st.n,u:u[1]},{n:'Bildunterschrift.txt',u:new TextEncoder().encode($('caption').value||'')}]);});});})
+  .then(function(b){draw();var x=document.createElement('a');x.href=URL.createObjectURL(b);x.download=fname().replace(/_(feed|story)\.png$/,'.zip');document.body.appendChild(x);x.click();setTimeout(function(){x.remove();},500);markPosted('zip');})
+  .catch(function(){alert('Das Zip konnte nicht erstellt werden – bitte die Bilder einzeln speichern.');})
+  .then(function(){bt.disabled=false;bt.textContent='📦 Beitrag + Story (Zip)';draw();});};
+
+// ================= Eigene Fotos (bleiben auf diesem Gerät gespeichert) =================
+var OWNDB=null;function ownDb(){if(!OWNDB)OWNDB=new Promise(function(ok,no){try{var r=indexedDB.open('cda-studio',1);r.onupgradeneeded=function(){r.result.createObjectStore('photos',{keyPath:'id'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};}catch(e){no(e);}});return OWNDB;}
+function ownTx(mode,fn){return ownDb().then(function(db){return new Promise(function(ok,no){var tx=db.transaction('photos',mode),st=tx.objectStore('photos'),r=fn(st);tx.oncomplete=function(){ok(r&&r.result);};tx.onerror=function(){no(tx.error);};});});}
+var ALLSETS=['liga','comp','masters','highlight','countdown','player','stats','rb'];
+function ownRegister(p,i){var id='u'+p.id,src=URL.createObjectURL(p.blob),th=URL.createObjectURL(p.thumb);
+  PHOTOS[id]={label:'Eigenes Foto '+(i+1),src:src,thumb:th,fx:.5,fy:.5,dim:.12,mid:.18,sets:ALLSETS,own:true};
+  LOOKS['p_'+id]={label:'📷 Eigenes Foto '+(i+1),photo:id,sw:'url('+th+') center/cover',dark:true,fg:'#fff',mute:'#d3e0d6',acc:'#2BC653',num:['#ffffff','#eef6f0','#c4d6c9'],glow:'#2BC653',head:BS,hw:900,slant:.08,bg:function(){photoBg(id);}};}
+function ownLoad(){return ownTx('readonly',function(st){return st.getAll();}).then(function(list){(list||[]).sort(function(a,b){return a.id-b.id;}).forEach(ownRegister);ownList();buildThemes();}).catch(function(){});}
+function ownList(){var el=$('ownph');if(!el)return;var ks=Object.keys(PHOTOS).filter(function(k){return PHOTOS[k].own;});
+  el.innerHTML=ks.length?ks.map(function(k){return '<span class="ownt" style="background-image:url('+PHOTOS[k].thumb+')"><button type="button" data-del="'+k+'" title="Löschen">✕</button></span>';}).join(''):'';}
+function ownProcess(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){
+    var c=document.createElement('canvas');c.width=1080;c.height=1620;var x=c.getContext('2d'),sc=Math.max(1080/im.width,1620/im.height);
+    try{x.filter='contrast(1.06) saturate(1.12) brightness(0.92)';}catch(e){}x.drawImage(im,(1080-im.width*sc)/2,(1620-im.height*sc)/2,im.width*sc,im.height*sc);x.filter='none';
+    var g=x.createRadialGradient(540,810,420,540,810,1050);g.addColorStop(0,'rgba(6,14,8,0)');g.addColorStop(1,'rgba(6,14,8,.55)');x.fillStyle=g;x.fillRect(0,0,1080,1620);
+    var t=document.createElement('canvas');t.width=180;t.height=270;t.getContext('2d').drawImage(c,0,0,180,270);URL.revokeObjectURL(u);
+    c.toBlob(function(b){t.toBlob(function(tb){ok({id:Date.now()+Math.floor(Math.random()*1000),blob:b,thumb:tb,name:file.name});},'image/jpeg',.8);},'image/jpeg',.86);};
+  im.onerror=function(){no(new Error('Bild nicht lesbar'));};im.src=u;});}
+$('upph').onchange=function(){var fs=Array.prototype.slice.call(this.files||[]);this.value='';if(!fs.length)return;$('ownhint').textContent='⏳ '+fs.length+' Foto(s) werden bearbeitet …';
+  fs.reduce(function(p,f){return p.then(function(){return ownProcess(f).then(function(rec){return ownTx('readwrite',function(st){return st.put(rec);}).then(function(){ownRegister(rec,Object.keys(PHOTOS).filter(function(k){return PHOTOS[k].own;}).length);});});});},Promise.resolve())
+  .then(function(){$('ownhint').textContent='✅ Fertig – deine Fotos stehen unter „Hintergrund“ ganz vorne.';ownList();buildThemes();})
+  .catch(function(){$('ownhint').textContent='Ein Foto konnte nicht gelesen werden (z. B. HEIC am PC). Bitte als JPG versuchen.';});};
+$('ownph').onclick=function(e){var b=e.target.closest('[data-del]');if(!b||!confirm('Dieses Foto aus dem Studio entfernen?'))return;var k=b.dataset.del,id=+k.slice(1);
+  ownTx('readwrite',function(st){return st.delete(id);}).then(function(){delete PHOTOS[k];delete LOOKS['p_'+k];if(S.look==='p_'+k)S.look=TYPES[S.type].look;ownList();buildThemes();draw();});};
+window.addEventListener('cda-open',function(){ownLoad();});
+
+// ================= Reels (Video im Hochformat, direkt im Browser aufgenommen) =================
+var RC=document.createElement('canvas');RC.width=1080;RC.height=1920;RC.className='reelcv';var RX=RC.getContext('2d');
+var REEL={kind:'masters',clips:[],busy:false,url:null,team:'1',md:null,outro:'Bist du dabei?|cda-ev.eu'};
+function rMime(){var c=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];if(!window.MediaRecorder)return null;for(var i=0;i<c.length;i++)if(MediaRecorder.isTypeSupported(c[i]))return c[i];return '';}
+function rCover(img,zoom,fy){var w=img.videoWidth||img.width,h=img.videoHeight||img.height;if(!w)return;var sc=Math.max(1080/w,1920/h)*zoom,dw=w*sc,dh=h*sc;RX.drawImage(img,(1080-dw)/2,(1920-dh)*(fy==null?.5:fy),dw,dh);}
+function rFont(w,s,f){RX.font=w+' '+s+'px '+f;}
+function rFit(t,max,s,w,f){rFont(w,s,f);while(RX.measureText(t).width>max&&s>20){s-=2;rFont(w,s,f);}return s;}
+function rHeader(){var g=RX.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(7,122,38,.96)');g.addColorStop(.6,'rgba(7,122,38,.82)');g.addColorStop(1,'rgba(7,122,38,.3)');RX.fillStyle=g;RX.fillRect(0,0,1080,200);RX.fillStyle='#E30212';RX.fillRect(0,200,1080,6);
+  var lg=IMG['logo.png'];if(lg){var s=104/lg.height;RX.drawImage(lg,56,80,lg.width*s,104);}RX.fillStyle='#fff';RX.textAlign='left';rFit('CLOCHARD DARTER AUGSBURG',820,46,900,BS);RX.fillText('CLOCHARD DARTER AUGSBURG',180,138);rFont(700,19,AR);RX.fillStyle='#d8f5df';RX.fillText('STEELDART SEIT 1986 · E.V.',182,172);}
+function rEase(t){t=Math.max(0,Math.min(1,t));return 1-Math.pow(1-t,3);}
+function rText(seg,t){var k=String(seg.k||'').toUpperCase(),h=String(seg.h||'').toUpperCase(),a=rEase(t/.45),dx=(1-a)*70;RX.globalAlpha=a;
+  if(seg.card){var lines=h.split(/\s*\/\s*|\n/),s=170;lines.forEach(function(l){s=Math.min(s,rFit(l,940,170,900,BS));});var y0=880-lines.length*s*.45;
+    if(k){rFont(800,30,AR);RX.textAlign='center';var kw=RX.measureText(k).width+40;RX.fillStyle='#E30212';RX.fillRect(540-kw/2,y0-s*.9-70,kw,52);RX.fillStyle='#fff';RX.fillText(k,540,y0-s*.9-33);}
+    RX.textAlign='center';RX.shadowColor='rgba(0,0,0,.6)';RX.shadowBlur=30;lines.forEach(function(l,i){rFont(900,s,BS);RX.fillStyle=i===lines.length-1&&lines.length>1?'#2BC653':'#fff';RX.fillText(l,540+dx*0,y0+i*s*.92);});RX.shadowBlur=0;
+    if(seg.sub){rFit(seg.sub,900,40,700,AR);RX.fillStyle='#eaf3ec';RX.fillText(seg.sub,540,y0+lines.length*s*.92+40);}
+    if(seg.btn){rFont(800,56,BS);var bw=RX.measureText(seg.btn).width+110;RX.fillStyle='#0CA12D';RX.beginPath();RX.roundRect?RX.roundRect(540-bw/2,y0+lines.length*s*.92+110,bw,104,52):RX.rect(540-bw/2,y0+lines.length*s*.92+110,bw,104);RX.fill();RX.fillStyle='#fff';RX.fillText(seg.btn,540,y0+lines.length*s*.92+180);}
+  }else if(h||k){var lines2=h.split(/\s*\/\s*|\n/),s2=120;lines2.forEach(function(l){s2=Math.min(s2,rFit(l,860,120,900,BS));});var yb=1920-520;
+    var g=RX.createLinearGradient(0,1920-1000,0,1920);g.addColorStop(0,'rgba(4,12,7,0)');g.addColorStop(.55,'rgba(4,12,7,.75)');g.addColorStop(1,'rgba(4,12,7,.92)');RX.globalAlpha=1;RX.fillStyle=g;RX.fillRect(0,920,1080,1000);RX.globalAlpha=a;
+    var ytop=yb-lines2.length*s2*.92;RX.textAlign='left';if(k){rFont(800,26,AR);var kw2=RX.measureText(k).width+36;RX.fillStyle='#E30212';RX.fillRect(60+dx,ytop-64,kw2,48);RX.fillStyle='#fff';RX.fillText(k,78+dx,ytop-31);}
+    RX.shadowColor='rgba(0,0,0,.6)';RX.shadowBlur=24;lines2.forEach(function(l,i){rFont(900,s2,BS);RX.fillStyle=i===lines2.length-1&&lines2.length>1?'#2BC653':'#fff';RX.fillText(l,60+dx,ytop+s2*.8+i*s2*.92);});RX.shadowBlur=0;}
+  if(seg.s180){var b=rEase((t-.3)/.5);RX.globalAlpha=b;RX.save();RX.translate(830,420);RX.scale(.6+.4*b,.6+.4*b);RX.beginPath();RX.arc(0,0,170,0,7);var gg=RX.createRadialGradient(-40,-40,20,0,0,170);gg.addColorStop(0,'#fff3b8');gg.addColorStop(.5,'#E6B43A');gg.addColorStop(1,'#7a560c');RX.fillStyle=gg;RX.fill();
+    RX.fillStyle='#1a1300';RX.textAlign='center';rFont(900,150,BS);RX.fillText('180',0,52);RX.restore();if(seg.name){rFit(seg.name.toUpperCase(),420,40,800,BS);RX.fillStyle='#fff';RX.textAlign='center';RX.fillText(seg.name.toUpperCase(),830,650);}}
+  RX.globalAlpha=1;}
+function rFrame(seg,t){RX.fillStyle='#07140b';RX.fillRect(0,0,1080,1920);var z=1+.07*Math.min(1,t/Math.max(seg.dur,.1));
+  if(seg.vid)rCover(seg.vid,1,.5);else if(seg.img)rCover(seg.img,seg.raw?1+.03*t/seg.dur:z,seg.fy);
+  if(seg.raw){if(t<.25){RX.fillStyle='rgba(4,12,7,'+(.8*(1-t/.25))+')';RX.fillRect(0,0,1080,1920);}return;}
+  if(seg.card){RX.fillStyle='rgba(4,12,7,.58)';RX.fillRect(0,0,1080,1920);}
+  var gt=RX.createLinearGradient(0,0,0,700);gt.addColorStop(0,'rgba(4,12,7,.55)');gt.addColorStop(1,'rgba(4,12,7,0)');RX.fillStyle=gt;RX.fillRect(0,0,1080,700);
+  rHeader();rText(seg,t);if(t<.2){RX.fillStyle='rgba(4,12,7,'+(.85*(1-t/.2))+')';RX.fillRect(0,0,1080,1920);}}
+function rPlay(segs,record){if(REEL.busy)return Promise.resolve(null);REEL.busy=true;var mime=record?rMime():null,rec=null,chunks=[];
+  if(record){var st=RC.captureStream(30);rec=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:9e6}:{videoBitsPerSecond:9e6});rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};rec.start(250);}
+  var i=0;function one(){if(i>=segs.length)return Promise.resolve();var sg=segs[i++];
+    var go=sg.vid?(sg.vid.currentTime=0,sg.vid.muted=true,sg.vid.play().catch(function(){})):Promise.resolve();
+    return Promise.resolve(go).then(function(){return new Promise(function(ok){var t0=performance.now();(function f(){var t=(performance.now()-t0)/1000;rFrame(sg,Math.min(t,sg.dur));if(t>=sg.dur){if(sg.vid)sg.vid.pause();ok();return;}requestAnimationFrame(f);})();});}).then(one);}
+  return one().then(function(){REEL.busy=false;if(!rec)return null;return new Promise(function(ok){rec.onstop=function(){ok(new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]}));};rec.stop();});});}
+function rPhoto(id){return load(PHOTOS[id]?(PHOTOS[id].src||'studio-bg/'+id+'.jpg'):id);}
+function rOutro(){var o=String(REEL.outro||'').split('|');return{card:true,k:'',h:o[0]||'Bist du dabei?',btn:o[1]||'cda-ev.eu',sub:'Donnerstag · 20 Uhr · Bismarck Bistro',dur:3.2,bg:'tunnel'};}
+function rMastersText(){var y=msYear(),c=compDates(true)[0],fd=finalsDate(y);
+  return ['Neu ab '+y+'|CDA Masters|tunnel','Jeden 3. Donnerstag|16 Abende / eine Rangliste|fokus','10 € pro Spieler und Abend|Ein Pott, / der wächst|pottglas','Die besten 32|Finals'+(fd?' / '+dmy(fd).slice(0,6)+String(fd).slice(0,4):'')+'|halle',(c?dow(c.date)+', '+dmy(c.date):'Start')+'|Erster Abend / 20 Uhr|sieger'].join('\n');}
+function rSegs(){var k=REEL.kind;
+  if(k==='masters'){var L3=lines(REEL.mtext||rMastersText()).filter(function(a){return a[1];}),segs=L3.map(function(a,i){return{card:i===0,k:a[0],h:a[1],bg:a[2]||'tunnel',dur:i===0?2.6:2.4};});segs.push(rOutro());
+    return Promise.all(segs.map(function(s){return rPhoto(s.bg).then(function(im){s.img=im;return s;});}));}
+  if(k==='result'){var keep=apKeep(),tm=REEL.team,md=REEL.md,shots=[];
+    return apSnap({set:{type:'ergebnis',team:tm,pick:md},format:'story'},TYPES.ergebnis.look,1).then(function(p){shots.push(p);return apSnap({set:{type:'tabelle',team:tm},format:'story'},TYPES.tabelle.look,1);}).then(function(p){shots.push(p);return apRestore(keep);})
+      .then(function(){return Promise.all(shots.map(function(p){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.src=URL.createObjectURL(p.blob);});}));})
+      .then(function(ims){var t=DATA.teams[tm],kt=S.team;S.team=tm;var m=matchdays().filter(function(x){return x.key===md;})[0],lgN=league();S.team=kt;var segs=[{card:true,k:t.label+(m?' · '+dmy(m.date).slice(0,6):''),h:'Spieltag / Ergebnis',bg:'handschlag',dur:2.2},{raw:true,img:ims[0],dur:4},{raw:true,img:ims[1],dur:3.5},rOutro()];segs[3].h='Weiter geht\'s!';segs[3].sub=t.label+' · '+lgN;
+        return Promise.all(segs.map(function(s){return s.img?s:rPhoto(s.bg).then(function(im){s.img=im;return s;});}));});}
+  var segs2=REEL.clips.map(function(c){return{vid:c.vid,img:c.img,k:c.k,h:c.h,s180:c.s180,name:c.name,dur:c.vid?Math.min(8,c.vid.duration||4):2.6};});
+  if(REEL.intro)segs2.unshift({card:true,k:'Clochard Darter Augsburg',h:REEL.intro,bg:'boards',dur:2.2});segs2.push(rOutro());
+  return Promise.all(segs2.map(function(s){return s.img||s.vid||!s.bg?s:rPhoto(s.bg).then(function(im){s.img=im;return s;});}));}
+function reelView(){var el=$('reelv');if(!el||!DATA)return;var k=REEL.kind,h='<div class="reelwrap"><div class="reelside"><h2>🎬 Reels</h2><p class="hint">Hochformat 9:16, wird hier im Browser aufgenommen. Musik danach in Instagram drunterlegen.</p>';
+  h+='<div class="seg" id="rkind">'+[['masters','🏆 Masters-Teaser'],['result','🏁 Ergebnis-Reel'],['clips','📱 Eigene Clips / 180']].map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(k===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(k==='masters')h+='<label class="f">Folien (eine Zeile pro Folie: Kicker | Überschrift, „/“ = neue Zeile | Hintergrund)</label><textarea id="rmtext" rows="7">'+esc(REEL.mtext||rMastersText())+'</textarea><p class="hint">Hintergründe z. B. tunnel, fokus, pottglas, halle, sieger, linie, tafel, turnierplan.</p>';
+  if(k==='result'){var keepT=S.team;S.team=REEL.team;var ml=matchdays().filter(played).slice().reverse();if(!REEL.md&&ml[0])REEL.md=ml[0].key;S.team=keepT;
+    h+='<label class="f">Mannschaft</label><select id="rteam">'+Object.keys(DATA.teams).map(function(t){return '<option value="'+t+'"'+(t===REEL.team?' selected':'')+'>'+esc(DATA.teams[t].label)+'</option>';}).join('')+'</select>';
+    h+='<label class="f">Spieltag</label><select id="rmd">'+ml.map(function(m){return '<option value="'+esc(m.key)+'"'+(m.key===REEL.md?' selected':'')+'>'+esc(m.label)+' · '+dmy(m.date)+'</option>';}).join('')+'</select><p class="hint">Ablauf: Titel → Ergebnis-Grafik → Tabelle → Abschluss (je 3–4 Sekunden).</p>';}
+  if(k==='clips'){h+='<label class="btn sec" style="display:block;text-align:center;margin-top:8px">📱 Videos / Fotos auswählen<input type="file" id="rfiles" accept="video/*,image/*" multiple hidden></label><label class="f">Titel vorneweg (leer = ohne)</label><input id="rintro" value="'+esc(REEL.intro||'')+'" placeholder="z. B. So läuft ein Donnerstag">';
+    h+=REEL.clips.map(function(c,i){return '<div class="rclip"><b>'+(i+1)+'. '+(c.vid?'🎥':'🖼️')+' '+esc(c.file)+'</b><input data-ci="'+i+'" data-ck="k" value="'+esc(c.k||'')+'" placeholder="Kicker (klein, rot)"><input data-ci="'+i+'" data-ck="h" value="'+esc(c.h||'')+'" placeholder="Überschrift ( / = neue Zeile)"><label class="chk"><input type="checkbox" data-ci="'+i+'" data-ck="s180"'+(c.s180?' checked':'')+'> 180-Rahmen</label><input data-ci="'+i+'" data-ck="name" value="'+esc(c.name||'')+'" placeholder="Name (für 180)"'+(c.s180?'':' hidden')+'><button type="button" class="pbtn" data-cdel="'+i+'">Entfernen</button></div>';}).join('')+'<p class="hint">Tipp: Clips 5–10 Sekunden, Handy hochkant. Bei 180 die Szene mit dem Wurf wählen.</p>';}
+  h+='<label class="f">Abschluss (Überschrift | Button)</label><input id="routro" value="'+esc(REEL.outro)+'">';
+  h+='<div class="two" style="margin-top:12px"><button class="btn sec" id="rprev">▶ Vorschau</button><button class="btn" id="rrec">🎬 Reel aufnehmen</button></div><p class="hint" id="rstat"></p><div id="rdl"></div></div><div class="reelstage" id="rstage"></div></div>';
+  el.innerHTML=h;$('rstage').appendChild(RC);if(!REEL.busy)rFrame({card:true,k:'Vorschau',h:'Reel / bereit',dur:1},1);
+  $('rkind').onclick=function(e){var b=e.target.closest('[data-v]');if(b&&!REEL.busy){REEL.kind=b.dataset.v;reelView();}};
+  var mt=$('rmtext');if(mt)mt.oninput=function(){REEL.mtext=mt.value;};var ro=$('routro');ro.oninput=function(){REEL.outro=ro.value;};var ri=$('rintro');if(ri)ri.oninput=function(){REEL.intro=ri.value;};
+  var rt=$('rteam');if(rt)rt.onchange=function(){REEL.team=rt.value;REEL.md=null;reelView();};var rm=$('rmd');if(rm)rm.onchange=function(){REEL.md=rm.value;};
+  var rf=$('rfiles');if(rf)rf.onchange=function(){var fs=Array.prototype.slice.call(rf.files||[]);Promise.all(fs.map(function(f){var u=URL.createObjectURL(f);if(/^video/.test(f.type)){return new Promise(function(ok){var v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.onloadeddata=function(){ok({vid:v,file:f.name});};v.onerror=function(){ok(null);};v.load();});}
+      return load(u).then(function(im){return im?{img:im,file:f.name}:null;});})).then(function(a){REEL.clips=REEL.clips.concat(a.filter(Boolean));reelView();});};
+  el.oninput=function(e){var t=e.target;if(t.dataset.ci==null)return;var c=REEL.clips[+t.dataset.ci];if(t.type==='checkbox'){c[t.dataset.ck]=t.checked;reelView();}else c[t.dataset.ck]=t.value;};
+  el.onclick=function(e){var b=e.target.closest('[data-cdel]');if(b){REEL.clips.splice(+b.dataset.cdel,1);reelView();}};
+  var stat=function(t){$('rstat').textContent=t;};
+  $('rprev').onclick=function(){if(REEL.busy)return;stat('⏳ Wird vorbereitet …');rSegs().then(function(s){stat('▶ Vorschau läuft …');return rPlay(s,false);}).then(function(){stat('');});};
+  $('rrec').onclick=function(){if(REEL.busy)return;if(!window.MediaRecorder||!RC.captureStream){stat('Dieser Browser kann keine Videos aufnehmen – bitte Chrome, Edge oder Safari (aktuell) verwenden.');return;}
+    if(k==='clips'&&!REEL.clips.length){stat('Bitte zuerst Videos oder Fotos auswählen.');return;}stat('⏳ Wird vorbereitet …');
+    rSegs().then(function(s){var tot=s.reduce(function(a,x){return a+x.dur;},0);stat('🔴 Aufnahme läuft (ca. '+Math.round(tot)+' Sekunden) – Tab bitte offen lassen …');return rPlay(s,true);})
+    .then(function(b){if(!b)return;if(REEL.url)URL.revokeObjectURL(REEL.url);REEL.url=URL.createObjectURL(b);var mp4=/mp4/.test(b.type),nm='CDA_Reel_'+REEL.kind+'_'+today()+(mp4?'.mp4':'.webm');
+      $('rdl').innerHTML='<a class="btn" href="'+REEL.url+'" download="'+nm+'">⬇️ Reel speichern ('+(b.size/1048576).toFixed(1).replace('.',',')+' MB)</a>'+(mp4?'':'<p class="hint">Dein Browser speichert als WebM. Instagram nimmt das am Handy meist nicht – am iPhone (Safari) oder in aktuellem Chrome entsteht direkt MP4.</p>');stat('✅ Fertig!');});};}
+window.addEventListener('cda-reel',reelView);
+
 window.__studio={S:S,set:function(o){Object.assign(S,o);if(o.look==='default')S.look=TYPES[S.type].look;buildThemes();buildSrc();return refill().then(function(){return new Promise(function(r){setTimeout(r,250);});});},types:Object.keys(TYPES),looks:Object.keys(LOOKS)};
 seg($('formats'),[['feed','Beitrag 4:5'],['story','Story 9:16']],'format',draw);
 var FONTS=['900 80px "Big Shoulders Display"','800 40px "Big Shoulders Display"','400 20px Archivo','600 20px Archivo','700 20px Archivo','800 20px Archivo','900 20px Archivo','400 40px Anton','900 40px "Playfair Display"'];
@@ -2042,13 +2244,15 @@ function apItems(){
     mds.filter(function(m){return played(m)&&m.date>=apAdd(T,-5)&&m.date<=T;}).forEach(function(m){
       var res=m.games.map(function(g){return (isUs(g.home)?'CDA '+g.score+' '+short(g.away):short(g.home)+' '+g.score+' CDA');}).join(' · ');
       var vs=m.round&&t.matchdays?m.label:'Spiel gegen '+short(isUs(m.games[0].home)?m.games[0].away:m.games[0].home);
-      add({id:'erg-'+k+'-'+m.key,post:m.date,icon:'🏁',title:'Ergebnis '+lab+(t.matchdays?' – '+m.label:' gegen '+vs.replace('Spiel gegen ','')),why:res,set:{type:'ergebnis',team:k,pick:m.key}});
+      if(k==='1')add({id:'erg-'+k+'-'+m.key,post:m.date,icon:'🏁',title:'Ergebnis '+lab+(t.matchdays?' – '+m.label:' gegen '+vs.replace('Spiel gegen ','')),why:res,set:{type:'ergebnis',team:k,pick:m.key}});
       if(k==='1'||(u&&u.pos===1))add({id:'tab-'+k+'-'+m.key,post:apAdd(m.date,1),icon:'📊',title:'Tabelle '+lab+' nach dem '+vs,why:u?'Platz '+u.pos+', '+u.points+' Punkte':'',set:{type:'tabelle',team:k}});
       if(u&&u.pos===1&&u.l===0&&u.played>=4)add({id:'top-'+k+'-'+m.key,post:apAdd(m.date,2),icon:'🏆',title:lab+': ungeschlagen an der Spitze',why:u.w+' Siege, '+u.d+' Remis – das ist einen eigenen Post wert',set:{type:'meilenstein',team:k}});});
     var nx=mds.filter(function(m){return !played(m)&&m.date>T&&m.date<=apAdd(T,10);})[0];
     if(nx){add({id:'vor-'+k+'-'+nx.key,post:apAdd(nx.date,-2),icon:'📣',title:'Spieltag-Vorschau '+lab+' – '+nx.label,why:dow(nx.date)+', '+dmy(nx.date)+(nx.home?' · Heimspiel':'')+' · '+nx.games.map(function(g){return short(isUs(g.home)?g.away:g.home);}).join(' & '),set:{type:'vorschau',team:k,pick:nx.key}});
       if(k==='1')nx.games.forEach(function(g,i){var o=isUs(g.home)?g.away:g.home;add({id:'geg-'+nx.key+'-'+i,post:apAdd(nx.date,-5+i),icon:'🔎',title:'Gegner vorstellen: '+short(o),why:'vor dem '+nx.label+' am '+dmy(nx.date),set:{type:'gegner',team:'1',pick:o}});});}});
   S.team=keep;
+  (function(){var fr=nextFri(T),ws=weekGames(fr),done=ws.filter(function(x){return x.m.score;});if(ws.length)add({id:'woche-'+fr,post:fr,icon:'📦',title:'Ergebnisse der Woche (II–IV)',why:(done.length?done.length+' Ergebnis'+(done.length===1?'':'se')+': ':'')+ws.map(function(x){return 'CDA '+['','I','II','III','IV'][+x.team]+(x.m.score?' '+usScore(x.m):' am '+dow(x.m.date).slice(0,2));}).join(' · ')+' – freitags als Sammelpost',set:{type:'woche',pick:fr}});
+    var lf=apAdd(fr,-7),lw=weekGames(lf).filter(function(x){return x.m.score;});if(lw.length&&T<=apAdd(lf,3))add({id:'woche-'+lf,post:lf,icon:'📦',title:'Ergebnisse der Woche (II–IV) bis '+dmy(lf).slice(0,6),why:lw.length+' Ergebnis'+(lw.length===1?'':'se')+' – noch nicht gepostet?',set:{type:'woche',pick:lf}});})();
   var d=new Date(T+'T12:00:00'),day=d.getDate(),ym=T.slice(0,7);
   var mk=defaultMonth();if(day<=7&&mk)add({id:'sdm-'+mk,post:ym+'-03',icon:'⭐',title:'Spieler des Monats '+monthLabel(mk),why:'Vorschlag nach Monatswertung: '+((monthRanking(mk)[0]||{}).name||'–'),set:{type:'spieler',month:mk}});
   var t5=ym+'-18';if(t5>=T&&t5<=apAdd(T,7)||day>=18&&day<=22)add({id:'top5-'+ym,post:t5,icon:'🎯',title:'Top 5 nach Average (CDA I)',why:'monatliches Ranking – kommt immer gut an',set:{type:'top5',team:'1',crit:'avg'}});
