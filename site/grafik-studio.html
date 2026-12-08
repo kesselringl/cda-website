@@ -1367,6 +1367,10 @@ var PHOTOS={
   kreide:{label:'Kreide-Scheibe',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp','highlight']},
   neon:{label:'Neon im Regen',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp','countdown']},
   bier:{label:'Bier & Darts',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp']},
+  bb_boards:{label:'Bismarck – unsere Boards',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
+  bb_wurf:{label:'Bismarck – am Oche',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
+  bb_gang:{label:'Bismarck – Spielbetrieb',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
+  bb_runde:{label:'Bismarck – Donnerstagsrunde',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
   boards:{label:'Zwei Boards',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp']},
   brezn:{label:'Brezn & Bier',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp']},
   schatten:{label:'Schattenwurf',fx:.5,fy:.5,dim:.1,mid:.15,sets:['comp','countdown']},
@@ -1460,8 +1464,8 @@ var PHOTOS={
 var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'rb'};
-var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'boards',anmstand:'oche',
-  last_comp:'uhr',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
+var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'bb_boards',anmstand:'bb_wurf',
+  last_comp:'bb_runde',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
 function photoBg(id){var P=PHOTOS[id],src=P.src||'studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
@@ -2081,7 +2085,7 @@ function rMastersText(){var y=msYear(),c=compDates(true)[0],fd=finalsDate(y);
 var ANMH={c501:'501 / Double-out',open:'501 / Double-out',di301:'301 / Double-In',cricket:'Cricket',lucky:'Lucky / Doubles',friend:'Bring a / Friend'};
 function rAnmEv(){var d=compDates(false),e=d.filter(function(x){return x.date===REEL.adate;})[0]||d[0];if(e)REEL.adate=e.date;return e;}
 function rAnmText(e){if(!e)return '';var m=MODE[e.mode]||MODE.alt;
-  return [dow(e.date)+', '+dmy(e.date)+'|Competition / am Donnerstag|boards',(ANMH[e.mode]?m[0]:'Offen für alle')+'|'+(ANMH[e.mode]||'Offene / Competition')+'|oche','Vereinsspieler & Gäste|Jeder ist / willkommen|prost','Bismarck Bistro · Augsburg|Ab 20 Uhr / geht\'s los|uhr','Anmeldestand|Schon {anz} / sind dabei|kreide'].join('\n');}
+  return [dow(e.date)+', '+dmy(e.date)+'|Competition / am Donnerstag|bb_boards',(ANMH[e.mode]?m[0]:'Offen für alle')+'|'+(ANMH[e.mode]||'Offene / Competition')+'|bb_wurf','Vereinsspieler & Gäste|Jeder ist / willkommen|prost','Bismarck Bistro · Augsburg|Ab 20 Uhr / geht\'s los|bb_gang','Anmeldestand|Schon {anz} / sind dabei|bb_runde'].join('\n');}
 function rResList(){var keepT=S.team,o=[];Object.keys(DATA.teams).forEach(function(t){S.team=t;matchdays().filter(played).slice(-4).forEach(function(m){o.push({t:t,key:m.key,date:m.date,label:m.label,lab:DATA.teams[t].label,sc:m.games.map(function(g){return usScore(g)+' '+short(opp(g));}).join(' · ')});});});S.team=keepT;
   return o.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:a.t<b.t?-1:1;});}
 function rResSel(){var L=rResList();if(!REEL.sel){REEL.sel={};var nw=L[0]?L[0].date:'';L.forEach(function(r){if(daysTo(r.date)>=-9&&(!REEL.sel[r.t+'#'])){REEL.sel[r.t+'|'+r.key]=1;REEL.sel[r.t+'#']=1;}});if(L[0]&&!Object.keys(REEL.sel).length)REEL.sel[L[0].t+'|'+L[0].key]=1;}
@@ -2108,7 +2112,7 @@ function rSegs(){var k=REEL.kind;
     pl2.forEach(function(x){ch=ch.then(function(){return apSnap({set:{type:x.type,pick:ev.date},format:'story',partners:false},TYPES[x.type].look,1+(REEL.seed||0)%2);}).then(function(p){shots2.push(p);});});
     return ch.then(function(){return apRestore(keep2);}).then(function(){return Promise.all(shots2.map(function(p){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.src=URL.createObjectURL(p.blob);});}));})
       .then(function(ims){var nx=compDates(false).concat(compDates(true)).filter(function(e){return e.date>ev.date;}).sort(function(a,b){return a.date<b.date?-1:1;})[0];
-        var segs=[{card:true,k:(MODE[ev.mode]||MODE.alt)[0]+' · '+dmy(ev.date),h:(REEL.ctitle||'Donnerstag / Rückblick'),sub:sm.n?sm.n+' Teilnehmer · Bismarck Bistro':'Bismarck Bistro · Augsburg',bg:'boards',dur:2.4}];
+        var segs=[{card:true,k:(MODE[ev.mode]||MODE.alt)[0]+' · '+dmy(ev.date),h:(REEL.ctitle||'Donnerstag / Rückblick'),sub:sm.n?sm.n+' Teilnehmer · Bismarck Bistro':'Bismarck Bistro · Augsburg',bg:'bb_runde',dur:2.4}];
         if(REEL.cclips)REEL.clips.forEach(function(c){segs.push({vid:c.vid,img:c.img,k:c.k,h:c.h,s180:c.s180,name:c.name,dur:c.vid?Math.min(8,c.vid.duration||4):2.6});});
         ims.forEach(function(im,i){segs.push({raw:true,img:im,dur:pl2[i].dur});});var o=rOutro();o.h='Nächstes Mal / dabei?';if(nx)o.sub='Nächster Termin: '+dow(nx.date)+', '+dmy(nx.date).slice(0,6)+' · 20 Uhr';segs.push(o);
         return Promise.all(segs.map(function(s){return s.img||s.vid||!s.bg?s:rPhoto(s.bg).then(function(im){s.img=im;return s;});}));});}
