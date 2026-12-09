@@ -1901,7 +1901,7 @@ function viewLead(){
   var pd=ev.phase==='done'?podium(ev):null;
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
     '<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+(pd?'Sieger: '+partH(ev,pd[0].part):'Abend läuft')+'</h2><span class="muted num">'+done+' von '+total+' Matches gespielt · '+ev.plan.txt+' · '+legTxt(MD(ev),legsOf(ev),ev.plan)+'</span></div>'+
-    '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht)':' und in die Statistik übernommen')+'</span>'+(ev.test&&S.live&&S.role==='lead'?' <button class="btn small primary" data-act="mkreal">Doch als echten Abend werten (Statistik &amp; Ruhmeshalle)</button>':''):pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
+    '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht)':' und in die Statistik übernommen')+'</span>'+(ev.test&&S.live&&S.role==='lead'?' <button class="btn small primary" data-act="mkreal">Doch als echten Abend werten (Statistik &amp; Ruhmeshalle)</button>':''):pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+(S.live&&S.role==='lead'&&ev&&!ev.test&&!ev.archived?'<button class="btn small" data-act="discard" style="border-color:#c0392b;color:#c0392b">🗑 Abend verwerfen (Demo)</button>':'')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
     (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+lateBar(ev)+
     '<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b,true);}).join('')+'</div>'+
     '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'<p class="muted" style="font-size:.82rem;margin:10px 0 0">Wird ein Board frei, kommt automatisch das nächste Match drauf. Schreiber ist der Verlierer des letzten Matches am Board.</p></section>'+
@@ -2230,6 +2230,16 @@ function doAct(t,a,b){
   var ev=S.ev;
   if(REALHOST&&(a==='sim'||a==='simall'||a==='simv'||a==='simrun'||a==='watchsim'))return;
   if(S.live&&!(ev&&ev.test)&&(a==='reset'||a==='sim'||a==='simall'||a==='simv'))return;
+  if(S.live&&a==='discard'){ /* Demo-Abend: als Test markieren und komplett löschen, nichts wird gespeichert */
+    if(S.role!=='lead'||ev.archived)return 'stop';
+    if(!confirm('Abend vom '+ev.date.split('-').reverse().join('.')+' verwerfen? Er wird komplett gelöscht und zählt nirgends. Das kann nicht rückgängig gemacht werden.'))return 'stop';
+    ev.test=true;
+    fetch(SBU+'/rest/v1/rpc/cda_save_event',{method:'POST',headers:hdr(true),body:JSON.stringify({p_date:ev.date,p_rev:SV.rev,p_state:ev,p_status:'running',p_mode:ev.mode,p_venue:S.venue,p_test:true,p_snapshot:false})})
+      .then(function(r){if(!r.ok)throw new Error('Markieren fehlgeschlagen ('+r.status+')');return r.json();})
+      .then(function(nr){if(nr===-1)throw new Error('Der Abend wurde gerade geändert – bitte Seite neu laden und nochmal versuchen.');return fetch(SBU+'/rest/v1/rpc/cda_delete_test_event',{method:'POST',headers:hdr(true),body:JSON.stringify({p_date:ev.date})});})
+      .then(function(r){if(!r.ok)throw new Error('Löschen fehlgeschlagen ('+r.status+')');SV.pending=[];SV.rev=0;SV.gate=null;SV.gateLoaded=false;S.ev=null;S.view='lead';alert('Der Abend wurde verworfen. Es ist nichts gespeichert.');location.href='index.html';})
+      .catch(function(x){ev.test=false;SV.err=x.message;render();});
+    return 'stop';}
   if(S.live&&a==='reset'){ /* Testabend: komplett löschen und neu beginnen */
     if(S.role!=='lead')return 'stop';
     if(!confirm('Testabend vom '+ev.date.split('-').reverse().join('.')+' löschen? Alle Ergebnisse dieses Abends gehen verloren.'))return 'stop';
