@@ -437,6 +437,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:2px solid var(--green
 .jab-btns a.jab-main{background:#0d1a10;color:#fff}
 @media (max-width:520px){.jab-btns{grid-column:1/-1}}
 /* Ruhmeshalle */
+.rh-titles{margin:-4px 0 16px;font-size:.92rem;line-height:1.6}.rh-titles i{font-style:normal;color:var(--green,#2BC653);font-weight:700}
 .rh-intro p{margin:0 0 6px;max-width:75ch}
 .rh-src{font-size:.82rem;color:var(--muted)}
 .rh-recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:18px 0 8px}
@@ -2128,11 +2129,11 @@ a.up-go{display:inline-block}
           '<div class="rh-recs">'+rec(w.v,'Competition-Siege',esc(w.who.join(', ')),'Rekord der Ewigen Rangliste')+rec(t.v,'180er',esc(t.who.join(', ')),'meiste Maximum-Würfe')+
           rec(bl+' Darts','bestes Leg',esc(blw.join(', ')),'Ein 9-Darter steht noch aus')+rec(h.v,'höchstes Finish',esc(h.who.join(', ')),'Big Fish')+'</div>';
         // CDA Masters (alte Serie)
-        html+='<h3 class="rh-h">CDA Masters 2019 bis 2025</h3><p class="rh-sub">Die bisherige Masters-Serie: jeweils rund 12 Competitions mit Final-Competition. Ab 2027 startet die neue Saison mit 16 Abenden und Finals beim TSV Dinkelscherben.</p><div class="rh-ms">'+
+        html+='<h3 class="rh-h">CDA Masters 2019 bis 2025</h3><p class="rh-sub">Die bisherige Masters-Serie: jeweils rund 12 Competitions mit Final-Competition. Ab 2027 startet die neue Saison mit 16 Abenden und Finals beim TSV Dinkelscherben.</p>'+(function(){var c={};D.masters.forEach(function(m){if(m.sieger)c[m.sieger]=(c[m.sieger]||0)+1;});var L=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1);});return L.length?'<p class="rh-titles"><b>Masters-Titel:</b> '+L.map(function(n){return esc(n)+(c[n]>1?' <i>'+c[n]+'×</i>':'');}).join(' · ')+'</p>':'';})()+'<div class="rh-ms">'+
           (D.neueSieger||[]).map(function(x){return '<article class="rh-m rh-new"><span class="rh-mno">CDA Masters '+x.season+'</span><span class="rh-tro">🏆</span><b>'+esc(x.name)+'</b><small>Sieger der Finals am '+x.date.split('-').reverse().join('.')+'</small></article>';}).join('')+
           D.masters.slice().reverse().map(function(m){var cnt={};m.wins.forEach(function(x){cnt[x[1]]=(cnt[x[1]]||0)+1;});var mx=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0];
             return '<article class="rh-m"><span class="rh-mno">Masters '+m.no+' · '+m.y+'</span>'+
-              (m.fin?'<span class="rh-tro">🏆</span><b>'+esc(m.fin[1])+'</b><small>Sieger der Final-Competition am '+m.fin[0].split('-').reverse().join('.')+'</small>':'<b>'+esc(m.top[0][0])+'</b><small>Erster der Rangliste'+(m.no===11?' (Serie lief bis Nov. 2025)':'')+'</small>')+
+              (m.sieger===null?'<b>Kein Gesamtsieger</b><small>Die Serie endete ohne Masters-Sieger</small>':m.sieger?'<span class="rh-tro">🏆</span><b>'+esc(m.sieger)+'</b><small>Masters-Sieger'+(m.fin&&m.fin[1]===m.sieger?' · Finale am '+m.fin[0].split('-').reverse().join('.'):'')+'</small>':m.fin?'<span class="rh-tro">🏆</span><b>'+esc(m.fin[1])+'</b><small>Sieger der Final-Competition am '+m.fin[0].split('-').reverse().join('.')+'</small>':'<b>'+esc(m.top[0][0])+'</b><small>Erster der Rangliste</small>')+
               '<ol>'+m.top.map(function(x){return '<li>'+esc(x[0])+' <i>'+x[1]+' P.</i></li>';}).join('')+'</ol><span class="rh-mf">'+m.wins.length+' Abende · meiste Abendsiege: '+esc(mx)+' ('+cnt[mx]+')</span></article>';}).join('')+
           ((D.neueSieger||[]).length?'':'<article class="rh-m rh-next"><span class="rh-mno">CDA Masters 2027</span><b>Wer wird der Erste?</b><small>16 Masters-Abende, Finals am 04.12.2027 beim TSV Dinkelscherben</small><a href="#masters/regeln">So funktioniert\'s →</a></article>')+'</div>';
         // Ewige Rangliste
