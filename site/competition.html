@@ -1072,6 +1072,7 @@ function pickGroupWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m
     cand=ev.pids.filter(free);cand.sort(function(x,y){return (ev.writes[x]||0)-(ev.writes[y]||0);});return cand[0]||null;}
   cand.sort(function(x,y){return (ev.gw[x]||0)-(ev.gw[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});
   var w=cand[0];ev.gw[w]=(ev.gw[w]||0)+1;return w;}
+function grpCanWrite(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return false;return grp.some(function(id){return id!==m.a&&id!==m.b&&ev.parts[id]&&ev.parts[id].members.some(function(p){return !(ev.late&&ev.late[p]);});});}
 function grpFreeWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return true;
   return grp.some(function(id){return id!==m.a&&id!==m.b&&ev.parts[id]&&ev.parts[id].members.some(function(p){return !memBusy(ev,p)&&!(ev.late&&ev.late[p]);});});}
 /* Finale läuft schon, Spiel um Platz 3 wartet, weil ein Spieler davon das Finale schreibt → Finale-Schreiber freigeben (Freiwillige) */
@@ -1079,6 +1080,8 @@ function p3Block(ev){if(!ev||!ev.matches)return null;var p3=ev.matches.filter(fu
   var fi=ev.matches.filter(function(x){return x.stage==='Finale'&&x.status==='live';})[0];if(!fi||!fi.writer)return null;
   return inMatch(ev,p3,fi.writer)?fi:null;}
 function hasKO(ev){return ev.matches.some(function(m){return m.kind==='KO';});}
+function stuckG(ev){if(!(ev.date>='2026-12-10'))return false;return ev.boards.some(function(id,b0){var m0=byId(ev,id);if(!m0||m0.kind!=='G'||!m0.writer||m0.legs.length!==1||m0.legs[0].visits.length)return false;
+  return ev.boards.some(function(id2,bi){var o=byId(ev,id2);return o&&bi!==b0&&(inMatch(ev,o,m0.writer)||o.writer===m0.writer);});});}
 function fill(ev){
   var md=MD(ev);resolveKO(ev);
   if(ev.phase==='running'&&!hasKO(ev)){
@@ -1091,6 +1094,10 @@ function fill(ev){
     }else if(phaseDone(ev,1)){var rk=rankAcross(ev,1);buildKO(ev,ev.v>=2?koSeeds(ev,rk,ev.plan.q):rk.slice(0,ev.plan.q).map(function(r){return r.id;}),false);}
   }
   resolveKO(ev);
+  /* ab 10.12.2026: Gruppenspiel, dessen Schreiber gerade selbst an einem anderen Board spielt und das noch nicht begonnen hat → zurück in die Warteschlange */
+  if(ev.date>='2026-12-10')for(var b0=0;b0<ev.boards.length;b0++){var m0=byId(ev,ev.boards[b0]);if(!m0||m0.kind!=='G'||!m0.writer||m0.legs.length!==1||m0.legs[0].visits.length)continue;
+    var wBusy=ev.boards.some(function(id,bi){var o=byId(ev,id);return o&&bi!==b0&&(inMatch(ev,o,m0.writer)||o.writer===m0.writer);});
+    if(wBusy){if(ev.writes[m0.writer])ev.writes[m0.writer]--;m0.writer=null;m0.status='wait';m0.board=null;m0.legs=[];m0.t0=null;ev.boards[b0]=null;}}
   for(var b=0;b<ev.boards.length;b++){
     if(ev.boards[b])continue;
     var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});
@@ -1100,10 +1107,14 @@ function fill(ev){
       if(p3&&fi){var ok=c.indexOf(p3)>=0&&c.indexOf(fi)>=0,fb=[];for(var bb=0;bb<ev.boards.length;bb++)if(!ev.boards[bb])fb.push(bb);
         c=c.filter(function(x){return x!==p3&&x!==fi;});
         if(ok&&fb.length>=2&&!c.length){[[fi,fb[0]],[p3,fb[1]]].forEach(function(pr){var mm=pr[0],bx=pr[1];mm.status='live';mm.t0=Date.now();mm.board=bx;ev.boards[bx]=mm.id;newLeg(mm);mm.writer=null;mm.vol=true;});continue;}}}
-    if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
+    if(ev.date>='2026-12-10'){c=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m)||!grpCanWrite(ev,m);});}
+    else if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
-    if(c[0]){var m=c[0];m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
+    /* ab 10.12.2026: Gruppen reihum – A, B, C, D, A, … (Schreiber der Gruppe ist dann immer frei) */
+    if(ev.date>='2026-12-10'&&c.some(function(m){return m.kind==='G';})){var gsN=(ev.groups2&&c.some(function(m){return m.ph===2;})?ev.groups2:ev.groups||[]).length||1,nx=((ev.gRot==null?-1:ev.gRot)+1)%gsN;
+      c.sort(function(x,y){var kx=x.kind==='G'?(x.group-nx+gsN)%gsN:99,ky=y.kind==='G'?(y.group-nx+gsN)%gsN:99;return kx-ky;});}
+    if(c[0]){var m=c[0];if(m.kind==='G')ev.gRot=m.group;m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
   }
   if(hasKO(ev)&&ev.matches.every(function(m){return m.status==='done';})){ev.phase='done';ev.t1=Date.now();ev.summary=evSummary(ev);}
 }
@@ -2378,8 +2389,8 @@ if(!SITE){try{var ss=JSON.parse(sessionStorage.getItem('cda-sb')||'null');if(ss&
     /* Link von der Startseite: echten Abend von heute als Zuschauer öffnen */
     if(LIVEAUTH&&S.role==='spec'){S.live=true;SV.date=realToday();realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){if(!row){S.live=false;S.role=null;S.view='gate';}render();}).catch(function(){S.live=false;S.role=null;S.view='gate';render();});}}
   /* Spiel um Platz 3 freischalten, falls es nur am Finale-Schreiber hängt (Turnierleitung/Board-PC) */
-  setInterval(function(){try{var ev=S.ev;if(!S.live||!ev||ev.phase!=='running'||S.role==='spec')return;if(!(ev.v>=2||ev.date==='2026-12-03'))return;
-    if(p3Block(ev)){liveRun(null,function(){fill(S.ev);});render();}}catch(e){}},3000);
+  setInterval(function(){try{var ev=S.ev;if(!S.live||!ev||ev.phase!=='running'||S.role==='spec')return;if(!(ev.v>=2||ev.date==='2026-12-03'||ev.date>='2026-12-10'))return;
+    if(p3Block(ev)||stuckG(ev)){liveRun(null,function(){fill(S.ev);});render();}}catch(e){}},3000);
   /* Live-Demo für Testabende: die Turnierleitung lässt den Abend Wurf für Wurf ablaufen, alles wird gespeichert (Startseite zeigt es live) */
   setInterval(function(){
     if(!S.simRun)return;var ev=S.ev;
