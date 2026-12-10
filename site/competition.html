@@ -1006,6 +1006,8 @@ function clock(min){var t=20*60+min;return Math.floor(t/60)%24+':'+String(t%60).
 function rr(ids){var a=ids.slice(),out=[],r,i;if(a.length%2)a.push(null);var n=a.length;
   for(r=0;r<n-1;r++){var round=[];for(i=0;i<n/2;i++){var x=a[i],y=a[n-1-i];if(x&&y)round.push(r%2?[y,x]:[x,y]);}out.push(round);a.splice(1,0,a.pop());}return out;}
 /* Boards dürfen in der Datenbank bei wartenden Spielen nur status/board/legs/writer/a/b/started setzen – Startzeit (t0) und „Freiwillige“ setzt deshalb nur die Turnierleitung; Boards setzen t0 beim ersten Wurf */
+var ACD={},AUTO_S=5;
+function acdLeft(b,m){var a=ACD[b];return a&&a.k===m.id?Math.max(0,Math.ceil((a.at-Date.now())/1000)):AUTO_S;}
 function boardDev(){return typeof S!=='undefined'&&S&&S.live&&S.role!=='lead';}
 function isVol(ev,m){return !!(m&&(m.vol||(!m.writer&&ev.v>=2&&(m.stage==='Spiel um Platz 3'||isFinalM(m)))));}
 function newMatch(ev,o){var m={id:++ev.mid,a:null,b:null,ft:2,legs:[],status:'wait',board:null,over:false,winner:null,order:ev.mid,writer:null,started:false};for(var k in o)m[k]=o[k];return m;}
@@ -2041,7 +2043,7 @@ function overPanel(ev,b,m){
     if(!a&&!b2)return '';return '<div class="mc-r"><b class="'+(wa?'mc-w':'')+'">'+(a||'–')+'</b><span>'+lb+'</span><b class="'+(wb?'mc-w':'')+'">'+(b2||'–')+'</b></div>';};
   var card='<div class="mcard"><div class="mc-h"><span class="'+(w===0?'mc-win':'')+'">'+partH(ev,m.a)+'</span><span class="mc-sc num">'+legsWon(m,0)+' : '+legsWon(m,1)+'</span><span class="'+(w===1?'mc-win':'')+'">'+partH(ev,m.b)+'</span></div>'+
     row(cr?'Marks/Runde':'Average',st[0].q,st[1].q)+(cr?'':row('180er',st[0].t180||'',st[1].t180||'')+row('140+',st[0].t140||'',st[1].t140||'')+row('Höchstes Finish',st[0].hf||'',st[1].hf||'')+row('Kürzestes Leg (Darts)',st[0].best||'',st[1].best||'','low'))+'</div>';
-  return '<div class="over"><span class="muted">Match beendet</span><span class="res">'+partH(ev,w===0?m.a:m.b)+' gewinnt '+legsWon(m,w)+':'+legsWon(m,1-w)+'</span>'+card+'<span>Schreiber fürs nächste Match an diesem Board: <b>'+partH(ev,w===0?m.b:m.a)+'</b></span><span class="acd" id="acd'+b+'" style="font-size:1.1rem">Nächstes Match startet automatisch in <b>10</b> s</span><div class="row" style="justify-content:center"><button class="btn primary" data-act="commit" data-b="'+b+'">Ergebnis speichern, nächstes Match <kbd>Enter</kbd></button><button class="btn" data-act="undo" data-b="'+b+'">Korrigieren</button></div></div>';
+  return '<div class="over"><span class="muted">Match beendet</span><span class="res">'+partH(ev,w===0?m.a:m.b)+' gewinnt '+legsWon(m,w)+':'+legsWon(m,1-w)+'</span>'+card+'<span>Schreiber fürs nächste Match an diesem Board: <b>'+partH(ev,w===0?m.b:m.a)+'</b></span><span class="acd" id="acd'+b+'" style="font-size:1.1rem">Nächstes Match startet automatisch in <b>'+acdLeft(b,m)+'</b> s</span><div class="row" style="justify-content:center"><button class="btn primary" data-act="commit" data-b="'+b+'">Ergebnis speichern, nächstes Match <kbd>Enter</kbd></button><button class="btn" data-act="undo" data-b="'+b+'">Korrigieren</button></div></div>';
 }
 function ceremony(ev){
   var pd=podium(ev),md=MD(ev),top=pd.slice(0,3),by={};top.forEach(function(x){by[x.place]=x;});
@@ -2456,12 +2458,15 @@ if(!SITE){try{var ss=JSON.parse(sessionStorage.getItem('cda-sb')||'null');if(ss&
   else if(/#live/.test(location.hash)){S.role=S.role||'spec';if(!/^s-/.test(S.view))S.view='s-live';if(/#live\/stat/.test(location.hash))S.view='s-stats';else if(/#live\/baum/.test(location.hash))S.view='s-tree';
     /* Link von der Startseite: echten Abend von heute als Zuschauer öffnen */
     if(LIVEAUTH&&S.role==='spec'){S.live=true;SV.date=realToday();realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){if(!row){S.live=false;S.role=null;S.view='gate';}render();}).catch(function(){S.live=false;S.role=null;S.view='gate';render();});}}
-  /* Nach Matchende: 10 Sekunden Countdown, dann wird das Ergebnis automatisch gespeichert und das nächste Match gestartet (nur am Board-Bildschirm) */
-  var ACD={};
-  setInterval(function(){try{var ev=S.ev;if(!ev||ev.phase!=='running'||S.role==='spec'||!/^b\d$/.test(S.view||''))return;var b=+S.view.slice(1),m=byId(ev,ev.boards[b]);
-    if(!m||!m.over){delete ACD[b];return;}var key=m.id+':'+m.legs.length;if(!ACD[b]||ACD[b].k!==key)ACD[b]={k:key,at:Date.now()+10000};
-    var left=Math.ceil((ACD[b].at-Date.now())/1000),el=DOC.getElementById('acd'+b);if(el&&left>0)el.innerHTML='Nächstes Match startet automatisch in <b>'+left+'</b> s';
-    if(left<=0){delete ACD[b];liveRun(b,function(){var mm=byId(S.ev,S.ev.boards[b]);if(mm&&mm.over)commit(S.ev,b);});S.msg[b]='';render();}}catch(e){}},500);
+  /* Nach Matchende: 5 Sekunden Countdown, dann wird das Ergebnis automatisch gespeichert und das nächste Match gestartet.
+     Läuft auf dem Board-Gerät für sein Board und auf dem Gerät der Turnierleitung für alle Boards; Enter am Board geht sofort. */
+  setInterval(function(){try{var ev=S.ev;if(!ev||ev.phase!=='running'||!S.role||S.role==='spec'||S.arch)return;
+    var mine=S.role==='lead'?ev.boards.map(function(_,i){return i;}):(/^b\d$/.test(S.role)?[+S.role.slice(1)]:[]);
+    mine.forEach(function(b){var m=byId(ev,ev.boards[b]);if(!m||!m.over){delete ACD[b];return;}
+      if(!ACD[b]||ACD[b].k!==m.id)ACD[b]={k:m.id,at:Date.now()+AUTO_S*1000};
+      var left=Math.ceil((ACD[b].at-Date.now())/1000),el=DOC.getElementById('acd'+b);if(el)el.innerHTML=left>0?'Nächstes Match startet automatisch in <b>'+left+'</b> s':'Nächstes Match wird gestartet …';
+      if(left<=0&&!ACD[b].busy){ACD[b].busy=true;liveRun(b,function(){var mm=byId(S.ev,S.ev.boards[b]);if(mm&&mm.over&&mm.id===ACD[b].k)commit(S.ev,b);});S.msg[b]='';render();
+        setTimeout(function(){if(ACD[b]&&ACD[b].busy){ACD[b].busy=false;ACD[b].at=Date.now()+2000;}},3000);}});}catch(e){}},400);
   /* Spiel um Platz 3 freischalten, falls es nur am Finale-Schreiber hängt (Turnierleitung/Board-PC) */
   setInterval(function(){try{var ev=S.ev;if(!S.live||!ev||ev.phase!=='running'||S.role==='spec')return;if(!(ev.v>=2||ev.date==='2026-12-03'||ev.date>='2026-12-10'))return;
     if(p3Block(ev)||(S.role==='lead'&&stuckG(ev))){liveRun(null,function(){fill(S.ev);});render();}}catch(e){}},3000);
