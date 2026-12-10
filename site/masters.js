@@ -1147,7 +1147,7 @@ function recap(ev){
 function hlList(ev){
   var agg={},out=[];ev.hl.forEach(function(h){var k=h.who+'|'+h.t;if(agg[k]){agg[k].n++;return;}agg[k]={t:h.t,who:h.who,leg:h.leg,big:h.big,n:1};out.push(agg[k]);});
   out=out.slice(0,10);
-  return out.length?'<ul class="hl">'+out.map(function(h){return '<li><b class="num">'+(h.n>1?h.n+'× ':'')+h.t+'</b><span>'+pnh(h.who)+(h.leg?' · Short Leg':h.big?' · High Finish':'')+'</span></li>';}).join('')+'</ul>':'<p class="muted" style="margin:0">Noch keine Highlights.</p>';
+  return out.length?'<ul class="hl">'+out.map(function(h){return '<li><b class="num">'+(h.n>1?h.n+'× ':'')+h.t+'</b><span>'+pnh(h.who)+(h.leg?' · Short Leg':h.big?' · High Finish':/^\d+$/.test(h.t)?(h.t==='180'?' · 180er':' · Aufnahme 170+'):'')+'</span></li>';}).join('')+'</ul>':'<p class="muted" style="margin:0">Noch keine Highlights.</p>';
 }
 function statTable(evs,cricket){
   var st=stats(evs),ids=Object.keys(st).map(Number).filter(function(id){return cricket?st[id].cd:st[id].dt;});
