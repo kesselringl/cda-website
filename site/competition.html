@@ -82,6 +82,7 @@ tr.q td:first-child{color:var(--green-ink)}
 /* Match-Listen */
 .mlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mitem{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;align-items:center;padding:8px 10px;background:var(--panel-2);border-radius:var(--radius);font-size:.9rem}
+.mitem .qw{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin-top:-4px}.mitem .qw .muted{font-size:.95em}
 .mitem .tag{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:72px}
 .mitem .a{text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mitem .b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1862,8 +1863,13 @@ function groupTables(ev){
         t.map(function(r,i){return '<tr class="'+(i<adv?'q':'')+'"><td>'+(i+1)+'</td><td>'+partH(ev,r.id)+'</td><td>'+r.sp+'</td><td>'+r.s+'</td><td>'+r.lf+':'+r.la+'</td><td>'+fmt2(r.q)+'</td></tr>';}).join('')+'</tbody></table></div></div>';}).join('');});
   return out;
 }
+/* voraussichtlicher Schreiber für die Liste „Als Nächstes“ (ändert nichts) */
+function wPredict(ev,m){var st=String(m.stage||'');if(m.vol||st==='Spiel um Platz 3'||(isFinalM(m)&&ev.date>='2026-12-10'))return 'Freiwillige';
+  if(m.kind==='G'){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(grp){var c=[];grp.forEach(function(id){(ev.parts[id]?ev.parts[id].members:[]).forEach(function(p){if(!inMatch(ev,m,p)&&!(ev.late&&ev.late[p]))c.push(p);});});
+    if(c.length){var gw=ev.gw||{};c.sort(function(x,y){return (gw[x]||0)-(gw[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});return pnh(c[0])+(c.length>1?' <span class="muted">(oder '+c.slice(1).map(function(p){return pnh(p);}).join(', ')+')</span>':'');}}}
+  return 'Verlierer des vorherigen Matches am Board';}
 function queue(ev,n){var gq=gQueue(ev),w=ev.matches.filter(function(m){return m.status==='wait';}).sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);}).slice(0,n);
-  return w.length?'<ul class="mlist">'+w.map(function(m){return mItem(ev,m);}).join('')+'</ul>':'<p class="muted" style="margin:0">Keine weiteren Matches.</p>';}
+  return w.length?'<ul class="mlist">'+w.map(function(m){return mItem(ev,m).replace(/<\/li>$/,'<span class="qw">✍ Schreiber: '+wPredict(ev,m)+'</span></li>');}).join('')+'</ul>':'<p class="muted" style="margin:0">Keine weiteren Matches.</p>';}
 function koHead(ev,t,m){var n=m?placeNote(ev,m):'';if(n===t)n='';return '<h4 class="dkoh">'+t+(n?' <span class="pnote">'+n+'</span>':'')+'</h4>';}
 function koByStage(ev,l,strip){var st=[];l.forEach(function(m){if(st.indexOf(m.stage)<0)st.push(m.stage);});
   return st.map(function(t){var ms=l.filter(function(m){return m.stage===t;});return koHead(ev,strip?t.replace(/^(Gewinner|Verlierer)seite · /,''):t,ms[0])+'<ul class="mlist">'+ms.map(function(m){return mItem(ev,m);}).join('')+'</ul>';}).join('');}
@@ -1955,7 +1961,7 @@ function viewLead(){
     '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht)':' und in die Statistik übernommen')+'</span>'+(ev.test&&S.live&&S.role==='lead'?' <button class="btn small primary" data-act="mkreal">Doch als echten Abend werten (Statistik &amp; Ruhmeshalle)</button>':''):pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+(S.live&&S.role==='lead'&&ev&&!ev.test&&!ev.archived?'<button class="btn small" data-act="discard" style="border-color:#c0392b;color:#c0392b">🗑 Abend verwerfen (Demo)</button>':'')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
     (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+lateBar(ev)+
     '<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b,true);}).join('')+'</div>'+
-    '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'<p class="muted" style="font-size:.82rem;margin:10px 0 0">Wird ein Board frei, kommt automatisch das nächste Match drauf. Schreiber ist der Verlierer des letzten Matches am Board.</p></section>'+
+    '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'<p class="muted" style="font-size:.82rem;margin:10px 0 0">Wird ein Board frei, kommt automatisch das nächste Match drauf. In der Gruppenphase schreibt ein freier Spieler aus derselben Gruppe, im K.-o. der Verlierer des letzten Matches am Board.</p></section>'+
     '<section class="panel"><h3>K.-o.-Runde</h3>'+koList(ev)+'</section></div><div class="grid g3">'+groupTables(ev)+'</div></div>';
 }
 /* Endstand eines Abends: Podest, weitere Plätze, Bestwerte */
