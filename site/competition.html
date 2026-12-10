@@ -908,8 +908,12 @@ function mMin(md,ft){if(md.kind==='cricket'||!md.start)return md.min*PACE*(.25+.
   return (lpm*(vpl*TM.spv+TM.legOv)+TM.matchOv)/60;}
 /* Turnierleitung: Legs der K.-o.-Phase im laufenden Abend ändern, solange dort noch nicht geworfen wurde */
 function koStarted(ev){return ev.matches.some(function(m){return m.kind!=='G'&&m.legs&&m.legs.some(function(l){return l.visits&&l.visits.length;});});}
-function koLegBar(ev){if(!(S.role==='lead'||!S.live)||ev.phase!=='running'||ev.plan.dko||ev.plan.sko||MD(ev).finals||koStarted(ev))return '';var L=legsOf(ev),cur=Math.max(L.ko||2,L.fin||2);
-  return '<section class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>K.-o.-Phase:</b> '+bo(L.ko||2)+' · Finale '+bo(L.fin||2)+'</span><span class="row" style="gap:6px">'+[2,3].map(function(ft){var on=(L.ko||2)===ft&&(L.fin||2)===ft;return '<button class="btn small'+(on?' primary':'')+'" data-act="kolegs" data-ft="'+ft+'">Ganze K.-o.-Phase '+bo(ft)+'</button>';}).join('')+'</span></div></section>';}
+function koStages(ev){var K=(ev.plan&&ev.plan.q)||8,o=[];for(var sz=K;sz>2;sz/=2)if(RN[sz])o.push(RN[sz]);o.push('Spiel um Platz 3','Finale');return o;}
+function koFt(ev,stg){var L=legsOf(ev);if(L.st&&L.st[stg])return L.st[stg];var m=ev.matches.filter(function(x){return x.stage===stg;})[0];if(m)return m.ft;return stg==='Finale'?(L.fin||2):(L.ko||2);}
+function koLegBar(ev){if(!(S.role==='lead'||!S.live)||ev.phase!=='running'||ev.plan.dko||ev.plan.sko||MD(ev).finals)return '';
+  var rows=koStages(ev).map(function(stg){var lock=ev.matches.some(function(m){return m.stage===stg&&m.legs&&m.legs.some(function(l){return l.visits&&l.visits.length;});}),cur=koFt(ev,stg);
+    return '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>'+stg+'</span>'+(lock?'<span class="muted">'+bo(cur)+' · läuft schon</span>':'<span class="row" style="gap:6px">'+[2,3].map(function(ft){return '<button class="btn small'+(cur===ft?' primary':'')+'" data-act="kolegs" data-st="'+stg+'" data-ft="'+ft+'">'+bo(ft)+'</button>';}).join('')+'</span>')+'</div>';}).join('');
+  return '<section class="panel"><h3 style="margin:0 0 6px">Legs in der K.-o.-Phase</h3>'+rows+'<p class="cap" style="margin:6px 0 0">Jede Runde einzeln einstellbar, solange in ihr noch nicht geworfen wurde.</p></section>';}
 function legTxt(md,L,p){if(p&&p.fko)return 'Gruppenphase '+bo(L.g)+(p.fko==='sko'?' · K.-o. '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko):' · Gewinnerseite '+bo(L.wb||L.ko)+' (Halbfinale '+bo(L.late||L.ko)+', Finale '+bo(L.side||L.ko)+') · Verliererseite '+bo(L.lb||L.ko))+' · Finale '+bo(L.fin);if(p&&p.sko)return 'Erste Runden '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);if(p&&p.dko)return 'Gewinnerseite '+bo(L.wb||L.g)+' · Verliererseite '+bo(L.lb||L.g)+' · Halbfinals '+bo(L.late||L.ko)+' · Seitenfinals '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);return (md.finals?'Vorrunde '+bo(L.g)+' · Zwischenrunde '+bo(L.g2)+' · K.-o. '+bo(L.ko):'Gruppe '+bo(L.g)+' · K.-o. '+bo(L.ko))+' · Finale '+bo(L.fin);}
 function makePlan(n,mode,nb,L,fmt){
   var md=MODES[mode];if(n<3)return null;nb=nb||2;L=L||legPreset(md,0);
@@ -959,7 +963,8 @@ function dkoPlan(n,md,nb,L){var D=dkoNodes(n),sumMin=0;D.real.forEach(function(x
   var dur=Math.round(sumMin/nb*TM.idle+(1-1/nb)*(2*mMin(md,L.side||L.ko)+mMin(md,L.fin)));
   return{n:n,dko:true,g:0,q:0,sizes:[],gm:0,total:D.real.length,dur:dur,warn:n>9*nb,
     txt:'Doppel-K.-o.: Wer verliert, rutscht auf die Verliererseite – erst die zweite Niederlage scheidet aus. Im Finale trifft der Sieger der Gewinnerseite auf den Sieger der Verliererseite.'};}
-function buildDKO(ev,ids){var D=dkoNodes(ids.length),LL=legsOf(ev);
+function buildDKO(ev,ids){var n0=ev.matches.length;buildDKO0(ev,ids);var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
+function buildDKO0(ev,ids){var D=dkoNodes(ids.length),LL=legsOf(ev);
   D.real.forEach(function(x){var o={kind:'KO',dk:x.br,dr:x.r,stage:dkoName(x,D.k),ft:dkoFt(x,LL)};
     [['A','a','fromA','fromAL'],['B','b','fromB','fromBL']].forEach(function(q){var src=x[q[0]];if(src.s!=null)o[q[1]]=ids[src.s];else{var nd=src.w||src.l;o[q[2]]=nd.mid;if(src.l)o[q[3]]=1;}});
     var m=newMatch(ev,o);x.mid=m.id;ev.matches.push(m);});}
@@ -985,7 +990,8 @@ function skoPlan(n,md,nb,L){var D=skoNodes(n),sumMin=0;D.real.forEach(function(x
   var dur=Math.round(sumMin/nb*TM.idle+(1-1/nb)*(mMin(md,L.late||L.ko)+mMin(md,L.fin)));
   return{n:n,sko:true,g:0,q:0,sizes:[],gm:0,total:D.real.length,dur:dur,warn:n>12*nb,
     txt:'Single-K.-o.: Wer ein Match verliert, ist raus. Die Verlierer der Halbfinals spielen um Platz 3, die Sieger um den Turniersieg.'};}
-function buildSKO(ev,ids){var D=skoNodes(ids.length),LL=legsOf(ev);
+function buildSKO(ev,ids){var n0=ev.matches.length;buildSKO0(ev,ids);var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
+function buildSKO0(ev,ids){var D=skoNodes(ids.length),LL=legsOf(ev);
   D.real.forEach(function(x){var o={kind:'KO',sk:1,dr:x.r,stage:skoName(x),ft:skoFt(x,LL)};
     [['A','a','fromA','fromAL'],['B','b','fromB','fromBL']].forEach(function(q){var src=x[q[0]];if(src.s!=null)o[q[1]]=ids[src.s];else{var nd=src.w||src.l;o[q[2]]=nd.mid;if(src.l)o[q[3]]=1;}});
     var m=newMatch(ev,o);x.mid=m.id;ev.matches.push(m);});}
@@ -1044,7 +1050,9 @@ function rankAcross(ev,ph){
 }
 function bracketOrder(K){var o=[1];while(o.length<K){var n=o.length*2,x=[];o.forEach(function(s){x.push(s,n+1-s);});o=x;}return o;}
 var RN={2:'Finale',4:'Halbfinale',8:'Viertelfinale',16:'Achtelfinale',32:'Sechzehntelfinale'};
-function buildKO(ev,seeds,finals){
+/* Legs je K.-o.-Runde, von der Turnierleitung einzeln einstellbar (legs.st = {Rundenname: ft}) */
+function buildKO(ev,seeds,finals){var n0=ev.matches.length;buildKO0(ev,seeds,finals);var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
+function buildKO0(ev,seeds,finals){
   var LL=legsOf(ev),K=seeds.length,order=bracketOrder(K),round=[],i,ftKO=LL.ko,ftF=LL.fin;
   if(K===2){ev.matches.push(newMatch(ev,{kind:'KO',stage:'Finale',a:seeds[0],b:seeds[1],ft:ftF}));return;}
   for(i=0;i<K;i+=2)round.push(newMatch(ev,{kind:'KO',stage:RN[K],a:seeds[order[i]-1],b:seeds[order[i+1]-1],ft:ftKO}));
@@ -2325,8 +2333,10 @@ function doAct(t,a,b){
   else if(a==='sbcopy'){var tx=waText(sbNext());try{navigator.clipboard.writeText(tx);t.textContent='Kopiert ✓';}catch(x){prompt('Text:',tx);}return 'stop';}
   else if(a==='sbtake'){var dL=sbNames(t.getAttribute('data-date'));dL.forEach(function(x){var p=ckPlayers().filter(function(q){return q.name===x.name||q.name===x.name+' (Gast)';})[0];
       if(!p)p=S.live?liveGuest(x.name):P(x.guest?x.name+' (Gast)':x.name,45,'',1,.3,null);S.reg[p.id]=true;});}
-  else if(a==='kolegs'){if(S.live&&S.role!=='lead')return 'stop';if(koStarted(ev))return 'stop';var ftn=+t.getAttribute('data-ft');var L2=JSON.parse(JSON.stringify(legsOf(ev)));['ko','fin','late','side','sk','wb','lb'].forEach(function(k){L2[k]=ftn;});ev.legs=L2;
-    ev.matches.forEach(function(m){if(m.kind!=='G'&&m.status!=='done'&&!(m.legs||[]).some(function(l){return l.visits&&l.visits.length;}))m.ft=ftn;});}
+  else if(a==='kolegs'){if(S.live&&S.role!=='lead')return 'stop';var stg=t.getAttribute('data-st'),ftn=+t.getAttribute('data-ft');
+    if(ev.matches.some(function(m){return m.stage===stg&&m.legs&&m.legs.some(function(l){return l.visits&&l.visits.length;});}))return 'stop';
+    var L2=JSON.parse(JSON.stringify(legsOf(ev)));L2.st=L2.st||{};L2.st[stg]=ftn;ev.legs=L2;
+    ev.matches.forEach(function(m){if(m.stage===stg&&m.status!=='done')m.ft=ftn;});}
   else if(a==='mkreal'){if(S.role!=='lead'||!ev.archived)return 'stop';ev.test=false;}
   else if(a==='testtoggle'){S.testMode=!S.testMode;}
   else if(a==='watchsim'){S.live=false;S.ev=SIM_EV;S.role='spec';S.view='s-live';render();top();return 'stop';}
