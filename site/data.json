@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T07:03:59.852Z",
+ "updated": "2026-12-10T06:31:41.381Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-09T07:03:59.852Z",
+   "fetched": "2026-12-10T06:31:41.381Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-09T07:03:59.852Z",
+   "fetched": "2026-12-10T06:31:41.381Z",
    "table": [
     {
      "pos": 1,
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-09T07:03:59.852Z",
+   "fetched": "2026-12-10T06:31:41.381Z",
    "table": [
     {
      "pos": 1,
@@ -1318,10 +1318,22 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-09T07:03:59.852Z",
+   "fetched": "2026-12-10T06:31:41.381Z",
    "table": [
     {
      "pos": 1,
+     "name": "Grüne Eiche Schönbach IV",
+     "played": 6,
+     "w": 6,
+     "d": 0,
+     "l": 0,
+     "sets": "46:14",
+     "legs": "152:70",
+     "points": "12:0",
+     "us": false
+    },
+    {
+     "pos": 2,
      "name": "SC Oberbernbach II",
      "played": 7,
      "w": 6,
@@ -1333,19 +1345,19 @@
      "us": false
     },
     {
-     "pos": 2,
+     "pos": 3,
      "name": "Clochard Darter Augsburg IV",
-     "played": 7,
+     "played": 8,
      "w": 5,
      "d": 2,
-     "l": 0,
-     "sets": "44:26",
-     "legs": "159:107",
-     "points": "12:2",
+     "l": 1,
+     "sets": "46:34",
+     "legs": "171:132",
+     "points": "12:4",
      "us": true
     },
     {
-     "pos": 3,
+     "pos": 4,
      "name": "D´Augschburger III",
      "played": 7,
      "w": 5,
@@ -1354,18 +1366,6 @@
      "sets": "48:22",
      "legs": "168:108",
      "points": "11:3",
-     "us": false
-    },
-    {
-     "pos": 4,
-     "name": "Grüne Eiche Schönbach IV",
-     "played": 5,
-     "w": 5,
-     "d": 0,
-     "l": 0,
-     "sets": "38:12",
-     "legs": "127:58",
-     "points": "10:0",
      "us": false
     },
     {
@@ -1539,7 +1539,7 @@
      "moved": true,
      "home": "Clochard Darter Augsburg IV",
      "away": "Grüne Eiche Schönbach IV",
-     "score": null,
+     "score": "2:8",
      "venue": "Bismarck Bistro"
     },
     {
@@ -1683,8 +1683,8 @@
     },
     {
      "name": "Andreas Wengenmayr",
-     "games": 5,
-     "single": "10:0"
+     "games": 6,
+     "single": "11:1"
     },
     {
      "name": "Adrian Pirner",
@@ -1698,8 +1698,8 @@
     },
     {
      "name": "Clemens Fleischmann",
-     "games": 5,
-     "single": "8:2"
+     "games": 6,
+     "single": "9:3"
     },
     {
      "name": "Maximilian Urban",
@@ -1708,8 +1708,8 @@
     },
     {
      "name": "Gerald Nitzer",
-     "games": 3,
-     "single": "0:4"
+     "games": 4,
+     "single": "0:6"
     },
     {
      "name": "Dennis Meissner",
@@ -1718,8 +1718,8 @@
     },
     {
      "name": "Fabian Schreyer",
-     "games": 4,
-     "single": "1:5"
+     "games": 5,
+     "single": "1:7"
     }
    ]
   }
