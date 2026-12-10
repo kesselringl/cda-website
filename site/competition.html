@@ -915,7 +915,7 @@ function mMin(md,ft){if(md.kind==='cricket'||!md.start)return md.min*PACE*(.25+.
   return (lpm*(vpl*TM.spv+TM.legOv)+TM.matchOv)/60;}
 /* Turnierleitung: Legs der K.-o.-Phase im laufenden Abend ändern, solange dort noch nicht geworfen wurde */
 function koStarted(ev){return ev.matches.some(function(m){return m.kind!=='G'&&m.legs&&m.legs.some(function(l){return l.visits&&l.visits.length;});});}
-function koStages(ev){var K=(ev.plan&&ev.plan.q)||8,o=[];for(var sz=K;sz>2;sz/=2)if(RN[sz])o.push(RN[sz]);o.push('Spiel um Platz 3','Finale');return o;}
+function koStages(ev){var K=(ev.plan&&ev.plan.q)||8,o=[];for(var sz=K;sz>2;sz/=2)if(RN[sz])o.push(RN[sz]);if(!MD(ev).absch)o.push('Spiel um Platz 3');o.push('Finale');return o;}
 function koFt(ev,stg){var L=legsOf(ev);if(L.st&&L.st[stg])return L.st[stg];var m=ev.matches.filter(function(x){return x.stage===stg;})[0];if(m)return m.ft;return stg==='Finale'?(L.fin||2):(L.ko||2);}
 function koLegBar(ev){if(!(S.role==='lead'||!S.live)||ev.phase!=='running'||ev.plan.dko||ev.plan.sko||MD(ev).finals)return '';
   var rows=koStages(ev).map(function(stg){var lock=ev.matches.some(function(m){return m.stage===stg&&m.legs&&m.legs.some(function(l){return l.visits&&l.visits.length;});}),cur=koFt(ev,stg);
@@ -927,7 +927,7 @@ function makePlan(n,mode,nb,L,fmt){
   var fm=fmt||(S&&S.fmt);if(!md.finals&&fm==='dko'&&n>=4)return dkoPlan(n,md,nb,L);
   if(!md.finals&&fm==='sko'&&n>=4)return skoPlan(n,md,nb,L);
   if(md.finals)return finalsPlan(n,md,nb,L);
-  if(md.absch&&n>=8){var ap=grpPlan(n,md,nb,L,{g:4,adv:2,ko:'sko'});if(ap){ap.txt='4 Gruppen ('+ap.sizes.join(', ')+') · Top 4 der Saison gesetzt · je 2 weiter → Viertelfinale, Halbfinale, Spiel um Platz 3 und Finale';return ap;}}
+  if(md.absch&&n>=8){var ap=grpPlan(n,md,nb,L,{g:4,adv:2,ko:'sko'});if(ap){delete ap.fko;ap.man=false;ap.q=8;ap.total=ap.gm+7;ap.txt='4 Gruppen ('+ap.sizes.join(', ')+') · Top 4 der Saison gesetzt · je 2 weiter → Viertelfinale, Halbfinale und Finale (kein Spiel um Platz 3)';return ap;}}
   if(fm!=='dko'&&fm!=='sko'&&typeof S!=='undefined'&&S&&S.gc&&S.gc.g){var gp=grpPlan(n,md,nb,L,S.gc);if(gp)return gp;}
   var g=n<=6?1:n<=10?2:n<=11?3:4,q=g===1?2:g===2?4:8,sizes=sizesFor(n,g),gm=pairsIn(sizes);
   var ko=q===2?1:q===4?4:8;
@@ -1063,7 +1063,7 @@ function rankAcross(ev,ph){
 function bracketOrder(K){var o=[1];while(o.length<K){var n=o.length*2,x=[];o.forEach(function(s){x.push(s,n+1-s);});o=x;}return o;}
 var RN={2:'Finale',4:'Halbfinale',8:'Viertelfinale',16:'Achtelfinale',32:'Sechzehntelfinale'};
 /* Legs je K.-o.-Runde, von der Turnierleitung einzeln einstellbar (legs.st = {Rundenname: ft}) */
-function buildKO(ev,seeds,finals){var n0=ev.matches.length;buildKO0(ev,seeds,finals);var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
+function buildKO(ev,seeds,finals){var n0=ev.matches.length;buildKO0(ev,seeds,finals);if(MD(ev).absch)ev.matches=ev.matches.filter(function(m,i){return i<n0||m.stage!=='Spiel um Platz 3';});var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
 function buildKO0(ev,seeds,finals){
   var LL=legsOf(ev),K=seeds.length,order=bracketOrder(K),round=[],i,ftKO=LL.ko,ftF=LL.fin;
   if(K===2){ev.matches.push(newMatch(ev,{kind:'KO',stage:'Finale',a:seeds[0],b:seeds[1],ft:ftF}));return;}
@@ -1911,7 +1911,7 @@ function allOpen(ev){var rows=[],gq=gQueue(ev);
     if(qfFixed(ev,ev.plan.q))QF_FIX.forEach(function(f,i){rows.push({tag:'Viertelfinale '+(i+1),a:slotName(ev,f[0],f[1]),b:slotName(ev,f[2],f[3]),w:'Verlierer des vorherigen Matches am Board'});});
     else rows.push({tag:'K.-o.-Runde',a:'wird nach der Gruppenphase ausgelost',b:'',w:''});
     var K=ev.plan.q;for(var sz=K/2;sz>2;sz/=2)for(var j=0;j<sz/2;j++)rows.push({tag:RN[sz],a:'offen',b:'offen',w:''});
-    rows.push({tag:'Spiel um Platz 3',a:'offen',b:'offen',w:'Freiwillige'},{tag:'Finale',a:'offen',b:'offen',w:'Freiwillige'});}
+    if(!MD(ev).absch)rows.push({tag:'Spiel um Platz 3',a:'offen',b:'offen',w:'Freiwillige'});rows.push({tag:'Finale',a:'offen',b:'offen',w:'Freiwillige'});}
   if(!rows.length)return '';
   return '<section class="panel"><h3>Alle offenen Spiele in Reihenfolge</h3><ol class="olist">'+rows.map(function(r,i){return '<li><span class="tag"><b style="color:var(--ink);font-size:1.3em;margin-right:6px">'+(i+1)+'.</b>'+esc(r.tag)+'</span><span class="a">'+r.a+'</span><span class="s">'+(r.b?'–':'')+'</span><span class="b">'+r.b+'</span>'+(r.w?'<span class="qw">✍ '+r.w+'</span>':'')+'</li>';}).join('')+'</ol></section>';}
 function queue(ev,n){var gq=gQueue(ev),w=ev.matches.filter(function(m){return m.status==='wait';}).sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);}).slice(0,n);
