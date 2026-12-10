@@ -1931,7 +1931,7 @@ a.up-go{display:inline-block}
     var today=new Date().toISOString().slice(0,10),out=[],d=new Date(),y=d.getFullYear();
     // bis zum Neustart: jeden Donnerstag im bisherigen Format (ohne Weihnachtspause)
     var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12));while(t.getUTCDay()!==4)t.setUTCDate(t.getUTCDate()+1);
-    for(;t.toISOString().slice(0,10)<RELAUNCH;t.setUTCDate(t.getUTCDate()+7)){var iso=t.toISOString().slice(0,10),md=iso.slice(5);if(md>='12-23'||md<'01-07')continue;out.push({date:iso,mode:'alt'});}
+    for(;t.toISOString().slice(0,10)<RELAUNCH;t.setUTCDate(t.getUTCDate()+7)){var iso=t.toISOString().slice(0,10),md=iso.slice(5);if(md>='12-23'||md<'01-07'||iso==='2026-12-17')continue;out.push({date:iso,mode:'alt'});}
     [y,y+1,y+2].forEach(function(yy){if(yy>=2027)cdaCalendar(yy).forEach(function(e){out.push(e);});});
     var h=new Date().getHours();return out.filter(function(e){return e.date>today||(e.date===today&&h<20);});
   }

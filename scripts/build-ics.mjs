@@ -53,7 +53,7 @@ function events(fromIso, toYear) {
   const t = new Date(fromIso + 'T12:00:00Z'); while (t.getUTCDay() !== 4) t.setUTCDate(t.getUTCDate() + 1);
   for (; t.toISOString().slice(0, 10) < RELAUNCH; t.setUTCDate(t.getUTCDate() + 7)) {
     const iso = t.toISOString().slice(0, 10), md = iso.slice(5);
-    if (md >= '12-23' || md < '01-07') continue; out.push({ date: iso, mode: 'alt' });
+    if (md >= '12-23' || md < '01-07' || iso === '2026-12-17') continue; out.push({ date: iso, mode: 'alt' });
   }
   for (let y = 2027; y <= toYear; y++) cdaCalendar(y).forEach(e => out.push(e));
   return out.filter(e => e.date >= fromIso);

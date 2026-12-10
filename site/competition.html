@@ -1053,6 +1053,7 @@ function memBusy(ev,pid){return ev.boards.some(function(id){var m=byId(ev,id);if
 function isLate(ev,id){return !!(ev.late&&ev.parts[id]&&ev.parts[id].members.some(function(p){return ev.late[p];}));}
 function partBusy(ev,id){return ev.parts[id].members.some(function(p){return memBusy(ev,p);});}
 function inMatch(ev,m,pid){return [m.a,m.b].some(function(p){return ev.parts[p]&&ev.parts[p].members.indexOf(pid)>=0;});}
+function isFinalM(m){var st=String(m&&m.stage||'');return st==='Finale'||st==='Großes Finale'||st.indexOf('Finale Gewinner- und Verliererseite')===0;}
 function pickWriter(ev,b,m){
   if(ev.v>=2&&m.kind==='G'){var gw=pickGroupWriter(ev,m);if(gw)return gw;}
   var nl=function(p){return !(ev.late&&ev.late[p]);},lp=ev.prevLoser[b],cand=lp?ev.parts[lp].members.filter(function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&nl(p);}):[];
@@ -1100,7 +1101,7 @@ function fill(ev){
     if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
-    if(c[0]){var m=c[0];m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}
+    if(c[0]){var m=c[0];m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
   }
   if(hasKO(ev)&&ev.matches.every(function(m){return m.status==='done';})){ev.phase='done';ev.t1=Date.now();ev.summary=evSummary(ev);}
 }

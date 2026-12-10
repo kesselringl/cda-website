@@ -567,7 +567,7 @@ function cdaCalendar(year){
 }
 function upcoming(){
   var out=[],t=new Date(today()+'T12:00:00Z');while(t.getUTCDay()!==4)t.setUTCDate(t.getUTCDate()+1);
-  for(;t.toISOString().slice(0,10)<RELAUNCH;t.setUTCDate(t.getUTCDate()+7)){var iso=t.toISOString().slice(0,10),md=iso.slice(5);if(md>='12-23'||md<'01-07')continue;out.push({date:iso,mode:'alt'});}
+  for(;t.toISOString().slice(0,10)<RELAUNCH;t.setUTCDate(t.getUTCDate()+7)){var iso=t.toISOString().slice(0,10),md=iso.slice(5);if(md>='12-23'||md<'01-07'||iso==='2026-12-17')continue;out.push({date:iso,mode:'alt'});}
   var y=+today().slice(0,4);[y,y+1].forEach(function(yy){if(yy>=2027)cdaCalendar(yy).forEach(function(e){if(e.date>=today())out.push(e);});});
   return out.sort(function(a,b){return a.date<b.date?-1:1;});
 }
