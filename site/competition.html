@@ -1087,13 +1087,13 @@ function p3Block(ev){if(!ev||!ev.matches)return null;var p3=ev.matches.filter(fu
   var fi=ev.matches.filter(function(x){return x.stage==='Finale'&&x.status==='live';})[0];if(!fi||!fi.writer)return null;
   return inMatch(ev,p3,fi.writer)?fi:null;}
 function hasKO(ev){return ev.matches.some(function(m){return m.kind==='KO';});}
-/* ab 10.12.2026: wartende Gruppenspiele reihum sortieren – A, B, C, D, A, … (beginnend bei der Gruppe nach der zuletzt gestarteten); die Liste „Als Nächstes“ zeigt genau diese Reihenfolge */
-function gRotate(ev){if(!(ev.date>='2026-12-10'))return;var w=ev.matches.filter(function(m){return m.status==='wait'&&m.kind==='G';});if(!w.length)return;
-  var ords=w.map(function(m){return m.order;}).sort(function(a,b){return a-b;}),byG={},keys=[];w.slice().sort(function(a,b){return a.order-b.order;}).forEach(function(m){var k=(m.ph||1)+'-'+m.group;if(!byG[k]){byG[k]=[];keys.push(k);}byG[k].push(m);});
-  keys.sort(function(a,b){var pa=+a.split('-')[0],pb=+b.split('-')[0];return pa-pb||(+a.split('-')[1])-(+b.split('-')[1]);});
-  var nG=keys.length,last=ev.gRot==null?-1:ev.gRot,st=0;for(var i=0;i<nG;i++){if(+keys[i].split('-')[1]>last){st=i;break;}if(i===nG-1)st=0;}
-  var out=[],k=0;while(out.length<w.length&&k<1000){var key=keys[(st+k)%nG];if(byG[key].length)out.push(byG[key].shift());k++;}
-  out.forEach(function(m,i){m.order=ords[i];});}
+/* ab 10.12.2026: wartende Gruppenspiele reihum – A, B, C, D, A, … ab der Gruppe nach dem zuletzt gestarteten Gruppenspiel.
+   Wird nur berechnet (nichts am Abend geändert), damit auch die Boards speichern dürfen; „Als Nächstes“ zeigt dieselbe Reihenfolge. */
+function gLast(ev){var best=null;ev.matches.forEach(function(m){if(m.kind==='G'&&m.t0&&m.status!=='wait'&&(!best||m.t0>best.t0||(m.t0===best.t0&&(m.board||0)>=(best.board||0))))best=m;});return best?best.group:-1;}
+function gQueue(ev){var w=ev.matches.filter(function(m){return m.status==='wait'&&m.kind==='G';}).sort(function(a,b){return a.order-b.order;});if(!(ev.date>='2026-12-10')||!w.length)return w;
+  var byG={},keys=[];w.forEach(function(m){var k=(m.ph||1)*100+m.group;if(!byG[k]){byG[k]=[];keys.push(k);}byG[k].push(m);});keys.sort(function(a,b){return a-b;});
+  var last=gLast(ev),nG=keys.length,st=0;for(var i=0;i<nG;i++){if(keys[i]%100>last){st=i;break;}}
+  var out=[],k=0;while(out.length<w.length&&k<5000){var q=byG[keys[(st+k)%nG]];if(q.length)out.push(q.shift());k++;}return out;}
 function stuckG(ev){if(!(ev.date>='2026-12-10'))return false;return ev.boards.some(function(id,b0){var m0=byId(ev,id);if(!m0||m0.kind!=='G'||!m0.writer||m0.legs.length!==1||m0.legs[0].visits.length)return false;
   return ev.boards.some(function(id2,bi){var o=byId(ev,id2);return o&&bi!==b0&&(inMatch(ev,o,m0.writer)||o.writer===m0.writer);});});}
 function fill(ev){
@@ -1109,10 +1109,9 @@ function fill(ev){
   }
   resolveKO(ev);
   /* ab 10.12.2026: Gruppenspiel, dessen Schreiber gerade selbst an einem anderen Board spielt und das noch nicht begonnen hat → zurück in die Warteschlange */
-  if(ev.date>='2026-12-10')for(var b0=0;b0<ev.boards.length;b0++){var m0=byId(ev,ev.boards[b0]);if(!m0||m0.kind!=='G'||!m0.writer||m0.legs.length!==1||m0.legs[0].visits.length)continue;
+  if(ev.date>='2026-12-10'&&(typeof S==='undefined'||!S||!S.live||S.role==='lead'))for(var b0=0;b0<ev.boards.length;b0++){var m0=byId(ev,ev.boards[b0]);if(!m0||m0.kind!=='G'||!m0.writer||m0.legs.length!==1||m0.legs[0].visits.length)continue;
     var wBusy=ev.boards.some(function(id,bi){var o=byId(ev,id);return o&&bi!==b0&&(inMatch(ev,o,m0.writer)||o.writer===m0.writer);});
     if(wBusy){if(ev.writes[m0.writer])ev.writes[m0.writer]--;m0.writer=null;m0.status='wait';m0.board=null;m0.legs=[];m0.t0=null;ev.boards[b0]=null;}}
-  gRotate(ev);
   for(var b=0;b<ev.boards.length;b++){
     if(ev.boards[b])continue;
     var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});
@@ -1127,8 +1126,8 @@ function fill(ev){
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
     /* ab 10.12.2026: Gruppen reihum – A, B, C, D, A, … (Schreiber der Gruppe ist dann immer frei) */
-    if(ev.date>='2026-12-10'&&c.some(function(m){return m.kind==='G';})){gRotate(ev);c.sort(function(x,y){return (x.kind==='G'?0:1)-(y.kind==='G'?0:1)||x.order-y.order;});}
-    if(c[0]){var m=c[0];if(m.kind==='G')ev.gRot=m.group;m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);gRotate(ev);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
+    if(ev.date>='2026-12-10'&&c.some(function(m){return m.kind==='G';})){var gq=gQueue(ev);c.sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);});}
+    if(c[0]){var m=c[0];m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
   }
   if(hasKO(ev)&&ev.matches.every(function(m){return m.status==='done';})){ev.phase='done';ev.t1=Date.now();ev.summary=evSummary(ev);}
 }
@@ -1862,7 +1861,7 @@ function groupTables(ev){
         t.map(function(r,i){return '<tr class="'+(i<adv?'q':'')+'"><td>'+(i+1)+'</td><td>'+partH(ev,r.id)+'</td><td>'+r.sp+'</td><td>'+r.s+'</td><td>'+r.lf+':'+r.la+'</td><td>'+fmt2(r.q)+'</td></tr>';}).join('')+'</tbody></table></div></div>';}).join('');});
   return out;
 }
-function queue(ev,n){var w=ev.matches.filter(function(m){return m.status==='wait';}).sort(function(x,y){return x.order-y.order;}).slice(0,n);
+function queue(ev,n){var gq=gQueue(ev),w=ev.matches.filter(function(m){return m.status==='wait';}).sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);}).slice(0,n);
   return w.length?'<ul class="mlist">'+w.map(function(m){return mItem(ev,m);}).join('')+'</ul>':'<p class="muted" style="margin:0">Keine weiteren Matches.</p>';}
 function koHead(ev,t,m){var n=m?placeNote(ev,m):'';if(n===t)n='';return '<h4 class="dkoh">'+t+(n?' <span class="pnote">'+n+'</span>':'')+'</h4>';}
 function koByStage(ev,l,strip){var st=[];l.forEach(function(m){if(st.indexOf(m.stage)<0)st.push(m.stage);});
@@ -2404,7 +2403,7 @@ if(!SITE){try{var ss=JSON.parse(sessionStorage.getItem('cda-sb')||'null');if(ss&
     if(LIVEAUTH&&S.role==='spec'){S.live=true;SV.date=realToday();realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){if(!row){S.live=false;S.role=null;S.view='gate';}render();}).catch(function(){S.live=false;S.role=null;S.view='gate';render();});}}
   /* Spiel um Platz 3 freischalten, falls es nur am Finale-Schreiber hängt (Turnierleitung/Board-PC) */
   setInterval(function(){try{var ev=S.ev;if(!S.live||!ev||ev.phase!=='running'||S.role==='spec')return;if(!(ev.v>=2||ev.date==='2026-12-03'||ev.date>='2026-12-10'))return;
-    if(p3Block(ev)||stuckG(ev)||(ev.date>='2026-12-10'&&!ev.gRotV&&S.role==='lead')){liveRun(null,function(){S.ev.gRotV=1;fill(S.ev);});render();}}catch(e){}},3000);
+    if(p3Block(ev)||(S.role==='lead'&&stuckG(ev))){liveRun(null,function(){fill(S.ev);});render();}}catch(e){}},3000);
   /* Live-Demo für Testabende: die Turnierleitung lässt den Abend Wurf für Wurf ablaufen, alles wird gespeichert (Startseite zeigt es live) */
   setInterval(function(){
     if(!S.simRun)return;var ev=S.ev;
