@@ -1626,10 +1626,15 @@ function matchList(ev){var L=ev.matches.filter(function(m){return m.a&&m.b&&(m.s
   L=L.slice().sort(function(x,y){return (y.status==='live')-(x.status==='live')||(y.order||0)-(x.order||0);});
   return '<div class="mlist">'+L.map(function(m){var open=S.mopen===m.id,live=m.status==='live';
     return '<div class="mrow'+(open?' open':'')+'"><button class="mhead" data-act="mopen" data-id="'+m.id+'"><span class="mst-stage">'+(live?'<b class="livetag">● läuft · Board '+((m.board||0)+1)+'</b> ':'')+esc(m.stage||'')+'</span><span class="mvs">'+partH(ev,m.a)+' <b class="num">'+legsWon(m,0)+' : '+legsWon(m,1)+'</b> '+partH(ev,m.b)+'</span><span class="mavg num">'+sideQ(ev,m,0)+' · '+sideQ(ev,m,1)+'</span><span class="mchev">'+(open?'▲':'▼')+'</span></button>'+(open?'<div class="mbody">'+mStatHtml(ev,m)+'</div>':'')+'</div>';}).join('')+'</div>';}
+/* Gesamtwerte des Abends über alle Teilnehmer */
+function nightKpis(ev){if(MD(ev).kind==='cricket')return '';var sc=0,dt=0,t180=0,legs=0,hf=0;
+  ev.matches.forEach(function(m){(m.legs||[]).forEach(function(l){if(l.winner!=null)legs++;(l.visits||[]).forEach(function(v){if(v.score==null)return;dt+=v.darts||3;if(!v.bust){sc+=v.score;if(v.score===180)t180++;if(v.co&&v.score>hf)hf=v.score;}});});});
+  if(!dt)return '';var k=function(l,v){return '<div class="kpi"><span>'+l+'</span><b class="num">'+v+'</b></div>';};
+  return '<div class="kpis" style="margin-top:12px">'+k('Gesamt-Average aller Spieler',(sc/dt*3).toFixed(2).replace('.',','))+k('180er gesamt',t180)+k('Höchstes Finish',hf||'–')+k('Legs gespielt',legs)+'</div>';}
 function viewSpecStats(){
   var ev=S.ev;if(ev.phase==='checkin')return viewSpecLive();
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
-    '<section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">'+(S.arch?'Statistik des Abends':'Statistik heute')+'</h2>'+liveDot(ev)+'</div><div class="tbl-wrap" style="margin-top:10px">'+statTable([ev],MD(ev).kind==='cricket')+'</div></section>'+
+    '<section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">'+(S.arch?'Statistik des Abends':'Statistik heute')+'</h2>'+liveDot(ev)+'</div>'+nightKpis(ev)+'<div class="tbl-wrap" style="margin-top:10px">'+statTable([ev],MD(ev).kind==='cricket')+'</div></section>'+
     '<section class="panel"><h3>Match-Statistiken</h3><p class="muted" style="margin:0 0 10px;font-size:.85rem">Antippen für Details: Average, First 9, 180er, Finishes, bestes Leg.</p>'+matchList(ev)+'</section>'+
     '<div class="grid g2"><section class="panel"><h3>Highlights des Abends</h3>'+hlList(ev)+'</section><section class="panel"><h3>Saison</h3><p class="muted" style="margin:0 0 12px">Rangliste, Spielerprofile und alle Saisonstatistiken stehen auf der Homepage.</p><a class="btn small" href="index.html#masters">CDA Masters auf der Homepage</a></section></div></div>';
 }
