@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T06:31:41.381Z",
+ "updated": "2026-12-10T23:05:38.788Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-10T06:31:41.381Z",
+   "fetched": "2026-12-10T23:05:38.788Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-10T06:31:41.381Z",
+   "fetched": "2026-12-10T23:05:38.788Z",
    "table": [
     {
      "pos": 1,
@@ -576,6 +576,18 @@
     },
     {
      "pos": 10,
+     "name": "Dscheina Darter Donauwörth",
+     "played": 8,
+     "w": 1,
+     "d": 1,
+     "l": 6,
+     "sets": "28:52",
+     "legs": "135:181",
+     "points": "3:13",
+     "us": false
+    },
+    {
+     "pos": 11,
      "name": "SV Steingriff II",
      "played": 8,
      "w": 1,
@@ -587,27 +599,15 @@
      "us": false
     },
     {
-     "pos": 11,
-     "name": "Dscheina Darter Donauwörth",
-     "played": 7,
-     "w": 1,
-     "d": 0,
-     "l": 6,
-     "sets": "23:47",
-     "legs": "114:160",
-     "points": "2:12",
-     "us": false
-    },
-    {
      "pos": 12,
      "name": "DJK Lechhausen III",
-     "played": 7,
+     "played": 8,
      "w": 0,
-     "d": 1,
+     "d": 2,
      "l": 6,
-     "sets": "22:48",
-     "legs": "107:175",
-     "points": "1:13",
+     "sets": "27:53",
+     "legs": "128:196",
+     "points": "2:14",
      "us": false
     }
    ],
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-10T06:31:41.381Z",
+   "fetched": "2026-12-10T23:05:38.788Z",
    "table": [
     {
      "pos": 1,
@@ -975,6 +975,18 @@
     },
     {
      "pos": 5,
+     "name": "FC Ebershausen Darts",
+     "played": 7,
+     "w": 2,
+     "d": 3,
+     "l": 2,
+     "sets": "36:34",
+     "legs": "132:136",
+     "points": "7:7",
+     "us": false
+    },
+    {
+     "pos": 6,
      "name": "Clochard Darter Augsburg III",
      "played": 7,
      "w": 3,
@@ -986,7 +998,7 @@
      "us": true
     },
     {
-     "pos": 6,
+     "pos": 7,
      "name": "SV Bergheim Darts",
      "played": 8,
      "w": 2,
@@ -995,18 +1007,6 @@
      "sets": "41:39",
      "legs": "169:159",
      "points": "6:10",
-     "us": false
-    },
-    {
-     "pos": 7,
-     "name": "FC Ebershausen Darts",
-     "played": 6,
-     "w": 1,
-     "d": 3,
-     "l": 2,
-     "sets": "29:31",
-     "legs": "108:120",
-     "points": "5:7",
      "us": false
     },
     {
@@ -1024,13 +1024,13 @@
     {
      "pos": 9,
      "name": "DC River Darts II",
-     "played": 6,
+     "played": 7,
      "w": 2,
      "d": 0,
-     "l": 4,
-     "sets": "25:35",
-     "legs": "104:133",
-     "points": "4:8",
+     "l": 5,
+     "sets": "28:42",
+     "legs": "120:157",
+     "points": "4:10",
      "us": false
     },
     {
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-10T06:31:41.381Z",
+   "fetched": "2026-12-10T23:05:38.788Z",
    "table": [
     {
      "pos": 1,
