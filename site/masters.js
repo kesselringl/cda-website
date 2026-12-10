@@ -34,6 +34,7 @@ var CNUM=[20,19,18,17,16,15,25];
 
 /* ================= Spielmodi, Geld, Rotation ================= */
 var MODES={
+  absch:{name:'Competition-Abschluss',sub:'4 Dreiergruppen · Top 4 gesetzt · K.-o.',kind:'x01',start:501,absch:true,min:8,desc:'Jahresabschluss der Competition.'},
   m501:{name:'CDA Masters',sub:'501 Double-out',kind:'x01',start:501,masters:true,min:14,desc:'Alle 3 Wochen. Zählt für Rangliste und Finals. Startgeld 15 €: 5 € Tagespreisgeld für die Top 3, 10 € in den Masters-Pott.'},
   c501:{name:'Competition 501',sub:'501 Double-out',kind:'x01',start:501,min:14,desc:'Ganz normal 501, ohne Masters-Wertung. Der Standard-Donnerstag. Startgeld 3 €, alles geht an die Top 3.'},
   di301:{name:'301 Double-In',sub:'301 Double-in · Double-out',kind:'x01',start:301,di:true,min:10,desc:'Punkte zählen erst nach dem ersten Doppel. Kurz und gemein.'},
@@ -68,6 +69,7 @@ function cdaCalendar(year){
     if(lm&&ms>=16){out.forEach(function(e){if(e.date===addDays(lm,7))e.note='Finals am Samstag';});out.push({date:addDays(lm,9),mode:'finals'});out.sort(function(a,b){return a.date<b.date?-1:1;});}
     var SPX=[[2,'di301'],[3,'cricket'],[5,'di301'],[6,'cricket'],[8,'di301'],[9,'friend'],[10,'cricket'],[11,'di301'],[12,'cricket']];/* Stamm ist 501 – Specials eingestreut, Bring a Friend 1x im Jahr (Vorstand 27.11.2026) */
   SPX.forEach(function(s){var c=out.filter(function(e){return e.mode==='c501'&&!e.note&&+e.date.slice(5,7)===s[0];});var e=c.filter(function(e){return +e.date.slice(8)>=8;})[0]||c[0];if(e)e.mode=s[1];});
+  out=out.filter(function(e){return e.date!=='2026-12-17';});/* 17.12.2026: Competition-Abschluss (nur die 12 Qualifizierten), keine offene Competition */
   return out;
 }
 var CALS={};function cal(y){return CALS[y]||(CALS[y]=cdaCalendar(+y));}

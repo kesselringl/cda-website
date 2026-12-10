@@ -1924,6 +1924,7 @@ a.up-go{display:inline-block}
     if(lm&&ms>=16){out.forEach(function(e){if(e.date===plusDays(lm,7))e.note='Finals am Samstag';});out.push({date:plusDays(lm,9),mode:'finals'});out.sort(function(a,b){return a.date<b.date?-1:1;});}
     var SPX=[[2,'di301'],[3,'cricket'],[5,'di301'],[6,'cricket'],[8,'di301'],[9,'friend'],[10,'cricket'],[11,'di301'],[12,'cricket']];/* Stamm ist 501 – Specials eingestreut, Bring a Friend 1x im Jahr (Vorstand 27.11.2026) */
   SPX.forEach(function(s){var c=out.filter(function(e){return e.mode==='c501'&&!e.note&&+e.date.slice(5,7)===s[0];});var e=c.filter(function(e){return +e.date.slice(8)>=8;})[0]||c[0];if(e)e.mode=s[1];});
+  out=out.filter(function(e){return e.date!=='2026-12-17';});/* 17.12.2026: Competition-Abschluss (nur die 12 Qualifizierten), keine offene Competition */
   return out;
   }
   function upcoming(){
@@ -2042,11 +2043,11 @@ a.up-go{display:inline-block}
       if(name==='stats'||name==='statistik')loadEngine();
       if(name==='termine'&&!calMDone){calMDone=true;renderCal('ms-cal-m',true);}
     }
-    function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261204b';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
+    function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261210a';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
     /* Vergangene Abende: Liste mit Siegern und Highlights, Klick öffnet den kompletten Abend im Spielbetrieb (competition.html#abend/DATUM) */
     var abDone=false;
     function loadAbende(){
-      var el=document.getElementById('ab-list'),MN={m501:'CDA Masters',c501:'Competition 501',di301:'301 Double-In',friend:'Bring a Friend',lucky:'Lucky Doubles',cricket:'Cricket-Nacht',finals:'Masters-Finals'};
+      var el=document.getElementById('ab-list'),MN={m501:'CDA Masters',c501:'Competition 501',di301:'301 Double-In',friend:'Bring a Friend',lucky:'Lucky Doubles',cricket:'Cricket-Nacht',finals:'Masters-Finals',absch:'Competition-Abschluss'};
       var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
       var WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MO=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
       fetch(SB.url+'/rest/v1/events?select=date,mode,summary:state->summary&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date.desc&limit=200',{headers:{apikey:SB.key},cache:'no-store'})
@@ -2131,11 +2132,14 @@ a.up-go{display:inline-block}
         // CDA Masters (alte Serie)
         html+='<h3 class="rh-h">CDA Masters 2019 bis 2025</h3><p class="rh-sub">Die bisherige Masters-Serie: jeweils rund 12 Competitions mit Final-Competition. Ab 2027 startet die neue Saison mit 16 Abenden und Finals beim TSV Dinkelscherben.</p>'+(function(){var c={};D.masters.forEach(function(m){if(m.sieger)c[m.sieger]=(c[m.sieger]||0)+1;});var L=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1);});return L.length?'<p class="rh-titles"><b>Masters-Titel:</b> '+L.map(function(n){return esc(n)+(c[n]>1?' <i>'+c[n]+'×</i>':'');}).join(' · ')+'</p>':'';})()+'<div class="rh-ms">'+
           (D.neueSieger||[]).map(function(x){return '<article class="rh-m rh-new"><span class="rh-mno">CDA Masters '+x.season+'</span><span class="rh-tro">🏆</span><b>'+esc(x.name)+'</b><small>Sieger der Finals am '+x.date.split('-').reverse().join('.')+'</small></article>';}).join('')+
+          '<article class="rh-m rh-new" id="rh-abs26"><span class="rh-mno">Competition-Abschluss 2026</span><b>Wer holt den Titel?</b><small>Saisonfinale am 17.12.2026 · die besten 12 der Saison</small></article>'+
           D.masters.slice().reverse().map(function(m){var cnt={};m.wins.forEach(function(x){cnt[x[1]]=(cnt[x[1]]||0)+1;});var mx=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0];
             return '<article class="rh-m"><span class="rh-mno">Masters '+m.no+' · '+m.y+'</span>'+
               (m.sieger===null?'<b>Kein Gesamtsieger</b><small>Die Serie endete ohne Masters-Sieger</small>':m.sieger?'<span class="rh-tro">🏆</span><b>'+esc(m.sieger)+'</b><small>Masters-Sieger'+(m.fin&&m.fin[1]===m.sieger?' · Finale am '+m.fin[0].split('-').reverse().join('.'):'')+'</small>':m.fin?'<span class="rh-tro">🏆</span><b>'+esc(m.fin[1])+'</b><small>Sieger der Final-Competition am '+m.fin[0].split('-').reverse().join('.')+'</small>':'<b>'+esc(m.top[0][0])+'</b><small>Erster der Rangliste</small>')+
               '<ol>'+m.top.map(function(x){return '<li>'+esc(x[0])+' <i>'+x[1]+' P.</i></li>';}).join('')+'</ol><span class="rh-mf">'+m.wins.length+' Abende · meiste Abendsiege: '+esc(mx)+' ('+cnt[mx]+')</span></article>';}).join('')+
           ((D.neueSieger||[]).length?'':'<article class="rh-m rh-next"><span class="rh-mno">CDA Masters 2027</span><b>Wer wird der Erste?</b><small>16 Masters-Abende, Finals am 04.12.2027 beim TSV Dinkelscherben</small><a href="#masters/regeln">So funktioniert\'s →</a></article>')+'</div>';
+        setTimeout(function(){fetch(SB.url+'/rest/v1/events?select=date,summary:state->summary&mode=eq.absch&status=eq.done&test=eq.false&order=date.desc&limit=1',{headers:{apikey:SB.key},cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(L){var e=L&&L[0],pd=e&&e.summary&&e.summary.podium,el=document.getElementById('rh-abs26');if(!el||!pd||!pd[0])return;
+          el.innerHTML='<span class="rh-mno">Competition-Abschluss '+e.date.slice(0,4)+'</span><span class="rh-tro">🏆</span><b>'+esc(pd[0].name)+'</b><small>Sieger am '+e.date.split('-').reverse().join('.')+'</small>'+(pd[1]?'<ol>'+pd.slice(0,3).map(function(x){return '<li>'+esc(x.name)+'</li>';}).join('')+'</ol>':'')+'<a href="competition.html#abend/'+e.date+'">Ganzen Abend ansehen →</a>';}).catch(function(){});},0);
         // Ewige Rangliste
         html+='<h3 class="rh-h">Ewige Rangliste</h3><p class="rh-sub">Alle Competition-Siege, 180er, kurzen Legs und höchsten Finishes seit Beginn der Aufzeichnung. Spalten zum Sortieren antippen.</p>'+
           '<div class="rh-tw"><table class="rh-t"><thead><tr><th>#</th><th>Spieler</th><th>Verein</th><th data-k="w" class="srt on">Siege</th><th data-k="t" class="srt">180er</th><th data-k="s" class="srt">Short Legs</th><th data-k="b" class="srt">Bestes Leg</th><th data-k="h" class="srt">High Finish</th></tr></thead><tbody id="rh-tb"></tbody></table></div><button class="btn small rh-more" id="rh-more">Alle '+E.length+' anzeigen</button>'+

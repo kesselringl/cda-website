@@ -748,6 +748,7 @@ var MODES={
   friend:{name:'Bring a Friend',sub:'Mitglied + Gast im Doppel · 501',kind:'x01',start:501,doubles:true,friend:true,min:16,desc:'Special-Event, 1× im Jahr im September. Jedes Mitglied spielt mit seinem Gast im Doppel.'},
   lucky:{name:'Lucky Doubles',sub:'Zugeloste Doppel · 501',kind:'x01',start:501,doubles:true,min:16,desc:'Etwa alle 3 Monate. Stark und schwach werden zusammengelost.'},
   cricket:{name:'Cricket-Nacht',sub:'15 bis 20 und Bull · mit Punkten',kind:'cricket',min:16,desc:'Etwa alle 7 Wochen. Felder schließen, Punkte sammeln.'},
+  absch:{name:'Competition-Abschluss',sub:'4 Dreiergruppen · Top 4 gesetzt · K.-o.',kind:'x01',start:501,absch:true,min:8,desc:'Jahresabschluss der Competition: die Top 4 der Saison sind als Gruppenköpfe gesetzt, je 2 aus jeder Gruppe kommen ins Viertelfinale.'},
   finals:{name:'CDA-Masters-Finals',sub:'Gruppenphase · Doppel-K.-o. · Plätze 1–7',kind:'x01',start:501,finals:true,min:14,desc:'Saisonabschluss beim TSV Dinkelscherben. Teilnahme ab 5 Masters-Abenden. Der Pott geht an die Plätze 1 bis 7.'}
 };
 var FEE=15,DAY_FEE=5,POT_FEE=10,MIN_QUALI=5,MAX_FINALS=32,MASTERS_PER_SEASON=16,BEST_OF=10,PTS_START=5,PTS_BEHIND=2,PTS_WIN=1,PTS_BONUS={1:10,2:6,3:3};
@@ -774,12 +775,13 @@ function cdaCalendar(year){
   }
   var lm=null;out.forEach(function(e){if(e.mode==='m501')lm=e.date;});
     if(lm&&ms>=16){out.forEach(function(e){if(e.date===addDays(lm,7))e.note='Finals am Samstag';});out.push({date:addDays(lm,9),mode:'finals'});out.sort(function(a,b){return a.date<b.date?-1:1;});}
+    out.forEach(function(e){if(e.date==='2026-12-17')e.mode='absch';});/* Competition-Abschluss 2026 */
     var SPX=[[2,'di301'],[3,'cricket'],[5,'di301'],[6,'cricket'],[8,'di301'],[9,'friend'],[10,'cricket'],[11,'di301'],[12,'cricket']];/* Stamm ist 501 – Specials eingestreut, Bring a Friend 1x im Jahr (Vorstand 27.11.2026) */
   SPX.forEach(function(s){var c=out.filter(function(e){return e.mode==='c501'&&!e.note&&+e.date.slice(5,7)===s[0];});var e=c.filter(function(e){return +e.date.slice(8)>=8;})[0]||c[0];if(e)e.mode=s[1];});
   return out;
 }
 var CALS={};function cal(y){return CALS[y]||(CALS[y]=cdaCalendar(+y));}
-function calMode(date){var e=cal(date.slice(0,4)).filter(function(x){return x.date===date;})[0];return e?e.mode:'c501';}
+function calMode(date){if(date==='2026-12-17')return 'absch';var e=cal(date.slice(0,4)).filter(function(x){return x.date===date;})[0];return e?e.mode:'c501';}
 function nextCalDate(date){var all=cal(date.slice(0,4)).concat(cal(String(+date.slice(0,4)+1)));return all.filter(function(x){return x.date>date&&x.mode!=='finals';})[0].date;}
 
 function wdS(d){return['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(d+'T12:00:00Z').getUTCDay()];}
@@ -899,6 +901,7 @@ function makePlan(n,mode,nb,L,fmt){
   var fm=fmt||(S&&S.fmt);if(!md.finals&&fm==='dko'&&n>=4)return dkoPlan(n,md,nb,L);
   if(!md.finals&&fm==='sko'&&n>=4)return skoPlan(n,md,nb,L);
   if(md.finals)return finalsPlan(n,md,nb,L);
+  if(md.absch&&n>=8){var ap=grpPlan(n,md,nb,L,{g:4,adv:2,ko:'sko'});if(ap){ap.txt='4 Gruppen ('+ap.sizes.join(', ')+') · Top 4 der Saison gesetzt · je 2 weiter → Viertelfinale, Halbfinale, Spiel um Platz 3 und Finale';return ap;}}
   if(fm!=='dko'&&fm!=='sko'&&typeof S!=='undefined'&&S&&S.gc&&S.gc.g){var gp=grpPlan(n,md,nb,L,S.gc);if(gp)return gp;}
   var g=n<=6?1:n<=10?2:n<=11?3:4,q=g===1?2:g===2?4:8,sizes=sizesFor(n,g),gm=pairsIn(sizes);
   var ko=q===2?1:q===4?4:8;
@@ -992,7 +995,11 @@ function start(ev,pids){
   ev.t0=Date.now();
   if(plan.dko){ev.groups=[];ev.groups2=null;ev.matches=[];buildDKO(ev,ids);ev.phase='running';fill(ev);return true;}
   if(plan.sko){ev.groups=[];ev.groups2=null;ev.matches=[];buildSKO(ev,ids);ev.phase='running';fill(ev);return true;}
-  ev.groups=snake(ids,plan.g);ev.groups2=null;ev.matches=[];
+  if(md.absch&&plan.g===4){var sd=((typeof S!=='undefined'&&S&&S.seeds)||[]).map(function(pid){return ids.filter(function(x){return ev.parts[x].members[0]===pid;})[0];}).filter(function(x,i,a){return x!=null&&a.indexOf(x)===i;}).slice(0,4);
+    var rest=ids.filter(function(x){return sd.indexOf(x)<0;});shuffle(rest);var gr=[[],[],[],[]];sd.forEach(function(x,i){gr[i].push(x);});
+    plan.sizes.forEach(function(sz,gi){while(gr[gi].length<sz&&rest.length)gr[gi].push(rest.shift());});ev.seeds=sd.slice();ev.groups=gr;}
+  else ev.groups=snake(ids,plan.g);
+  ev.groups2=null;ev.matches=[];
   addRR(ev,ev.groups,1,md.finals&&!plan.fko?'Vorrunde':'Gruppe');
   ev.phase='running';ev.t0=Date.now();fill(ev);return true;
 }
@@ -1574,18 +1581,18 @@ function hm(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'
 function viewCheckin(){
   var ids=ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}),md=MODES[S.mode];
   var nParts=md.doubles?Math.floor(ids.length/2):ids.length,LG=chooseLegs(md,nParts),p=makePlan(nParts,S.mode,S.boards.length,LG.L);
-  var modes=Object.keys(MODES).filter(function(k){return k!=='lucky'||S.mode==='lucky';}).map(function(k){var x=MODES[k];return '<button class="mode" data-act="mode" data-m="'+k+'" aria-pressed="'+(S.mode===k)+'">'+flag(x)+'<b>'+x.name+'</b><span class="ms">'+x.sub+(calMode(TONIGHT)===k?' · laut Plan heute':'')+'</span><p>'+x.desc+'</p></button>';}).join('');
+  var modes=Object.keys(MODES).filter(function(k){return (k!=='lucky'||S.mode==='lucky')&&(k!=='absch'||S.mode==='absch'||calMode(TONIGHT)==='absch');}).map(function(k){var x=MODES[k];return '<button class="mode" data-act="mode" data-m="'+k+'" aria-pressed="'+(S.mode===k)+'">'+flag(x)+'<b>'+x.name+'</b><span class="ms">'+x.sub+(calMode(TONIGHT)===k?' · laut Plan heute':'')+'</span><p>'+x.desc+'</p></button>';}).join('');
   var mt=mastersTable(ARCHIVE.filter(function(e){return e.season===CUR_SEASON;}));
   var chips=ckPlayers().map(function(x){var on=!!S.checked[x.id],q=mt[x.id]?mt[x.id].n:0;return '<button class="chip" data-act="toggle" data-id="'+x.id+'" aria-pressed="'+on+'"><span class="box" aria-hidden="true">'+(on?'✓':'')+'</span><span>'+esc(x.name.replace(' (Gast)',''))+tmTag(x.team)+'</span>'+(x.guest?'<small>'+(x.by?'Gast von '+esc(pn(x.by).split(' ')[0]):'Gast')+'</small>':md.finals?'<small style="color:'+(q>=MIN_QUALI?'var(--green-ink)':'var(--muted)')+'">'+q+'/'+MIN_QUALI+'</small>':'')+'</button>';}).join('');
   var vb=Object.keys(VENUES).map(function(k){return '<button data-act="venue" data-v="'+k+'" aria-pressed="'+(S.venue===k)+'">'+VENUES[k].name+'<small>'+VENUES[k].note+'</small></button>';}).join('');
   var bt=S.boards.map(function(t,i){return '<button data-act="btype" data-i="'+i+'">Board '+(i+1)+' <span class="t-'+t+'">'+(t==='pc'?'PC':'Tablet')+'</span></button>';}).join('');
   var money='';
   if(md.masters&&p){var pr=payout(nParts*DAY_FEE,DAY_SPLIT);money='<div class="money"><div><b>'+eur(nParts*FEE)+'</b><span>Startgeld gesamt</span></div><div><b>'+eur(nParts*DAY_FEE)+'</b><span>Preisgeld heute</span></div><div><b>+'+eur(nParts*POT_FEE)+'</b><span>in den Pott</span></div></div><p class="muted" style="margin:-6px 0 14px;font-size:.85rem">Heute: 1. '+eur(pr[0])+' · 2. '+eur(pr[1])+' · 3. '+eur(pr[2])+' (50 / 30 / 20 %)</p><p class="muted" style="margin:-8px 0 14px;font-size:.85rem">Masters-Punkte: 5 fürs Mitspielen, 2 pro Spieler dahinter, 1 pro Matchsieg, Bonus +10/+6/+3 für die Top 3. Der Sieger heute bekommt rund '+(PTS_START+PTS_BEHIND*(nParts-1)+PTS_BONUS[1]+Math.ceil(Math.log2(nParts))+2)+' Punkte.</p>';}
-  if(!md.masters&&!md.finals&&p&&ids.length){var po=payout(ids.length*OPEN_FEE,DAY_SPLIT),tm=md.doubles?' je Team':'';money='<div class="money"><div><b>'+eur(ids.length*OPEN_FEE)+'</b><span>Startgeld gesamt ('+ids.length+' × '+OPEN_FEE+' €)</span></div><div><b>'+eur(po[0])+'</b><span>1. Platz'+tm+'</span></div><div><b>'+eur(po[1])+' / '+eur(po[2])+'</b><span>2. / 3. Platz'+tm+'</span></div></div><p class="muted" style="margin:-6px 0 14px;font-size:.85rem">Das ganze Startgeld wird ausgeschüttet: 50 / 30 / 20 % an die Top 3.</p>';}
+  if(!md.masters&&!md.finals&&!md.absch&&p&&ids.length){var po=payout(ids.length*OPEN_FEE,DAY_SPLIT),tm=md.doubles?' je Team':'';money='<div class="money"><div><b>'+eur(ids.length*OPEN_FEE)+'</b><span>Startgeld gesamt ('+ids.length+' × '+OPEN_FEE+' €)</span></div><div><b>'+eur(po[0])+'</b><span>1. Platz'+tm+'</span></div><div><b>'+eur(po[1])+' / '+eur(po[2])+'</b><span>2. / 3. Platz'+tm+'</span></div></div><p class="muted" style="margin:-6px 0 14px;font-size:.85rem">Das ganze Startgeld wird ausgeschüttet: 50 / 30 / 20 % an die Top 3.</p>';}
   if(md.finals){var pot=potFor(CUR_SEASON),fp=payout(pot,FIN_SPLIT);money='<div class="money"><div><b>'+eur(pot)+'</b><span>Masters-Pott</span></div><div><b>'+eur(fp[0])+'</b><span>Sieger</span></div><div><b>'+fp.length+'</b><span>Plätze mit Geld</span></div></div><p class="muted" style="margin:-6px 0 14px;font-size:.85rem">'+FIN_SHOW.map(function(x){return x[0]+' '+eur(fp[x[1][0]])+(x[1].length>1?' je':'');}).join(' · ')+'</p>';}
   var plan=p?('<div class="big-n num">'+ids.length+'</div><p class="muted" style="margin:2px 0 14px">Spieler eingecheckt'+(md.doubles?' · ergibt '+nParts+' Doppel':'')+'</p>'+
     (p.warn&&!S.legs.auto&&LG.lvl===0?'<p class="warn">Für '+S.boards.length+' Boards sind das viele Teilnehmer. Legs kürzen oder mehr Boards einplanen. <button class="btn small" data-act="legauto">Legs automatisch kürzen</button></p>':'')+money+
-    fmtBox(md,nParts,LG)+finBox(md,nParts)+'<dl><dt>Modus</dt><dd>'+md.name+' · '+md.sub+'</dd><dt>Format</dt><dd>'+p.txt+'</dd>'+(p.dko||p.sko||p.fko?'':'<dt>'+(md.finals?'Vorrunde':'Gruppen')+'</dt><dd>'+p.sizes.length+' Gruppen ('+p.sizes.join(', ')+')</dd>')+'<dt>Legs</dt><dd>'+legTxt(md,LG.L,p)+'</dd><dt>Matches</dt><dd class="num">'+p.total+'</dd><dt>Ende ca.</dt><dd class="num">'+(md.finals?Math.floor(p.dur/60)+' h '+(p.dur%60)+' min Spielzeit':clock(p.dur)+' Uhr')+' <span class="muted">('+S.boards.length+' Boards)</span></dd></dl><p class="muted" style="font-size:.8rem;margin:6px 0 0">'+tmInfo()+'</p>'+
+    fmtBox(md,nParts,LG)+finBox(md,nParts)+seedBox(md)+'<dl><dt>Modus</dt><dd>'+md.name+' · '+md.sub+'</dd><dt>Format</dt><dd>'+p.txt+'</dd>'+(p.dko||p.sko||p.fko?'':'<dt>'+(md.finals?'Vorrunde':'Gruppen')+'</dt><dd>'+p.sizes.length+' Gruppen ('+p.sizes.join(', ')+')</dd>')+'<dt>Legs</dt><dd>'+legTxt(md,LG.L,p)+'</dd><dt>Matches</dt><dd class="num">'+p.total+'</dd><dt>Ende ca.</dt><dd class="num">'+(md.finals?Math.floor(p.dur/60)+' h '+(p.dur%60)+' min Spielzeit':clock(p.dur)+' Uhr')+' <span class="muted">('+S.boards.length+' Boards)</span></dd></dl><p class="muted" style="font-size:.8rem;margin:6px 0 0">'+tmInfo()+'</p>'+
     (md.finals&&S.venue!=='tsv'?'<p class="warn">Die Finals sind beim TSV Dinkelscherben geplant. Spielort oben umstellen.</p>':'')+
     legBox(md,LG,p)+venueTip(md,nParts,LG)+testBox()+'<button class="btn primary" data-act="start">Auslosen und starten</button>'):'<p class="muted">Mindestens '+(md.finals?8:md.doubles?6:3)+' Spieler einchecken.</p>';
   return '<div class="grid" style="gap:16px">'+
@@ -1621,7 +1628,7 @@ function liveFetch(force){
 function enterLive(){
   S.live=true;SV.date=realToday();TONIGHT=SV.date;S.checked={};SV.err='';
   return realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){
-    if(!row){var d=SV.date,m=d<'2027-01-07'?'c501':(calMode(d)||'c501');S.mode=MODES[m]?m:'c501';S.ev=newEv(S.mode,d,S.boards,d.slice(0,4));S.ev.test=d<'2026-12-03';SV.rev=0;}
+    if(!row){var d=SV.date,m=d==='2026-12-17'?'absch':d<'2027-01-07'?'c501':(calMode(d)||'c501');S.mode=MODES[m]?m:'c501';S.ev=newEv(S.mode,d,S.boards,d.slice(0,4));S.ev.test=d<'2026-12-03';SV.rev=0;}
     S.sb.state='idle';render();
   }).catch(function(){SV.err='Keine Verbindung zur Datenbank';render();});
 }
@@ -1763,7 +1770,11 @@ function gcBox(n,p){var c=S.gc||{},on=!!c.g,maxG=Math.max(1,Math.floor(n/3)),G=o
   var ad=[];for(var a=1;a<=Math.min(4,mn-1);a++)ad.push([a,G===1?'die besten '+a:a===1?'nur Gruppensieger':'die besten '+a]);
   return '<div class="finrow gcrow"><label>Gruppen '+sel('g',gs,on?G:'0')+'</label>'+(on?'<label>Weiter je Gruppe '+sel('adv',ad,Math.min(c.adv||2,mn-1))+'</label><label>K.-o.-Runde '+sel('ko',[['sko','K.-o. (mit Platz 3)'],['dko','Doppel-K.-o.']],c.ko||'sko')+'</label>':'')+'</div>'+
     (on?'<p class="cap" style="margin:6px 0 0">'+p.txt+'. In der ersten K.-o.-Runde trifft niemand auf jemanden aus der eigenen Gruppe.</p>':'');}
-function fmtBox(md,n,LG){if(md.finals||n<4)return '';
+function seedBox(md){if(!md.absch)return '';var ck=ckPlayers().filter(function(p){return S.checked[p.id];}),sd=S.seeds||[];
+  var sel=function(i){return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><b style="width:3.2em">Platz '+(i+1)+'</b><select data-seed="'+i+'" style="flex:1"><option value="">– wählen –</option>'+ck.map(function(p){return '<option value="'+p.id+'"'+(sd[i]===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</select></label>';};
+  var ok=[0,1,2,3].every(function(i){return sd[i]!=null&&ck.some(function(p){return p.id===sd[i];});});
+  return '<div class="fmtsel"><span class="muted" style="font-size:.85rem">Gesetzt: Top 4 der Saison (je einer pro Gruppe, A bis D)</span>'+[0,1,2,3].map(sel).join('')+(ok?'<p class="cap" style="margin:6px 0 0">✓ Die 4 Gesetzten kommen in verschiedene Gruppen, die übrigen werden dazugelost.</p>':'<p class="warn" style="margin:6px 0 0">Bitte alle 4 Gesetzten auswählen.</p>')+'</div>';}
+function fmtBox(md,n,LG){if(md.finals||md.absch||n<4)return '';
   var pg=makePlan(n,S.mode,S.boards.length,LG.L,'groups'),pd=makePlan(n,S.mode,S.boards.length,LG.L,'dko'),ps=makePlan(n,S.mode,S.boards.length,LG.L,'sko');if(!pg||!pd||!ps)return '';
   var b=function(f,lab,p){return '<button class="fmtb'+(S.fmt===f?' on':'')+'" data-act="fmt" data-f="'+f+'" aria-pressed="'+(S.fmt===f)+'"><b>'+lab+'</b><span>'+p.total+' Matches · Ende ca. '+clock(p.dur)+' Uhr</span></button>';};
   var cur=S.fmt==='dko'?pd:S.fmt==='sko'?ps:pg,alt=[[pd,'Doppel-K.-o.'],[pg,'Gruppen + K.-o.'],[ps,'Single-K.-o.']].filter(function(x){return x[0]!==cur&&fitTarget(md,x[0]);}).sort(function(a,b){return b[0].total-a[0].total;})[0];
@@ -2269,7 +2280,7 @@ function doAct(t,a,b){
   else if(a==='legauto'){S.legs.auto=!S.legs.auto||t.closest('.warn')!==null;S.legs.custom=null;}
   else if(a==='legadj'){var mdl=MODES[S.mode],idsL=ckPlayers().filter(function(p){return S.checked[p.id];}).length,cur=chooseLegs(mdl,mdl.doubles?Math.floor(idsL/2):idsL).L,kk=t.getAttribute('data-k');
     var cc={};for(var ck in cur)cc[ck]=cur[ck];cur=cc;cur[kk]=Math.max(1,Math.min(4,(cur[kk]||1)+(+t.getAttribute('data-d'))));S.legs.custom=cur;S.legs.auto=false;}
-  else if(a==='start'){var nv=newEv(S.mode,TONIGHT,S.boards);var mdS=MODES[S.mode],nS=ckPlayers().filter(function(p){return S.checked[p.id];}).length;nv.legs=chooseLegs(mdS,mdS.doubles?Math.floor(nS/2):nS).L;nv.venueName=VENUES[S.venue]?VENUES[S.venue].name:'Eigener Spielort';S.ev=nv;S.input={};S.msg={};var lt={};Object.keys(S.late||{}).forEach(function(k){if(S.checked[k]&&S.late[k])lt[k]=1;});if(Object.keys(lt).length)nv.late=lt;S.late={};start(nv,ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}));
+  else if(a==='start'){if(MODES[S.mode]&&MODES[S.mode].absch&&!(S.seeds&&[0,1,2,3].every(function(i){return S.seeds[i]!=null&&S.checked[S.seeds[i]];}))){alert('Bitte zuerst die 4 Gesetzten (Top 4 der Saison) auswählen.');return 'stop';}var nv=newEv(S.mode,TONIGHT,S.boards);var mdS=MODES[S.mode],nS=ckPlayers().filter(function(p){return S.checked[p.id];}).length;nv.legs=chooseLegs(mdS,mdS.doubles?Math.floor(nS/2):nS).L;nv.venueName=VENUES[S.venue]?VENUES[S.venue].name:'Eigener Spielort';S.ev=nv;S.input={};S.msg={};var lt={};Object.keys(S.late||{}).forEach(function(k){if(S.checked[k]&&S.late[k])lt[k]=1;});if(Object.keys(lt).length)nv.late=lt;S.late={};start(nv,ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}));
     if(S.live){nv.season=nv.date.slice(0,4);nv.test=nv.date<'2026-12-03'||!!S.testMode;nv.roster={};nv.pids.forEach(function(id){var p=pl(id);nv.roster[id]={name:p.name,team:p.team||'',guest:!!p.guest};});}}
   else if(a==='reset'){S.mode=calMode(TONIGHT);newTonight();}
   else if(a==='archive'&&S.live){if(ev.archived)return;ev.archived=true;ARCHIVE.push(ev);S.view='season';S.season=ev.season;}
@@ -2297,7 +2308,7 @@ function doAct(t,a,b){
   else if(a==='showall'){S.showAll=!S.showAll;}
 }
 
-LT.addEventListener('change',function(e){if(!e.target.getAttribute)return;if(e.target.getAttribute('data-gc')){var gk=e.target.getAttribute('data-gc'),gc=S.gc||{g:0,adv:2,ko:'sko'};gc[gk]=gk==='ko'?e.target.value:+e.target.value;S.gc=gc.g?gc:null;render();return;}if(e.target.getAttribute('data-season')){S.season=e.target.value;render();}else if(e.target.getAttribute('data-me')){S.me=+e.target.value||null;render();}else if(e.target.getAttribute('data-legtarget')){S.legs.target=e.target.value.replace(' Uhr','');render();}else if(e.target.getAttribute('data-legfh')){S.legs.fh=+e.target.value;render();}else if(e.target.getAttribute('data-fin')){var fc=finCfg();fc[e.target.getAttribute('data-fin')]=e.target.getAttribute('data-fin')==='ko'?e.target.value:+e.target.value;if(fc.adv>=fc.gs)fc.adv=fc.gs-1;S.fin=fc;render();}});
+LT.addEventListener('change',function(e){if(!e.target.getAttribute)return;if(e.target.getAttribute('data-seed')!=null){var si=+e.target.getAttribute('data-seed'),sv=e.target.value;S.seeds=(S.seeds||[]).slice();S.seeds[si]=sv===''?null:+sv;for(var j=0;j<4;j++)if(j!==si&&S.seeds[j]===S.seeds[si])S.seeds[j]=null;render();return;}if(e.target.getAttribute('data-gc')){var gk=e.target.getAttribute('data-gc'),gc=S.gc||{g:0,adv:2,ko:'sko'};gc[gk]=gk==='ko'?e.target.value:+e.target.value;S.gc=gc.g?gc:null;render();return;}if(e.target.getAttribute('data-season')){S.season=e.target.value;render();}else if(e.target.getAttribute('data-me')){S.me=+e.target.value||null;render();}else if(e.target.getAttribute('data-legtarget')){S.legs.target=e.target.value.replace(' Uhr','');render();}else if(e.target.getAttribute('data-legfh')){S.legs.fh=+e.target.value;render();}else if(e.target.getAttribute('data-fin')){var fc=finCfg();fc[e.target.getAttribute('data-fin')]=e.target.getAttribute('data-fin')==='ko'?e.target.value:+e.target.value;if(fc.adv>=fc.gs)fc.adv=fc.gs-1;S.fin=fc;render();}});
 LT.addEventListener('submit',function(e){
   if(e.target.id==='loginform'){e.preventDefault();var code=DOC.getElementById('lg-code').value,role=DOC.getElementById('lg-role').value;
     if(!LIVEAUTH){if(code.trim().toLowerCase()!=='cda'){S.login={err:'Code stimmt nicht.'};render();return;}S.login={};S.role=role;S.view=role;render();top();return;}
