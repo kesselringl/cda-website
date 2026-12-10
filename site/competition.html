@@ -1707,7 +1707,7 @@ function authRefresh(){
     .then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)authSave(AUTH.role,j);}).catch(function(){});
 }
 if(!SITE)setInterval(authRefresh,4*60*1000);
-function authLogout(){if(AUTH&&AUTH.access){fetch('https://qeevsqrmltewbtrnfrfm.supabase.co/auth/v1/logout',{method:'POST',headers:{apikey:'sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd',Authorization:'Bearer '+AUTH.access}}).catch(function(){});}
+function authLogout(){if(AUTH&&AUTH.access){fetch('https://qeevsqrmltewbtrnfrfm.supabase.co/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:'sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd',Authorization:'Bearer '+AUTH.access}}).catch(function(){});}
   AUTH=null;try{localStorage.removeItem('cda-auth');}catch(e){}}
 /* ===== Anmeldungen von der Homepage (Supabase) + WhatsApp-Nachricht ===== */
 var SBC={url:'https://qeevsqrmltewbtrnfrfm.supabase.co',key:'sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd'};

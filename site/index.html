@@ -2043,7 +2043,7 @@ a.up-go{display:inline-block}
       if(name==='stats'||name==='statistik')loadEngine();
       if(name==='termine'&&!calMDone){calMDone=true;renderCal('ms-cal-m',true);}
     }
-    function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261210a';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
+    function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261210b';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
     /* Vergangene Abende: Liste mit Siegern und Highlights, Klick öffnet den kompletten Abend im Spielbetrieb (competition.html#abend/DATUM) */
     var abDone=false;
     function loadAbende(){
