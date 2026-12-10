@@ -906,6 +906,10 @@ var PACE=0.8;/* nur noch für Cricket ohne Erfahrungswerte */
 function mMin(md,ft){if(md.kind==='cricket'||!md.start)return md.min*PACE*(.25+.75*LEXP[ft]/2.5);
   var vpl=TM.vpl*(md.start/501)*(md.di?1.08:1),lpm=TM.lpm[ft]||LEXP[ft]||ft*1.7;
   return (lpm*(vpl*TM.spv+TM.legOv)+TM.matchOv)/60;}
+/* Turnierleitung: Legs der K.-o.-Phase im laufenden Abend ändern, solange dort noch nicht geworfen wurde */
+function koStarted(ev){return ev.matches.some(function(m){return m.kind!=='G'&&m.legs&&m.legs.some(function(l){return l.visits&&l.visits.length;});});}
+function koLegBar(ev){if(!(S.role==='lead'||!S.live)||ev.phase!=='running'||ev.plan.dko||ev.plan.sko||MD(ev).finals||koStarted(ev))return '';var L=legsOf(ev),cur=Math.max(L.ko||2,L.fin||2);
+  return '<section class="panel"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>K.-o.-Phase:</b> '+bo(L.ko||2)+' · Finale '+bo(L.fin||2)+'</span><span class="row" style="gap:6px">'+[2,3].map(function(ft){var on=(L.ko||2)===ft&&(L.fin||2)===ft;return '<button class="btn small'+(on?' primary':'')+'" data-act="kolegs" data-ft="'+ft+'">Ganze K.-o.-Phase '+bo(ft)+'</button>';}).join('')+'</span></div></section>';}
 function legTxt(md,L,p){if(p&&p.fko)return 'Gruppenphase '+bo(L.g)+(p.fko==='sko'?' · K.-o. '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko):' · Gewinnerseite '+bo(L.wb||L.ko)+' (Halbfinale '+bo(L.late||L.ko)+', Finale '+bo(L.side||L.ko)+') · Verliererseite '+bo(L.lb||L.ko))+' · Finale '+bo(L.fin);if(p&&p.sko)return 'Erste Runden '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);if(p&&p.dko)return 'Gewinnerseite '+bo(L.wb||L.g)+' · Verliererseite '+bo(L.lb||L.g)+' · Halbfinals '+bo(L.late||L.ko)+' · Seitenfinals '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);return (md.finals?'Vorrunde '+bo(L.g)+' · Zwischenrunde '+bo(L.g2)+' · K.-o. '+bo(L.ko):'Gruppe '+bo(L.g)+' · K.-o. '+bo(L.ko))+' · Finale '+bo(L.fin);}
 function makePlan(n,mode,nb,L,fmt){
   var md=MODES[mode];if(n<3)return null;nb=nb||2;L=L||legPreset(md,0);
@@ -1961,7 +1965,7 @@ function viewLead(){
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
     '<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+(pd?'Sieger: '+partH(ev,pd[0].part):'Abend läuft')+'</h2><span class="muted num">'+done+' von '+total+' Matches gespielt · '+ev.plan.txt+' · '+legTxt(MD(ev),legsOf(ev),ev.plan)+'</span></div>'+
     '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht)':' und in die Statistik übernommen')+'</span>'+(ev.test&&S.live&&S.role==='lead'?' <button class="btn small primary" data-act="mkreal">Doch als echten Abend werten (Statistik &amp; Ruhmeshalle)</button>':''):pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+(S.live&&S.role==='lead'&&ev&&!ev.test&&!ev.archived?'<button class="btn small" data-act="discard" style="border-color:#c0392b;color:#c0392b">🗑 Abend verwerfen (Demo)</button>':'')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
-    (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+lateBar(ev)+
+    (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+koLegBar(ev)+lateBar(ev)+
     '<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b,true);}).join('')+'</div>'+
     '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'<p class="muted" style="font-size:.82rem;margin:10px 0 0">Wird ein Board frei, kommt automatisch das nächste Match drauf. In der Gruppenphase schreibt ein freier Spieler aus derselben Gruppe, im K.-o. der Verlierer des letzten Matches am Board.</p></section>'+
     '<section class="panel"><h3>K.-o.-Runde</h3>'+koList(ev)+'</section></div><div class="grid g3">'+groupTables(ev)+'</div></div>';
@@ -2321,6 +2325,8 @@ function doAct(t,a,b){
   else if(a==='sbcopy'){var tx=waText(sbNext());try{navigator.clipboard.writeText(tx);t.textContent='Kopiert ✓';}catch(x){prompt('Text:',tx);}return 'stop';}
   else if(a==='sbtake'){var dL=sbNames(t.getAttribute('data-date'));dL.forEach(function(x){var p=ckPlayers().filter(function(q){return q.name===x.name||q.name===x.name+' (Gast)';})[0];
       if(!p)p=S.live?liveGuest(x.name):P(x.guest?x.name+' (Gast)':x.name,45,'',1,.3,null);S.reg[p.id]=true;});}
+  else if(a==='kolegs'){if(S.live&&S.role!=='lead')return 'stop';if(koStarted(ev))return 'stop';var ftn=+t.getAttribute('data-ft');var L2=JSON.parse(JSON.stringify(legsOf(ev)));['ko','fin','late','side','sk','wb','lb'].forEach(function(k){L2[k]=ftn;});ev.legs=L2;
+    ev.matches.forEach(function(m){if(m.kind!=='G'&&m.status!=='done'&&!(m.legs||[]).some(function(l){return l.visits&&l.visits.length;}))m.ft=ftn;});}
   else if(a==='mkreal'){if(S.role!=='lead'||!ev.archived)return 'stop';ev.test=false;}
   else if(a==='testtoggle'){S.testMode=!S.testMode;}
   else if(a==='watchsim'){S.live=false;S.ev=SIM_EV;S.role='spec';S.view='s-live';render();top();return 'stop';}
