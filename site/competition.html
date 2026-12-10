@@ -1168,6 +1168,8 @@ function liveEta(ev){if(!ev||ev.phase!=='running')return null;var md=MODES[ev.mo
   ev.matches.forEach(function(m){if(m.status==='done'&&m.t0&&m.t1&&m.ft){var a=(m.t1-m.t0)/6e4;if(a>1&&a<90){act+=a;mod+=mMin(md,m.ft);}}});
   var r=mod>20?Math.max(.6,Math.min(1.6,act/mod)):1,rest=0;
   ev.matches.forEach(function(m){if(m.status==='done')return;var x=mMin(md,m.ft||2)*r;if(m.status==='live'&&m.t0)x=Math.max(2,x-(now-m.t0)/6e4);rest+=x;});
+  /* K.-o.-Spiele, die erst nach der Gruppenphase angelegt werden, mitrechnen (Ende = ganzer Abend inkl. Finale) */
+  var miss=Math.max(0,((ev.plan&&ev.plan.total)||0)-ev.matches.length);if(miss){var L=legsOf(ev),kf=L.ko||L.k||3,ff=L.fin||L.f||kf;rest+=(Math.max(0,miss-1)*mMin(md,kf)+mMin(md,ff))*r;}
   var eta=new Date(now+rest/nbx*TM.idle*6e4);return String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0');}
 function evSummary(ev){try{
   var pd=podium(ev).slice(0,4).map(function(x){return{place:x.place,name:partN(ev,x.part),money:x.money||0,pts:x.pts||0};});
