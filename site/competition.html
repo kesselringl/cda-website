@@ -998,6 +998,9 @@ function buildSKO0(ev,ids){var D=skoNodes(ids.length),LL=legsOf(ev);
 function clock(min){var t=20*60+min;return Math.floor(t/60)%24+':'+String(t%60).padStart(2,'0');}
 function rr(ids){var a=ids.slice(),out=[],r,i;if(a.length%2)a.push(null);var n=a.length;
   for(r=0;r<n-1;r++){var round=[];for(i=0;i<n/2;i++){var x=a[i],y=a[n-1-i];if(x&&y)round.push(r%2?[y,x]:[x,y]);}out.push(round);a.splice(1,0,a.pop());}return out;}
+/* Boards dürfen in der Datenbank bei wartenden Spielen nur status/board/legs/writer/a/b/started setzen – Startzeit (t0) und „Freiwillige“ setzt deshalb nur die Turnierleitung; Boards setzen t0 beim ersten Wurf */
+function boardDev(){return typeof S!=='undefined'&&S&&S.live&&S.role!=='lead';}
+function isVol(ev,m){return !!(m&&(m.vol||(!m.writer&&ev.v>=2&&(m.stage==='Spiel um Platz 3'||isFinalM(m)))));}
 function newMatch(ev,o){var m={id:++ev.mid,a:null,b:null,ft:2,legs:[],status:'wait',board:null,over:false,winner:null,order:ev.mid,writer:null,started:false};for(var k in o)m[k]=o[k];return m;}
 var GL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function snake(ids,g){var out=[];for(var i=0;i<g;i++)out.push([]);ids.forEach(function(id,k){var row=Math.floor(k/g),col=row%2?g-1-k%g:k%g;out[col].push(id);});return out;}
@@ -1086,13 +1089,14 @@ function pickWriter(ev,b,m){
 }
 /* Gruppenphase (ab ev.v=2): Es schreibt immer jemand aus derselben Gruppe, gleichmäßig verteilt – wer in der Gruppe
    bisher am wenigsten geschrieben hat, ist dran (nicht der Verlierer). Erst im K.-o. schreibt wieder der Verlierer. */
-function pickGroupWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return null;ev.gw=ev.gw||{};
+function gwCounts(ev){var o={};ev.matches.forEach(function(x){if(x.kind==='G'&&x.writer&&x.status!=='wait')o[x.writer]=(o[x.writer]||0)+1;});return o;}
+function pickGroupWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return null;var GW=gwCounts(ev);
   var free=function(p){return !inMatch(ev,m,p)&&!memBusy(ev,p)&&!(ev.late&&ev.late[p]);},cand=[];
   grp.forEach(function(id){(ev.parts[id]?ev.parts[id].members:[]).forEach(function(p){if(free(p))cand.push(p);});});
   if(!cand.length){/* ganze Gruppe gerade beschäftigt: aushelfen darf, wer insgesamt am wenigsten geschrieben hat */
     cand=ev.pids.filter(free);cand.sort(function(x,y){return (ev.writes[x]||0)-(ev.writes[y]||0);});return cand[0]||null;}
-  cand.sort(function(x,y){return (ev.gw[x]||0)-(ev.gw[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});
-  var w=cand[0];ev.gw[w]=(ev.gw[w]||0)+1;return w;}
+  cand.sort(function(x,y){return (GW[x]||0)-(GW[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});
+  return cand[0];}
 function grpCanWrite(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return false;return grp.some(function(id){return id!==m.a&&id!==m.b&&ev.parts[id]&&ev.parts[id].members.some(function(p){return !(ev.late&&ev.late[p]);});});}
 function grpFreeWriter(ev,m){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(!grp)return true;
   return grp.some(function(id){return id!==m.a&&id!==m.b&&ev.parts[id]&&ev.parts[id].members.some(function(p){return !memBusy(ev,p)&&!(ev.late&&ev.late[p]);});});}
@@ -1130,18 +1134,18 @@ function fill(ev){
     if(ev.boards[b])continue;
     var c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});
     /* ab ev.v=2: Finale und Spiel um Platz 3 laufen gleichzeitig auf zwei Boards, Schreiber sind dort Freiwillige */
-    if((ev.v>=2||ev.date==='2026-12-03')&&p3Block(ev)){var fz=p3Block(ev);fz.writer=null;fz.vol=true;c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});}
+    if((ev.v>=2||ev.date==='2026-12-03')&&p3Block(ev)){var fz=p3Block(ev);fz.writer=null;if(!boardDev())fz.vol=true;c=ev.matches.filter(function(m){return m.status==='wait'&&m.a&&m.b&&!partBusy(ev,m.a)&&!partBusy(ev,m.b)&&!isLate(ev,m.a)&&!isLate(ev,m.b);});}
     if((ev.v>=2||ev.date==='2026-12-03')&&ev.boards.length>=2){var p3=ev.matches.filter(function(x){return x.stage==='Spiel um Platz 3'&&x.status==='wait';})[0],fi=p3&&ev.matches.filter(function(x){return x.stage==='Finale'&&x.status==='wait';})[0];
       if(p3&&fi){var ok=c.indexOf(p3)>=0&&c.indexOf(fi)>=0,fb=[];for(var bb=0;bb<ev.boards.length;bb++)if(!ev.boards[bb])fb.push(bb);
         c=c.filter(function(x){return x!==p3&&x!==fi;});
-        if(ok&&fb.length>=2&&!c.length){[[fi,fb[0]],[p3,fb[1]]].forEach(function(pr){var mm=pr[0],bx=pr[1];mm.status='live';mm.t0=Date.now();mm.board=bx;ev.boards[bx]=mm.id;newLeg(mm);mm.writer=null;mm.vol=true;});continue;}}}
+        if(ok&&fb.length>=2&&!c.length){[[fi,fb[0]],[p3,fb[1]]].forEach(function(pr){var mm=pr[0],bx=pr[1];mm.status='live';if(!boardDev())mm.t0=Date.now();mm.board=bx;ev.boards[bx]=mm.id;newLeg(mm);mm.writer=null;if(!boardDev())mm.vol=true;});continue;}}}
     if(ev.date>='2026-12-10'){c=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m)||!grpCanWrite(ev,m);});}
     else if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
     c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
     /* ab 10.12.2026: Gruppen reihum – A, B, C, D, A, … (Schreiber der Gruppe ist dann immer frei) */
     if(ev.date>='2026-12-10'&&c.some(function(m){return m.kind==='G';})){var gq=gQueue(ev);c.sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);});}
-    if(c[0]){var m=c[0];m.status='live';m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
+    if(c[0]){var m=c[0];m.status='live';if(!boardDev())m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;if(!boardDev())m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
   }
   if(hasKO(ev)&&ev.matches.every(function(m){return m.status==='done';})){ev.phase='done';ev.t1=Date.now();ev.summary=evSummary(ev);}
 }
@@ -1210,7 +1214,7 @@ function submitX(ev,b,val){
   var leg=curLeg(m),p=turn(leg),r=restX(ev,m,leg,p),who=thrower(ev,m,leg,p);
   if(s===r&&CO[r]){ev.ask[b]={p:p,score:s,min:minDarts(r),who:who};return '';}
   var bust=s>r||r-s===1||s===r;
-  leg.visits.push({p:p,who:who,score:s,bust:bust,darts:3,t:Date.now()});
+  if(!m.t0)m.t0=Date.now();leg.visits.push({p:p,who:who,score:s,bust:bust,darts:3,t:Date.now()});
   if(!bust)hl(ev,m,leg,who,s);
   return bust?'Überworfen. '+pn(who)+' bleibt auf '+r+'.':'';
 }
@@ -1221,7 +1225,7 @@ function quickCheck(ev,b,d){if(checkDarts(ev,b).indexOf(d)<0)return false;var m=
   S.input[b]='';submitX(ev,b,String(r));if(!ev.ask[b])return false;S.msg[b]=checkoutX(ev,b,d);if(!S.msg[b])S.msg[b]='Gecheckt mit '+d+' Dart'+(d>1?'s':'')+'! 🎯';return true;}
 function checkoutX(ev,b,darts){
   var m=byId(ev,ev.boards[b]),a=ev.ask[b];if(!m||!a)return '';
-  var leg=curLeg(m);leg.visits.push({p:a.p,who:a.who,score:a.score,bust:false,darts:darts,co:true,t:Date.now()});ev.ask[b]=null;
+  var leg=curLeg(m);if(!m.t0)m.t0=Date.now();leg.visits.push({p:a.p,who:a.who,score:a.score,bust:false,darts:darts,co:true,t:Date.now()});ev.ask[b]=null;
   var ld=sum(leg.visits.filter(function(v){return v.p===a.p;}).map(function(v){return v.darts;}));
   var pt=ev.parts[a.p===0?m.a:m.b];hl(ev,m,leg,a.who,a.score,true,ld,pt.members.length===1&&pt.start===501);
   return winLeg(ev,m,leg,a.p,ld);
@@ -1244,7 +1248,7 @@ function cDart(ev,b,n,mult){
 function cEnd(ev,b,won){
   var m=byId(ev,ev.boards[b]);if(!m||m.over)return '';
   var leg=curLeg(m),p=turn(leg),cur=ev.cin[b],who=thrower(ev,m,leg,p),marks=sum(cur.map(function(d){return d.m;}));
-  leg.visits.push({p:p,who:who,dl:cur.slice(),darts:won?cur.length:3,marks:marks,t:Date.now()});ev.cin[b]=[];
+  if(!m.t0)m.t0=Date.now();leg.visits.push({p:p,who:who,dl:cur.slice(),darts:won?cur.length:3,marks:marks,t:Date.now()});ev.cin[b]=[];
   if(marks>=6)ev.hl.unshift({t:marks+' Marks',who:who,v:leg.visits[leg.visits.length-1]});
   if(won){var ld=sum(leg.visits.filter(function(v){return v.p===p;}).map(function(v){return v.darts;}));return winLeg(ev,m,leg,p,ld);}
   return '';
@@ -1865,7 +1869,7 @@ function boardCard(ev,b,withBtn){
   if(!m)return '<div class="panel bcard"><div class="bhead">'+head+'<span class="pill free">frei</span></div><p class="muted" style="margin:0">'+(ev.phase==='done'?'Abend beendet.':'Wartet auf das nächste Match.')+'</p></div>';
   var leg=curLeg(m),t=turn(leg),cr=MD(ev).kind==='cricket',st=cr?cState(m,leg,{p:t,dl:ev.cin[b]}):null;
   var row=function(p){var id=p?m.b:m.a;return '<span class="n'+(!m.over&&m.started&&t===p?' on':'')+'">'+partH(ev,id)+'</span><span class="av num">'+sideQ(ev,m,p)+'</span><span class="l num">'+legsWon(m,p)+'</span><span class="r num">'+(m.over?'':cr?st.pts[p]:restX(ev,m,leg,p))+'</span>';};
-  return '<div class="panel bcard"><div class="bhead">'+head+'<span class="pill live">'+(m.over?'Ergebnis':m.started?'live':'aufgerufen')+'</span></div><span class="muted" style="font-size:.8rem">'+m.stage+(placeNote(ev,m)&&placeNote(ev,m)!==m.stage?' · '+placeNote(ev,m):'')+' · Best of '+(m.ft*2-1)+' · Schreiber: '+(m.writer?pnh(m.writer):m.vol?'Freiwillige':'offen')+'</span><div class="mini">'+row(0)+row(1)+'</div>'+
+  return '<div class="panel bcard"><div class="bhead">'+head+'<span class="pill live">'+(m.over?'Ergebnis':m.started?'live':'aufgerufen')+'</span></div><span class="muted" style="font-size:.8rem">'+m.stage+(placeNote(ev,m)&&placeNote(ev,m)!==m.stage?' · '+placeNote(ev,m):'')+' · Best of '+(m.ft*2-1)+' · Schreiber: '+(m.writer?pnh(m.writer):isVol(ev,m)?'Freiwillige':'offen')+'</span><div class="mini">'+row(0)+row(1)+'</div>'+
     (withBtn?'<div class="row"><button class="btn small" data-act="view" data-v="b'+b+'">Zum Scorer</button>'+(noSim()?'':'<button class="btn small" data-act="sim" data-b="'+b+'">Match simulieren</button>')+'</div>':'')+'</div>';
 }
 function groupTables(ev){
@@ -1878,9 +1882,9 @@ function groupTables(ev){
   return out;
 }
 /* voraussichtlicher Schreiber für die Liste „Als Nächstes“ (ändert nichts) */
-function wPredict(ev,m){var st=String(m.stage||'');if(m.vol||st==='Spiel um Platz 3'||(isFinalM(m)&&ev.date>='2026-12-10'))return 'Freiwillige';
+function wPredict(ev,m){var st=String(m.stage||'');if(isVol(ev,m)||st==='Spiel um Platz 3'||(isFinalM(m)&&ev.date>='2026-12-10'))return 'Freiwillige';
   if(m.kind==='G'){var gs=m.ph===2?ev.groups2:ev.groups,grp=gs&&gs[m.group];if(grp){var c=[];grp.forEach(function(id){(ev.parts[id]?ev.parts[id].members:[]).forEach(function(p){if(!inMatch(ev,m,p)&&!(ev.late&&ev.late[p]))c.push(p);});});
-    if(c.length){var gw=ev.gw||{};c.sort(function(x,y){return (gw[x]||0)-(gw[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});return pnh(c[0])+(c.length>1?' <span class="muted">(oder '+c.slice(1).map(function(p){return pnh(p);}).join(', ')+')</span>':'');}}}
+    if(c.length){var gw=gwCounts(ev);c.sort(function(x,y){return (gw[x]||0)-(gw[y]||0)||(ev.writes[x]||0)-(ev.writes[y]||0);});return pnh(c[0])+(c.length>1?' <span class="muted">(oder '+c.slice(1).map(function(p){return pnh(p);}).join(', ')+')</span>':'');}}}
   return 'Verlierer des vorherigen Matches am Board';}
 function queue(ev,n){var gq=gQueue(ev),w=ev.matches.filter(function(m){return m.status==='wait';}).sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);}).slice(0,n);
   return w.length?'<ul class="mlist">'+w.map(function(m){return mItem(ev,m).replace(/<\/li>$/,'<span class="qw">✍ Schreiber: '+wPredict(ev,m)+'</span></li>');}).join('')+'</ul>':'<p class="muted" style="margin:0">Keine weiteren Matches.</p>';}
@@ -1921,7 +1925,7 @@ function tCard(ev,m,num,x,y){
     var nm=id?partH(ev,id):'<span class="tph">'+(f?(m[s?'fromBL':'fromAL']?'Verlierer':'Sieger')+' #'+num[f]:'offen')+'</span>';
     var me=S.me&&id&&ev.parts[id]&&ev.parts[id].members.indexOf(S.me)>=0;if(me)mine=1;
     return '<div class="tr'+(won?' w':lost?' l':'')+(me?' me':'')+'"><span class="tn">'+nm+'</span>'+(done||live?'<span class="tq num" title="'+(MD(ev).kind==='cricket'?'MPR':'Average')+' in diesem Match">'+sideQ(ev,m,s)+'</span>':'')+'<span class="ts num">'+(done||live?legsWon(m,s):'')+'</span></div>';};
-  var wr=m.writer?'✎ Schreiber: '+(S.me&&m.writer===S.me?'<b class="tme">'+pn(m.writer)+' (du)</b>':pn(m.writer)):live?'✎ Schreiber: '+(m.vol?'Freiwillige':'offen'):'';
+  var wr=m.writer?'✎ Schreiber: '+(S.me&&m.writer===S.me?'<b class="tme">'+pn(m.writer)+' (du)</b>':pn(m.writer)):live?'✎ Schreiber: '+(isVol(ev,m)?'Freiwillige':'offen'):'';
   var A=side(0),B=side(1);
   return '<div class="tcard'+(live?' live':done?' done':'')+(mine?' mine':'')+'" style="left:'+x+'px;top:'+y+'px"><div class="tt"><b>#'+num[m.id]+'</b>'+(live?'<span class="tlive">Board '+(m.board+1)+(m.started?' · läuft':' · aufgerufen')+'</span>':'')+(n?'<span class="tnote" title="'+n+'">'+n+'</span>':'')+'</div>'+A+B+'<div class="twr">'+wr+'</div></div>';}
 function treeBox(ev,set,root,num,title){
@@ -1999,7 +2003,7 @@ function ceremonyList(ev,pd){var md=MD(ev),n=md.finals?8:3;return '<ul class="re
 function callScreen(ev,b,m){
   return '<div class="call"><span class="stage">Board '+(b+1)+' · '+MD(ev).name+' · '+m.stage+' · Best of '+(m.ft*2-1)+'</span><h2 class="callh">Match aufgerufen</h2>'+
     '<div class="vs"><span>'+partH(ev,m.a)+'</span><i>gegen</i><span>'+partH(ev,m.b)+'</span></div>'+
-    '<div class="writer'+(m.writer||m.vol?'':' none')+'"><span class="wl">✎ Schreiber</span><span class="wn">'+(m.writer?pnh(m.writer):m.vol?'Freiwillige vor':'Bitte festlegen')+'</span></div>'+
+    '<div class="writer'+(m.writer||isVol(ev,m)?'':' none')+'"><span class="wl">✎ Schreiber</span><span class="wn">'+(m.writer?pnh(m.writer):isVol(ev,m)?'Freiwillige vor':'Bitte festlegen')+'</span></div>'+
     '<p class="muted" style="margin:0"><b>'+partH(ev,(m.legs[0]&&m.legs[0].starter)?m.b:m.a)+'</b> beginnt das erste Leg. Ausbullen entscheidet? <button class="btn small" data-act="swapst" data-b="'+b+'">⇄ Anwurf tauschen</button>'+(ev.btype[b]==='pc'?'<br><span style="font-size:.85rem">Tastatur: <kbd>←</kbd> '+partN(ev,m.a)+' beginnt · <kbd>→</kbd> '+partN(ev,m.b)+' beginnt</span>':'')+'</p><button class="btn primary" data-act="go" data-b="'+b+'">Alle da, Match starten'+(ev.btype[b]==='pc'?' <kbd>Enter</kbd>':'')+'</button></div>';
 }
 function overPanel(ev,b,m){
@@ -2011,7 +2015,7 @@ function overPanel(ev,b,m){
     if(!a&&!b2)return '';return '<div class="mc-r"><b class="'+(wa?'mc-w':'')+'">'+(a||'–')+'</b><span>'+lb+'</span><b class="'+(wb?'mc-w':'')+'">'+(b2||'–')+'</b></div>';};
   var card='<div class="mcard"><div class="mc-h"><span class="'+(w===0?'mc-win':'')+'">'+partH(ev,m.a)+'</span><span class="mc-sc num">'+legsWon(m,0)+' : '+legsWon(m,1)+'</span><span class="'+(w===1?'mc-win':'')+'">'+partH(ev,m.b)+'</span></div>'+
     row(cr?'Marks/Runde':'Average',st[0].q,st[1].q)+(cr?'':row('180er',st[0].t180||'',st[1].t180||'')+row('140+',st[0].t140||'',st[1].t140||'')+row('Höchstes Finish',st[0].hf||'',st[1].hf||'')+row('Kürzestes Leg (Darts)',st[0].best||'',st[1].best||'','low'))+'</div>';
-  return '<div class="over"><span class="muted">Match beendet</span><span class="res">'+partH(ev,w===0?m.a:m.b)+' gewinnt '+legsWon(m,w)+':'+legsWon(m,1-w)+'</span>'+card+'<span>Schreiber fürs nächste Match an diesem Board: <b>'+partH(ev,w===0?m.b:m.a)+'</b></span><div class="row" style="justify-content:center"><button class="btn primary" data-act="commit" data-b="'+b+'">Ergebnis speichern, nächstes Match <kbd>Enter</kbd></button><button class="btn" data-act="undo" data-b="'+b+'">Korrigieren</button></div></div>';
+  return '<div class="over"><span class="muted">Match beendet</span><span class="res">'+partH(ev,w===0?m.a:m.b)+' gewinnt '+legsWon(m,w)+':'+legsWon(m,1-w)+'</span>'+card+'<span>Schreiber fürs nächste Match an diesem Board: <b>'+partH(ev,w===0?m.b:m.a)+'</b></span><span class="acd" id="acd'+b+'" style="font-size:1.1rem">Nächstes Match startet automatisch in <b>10</b> s</span><div class="row" style="justify-content:center"><button class="btn primary" data-act="commit" data-b="'+b+'">Ergebnis speichern, nächstes Match <kbd>Enter</kbd></button><button class="btn" data-act="undo" data-b="'+b+'">Korrigieren</button></div></div>';
 }
 function ceremony(ev){
   var pd=podium(ev),md=MD(ev),top=pd.slice(0,3),by={};top.forEach(function(x){by[x.place]=x;});
@@ -2027,7 +2031,7 @@ function viewBoard(b){
   if(ev.phase==='done')return ceremony(ev);
   if(!m)return '<div class="panel idle"><div class="big-n">Board '+(b+1)+'</div><p class="muted" style="margin:0">'+(ev.phase==='checkin'?'Der Abend ist noch nicht gestartet.':'Gerade kein Match. Sobald zwei Teilnehmer frei sind, erscheint es hier automatisch.')+'</p></div>';
   if(!m.started)return callScreen(ev,b,m);
-  var leg=curLeg(m),t=turn(leg),dv=devType(),tab=dv==='tablet',head='<div class="sb-head"><span class="stage">Board '+(b+1)+devTag(dv)+' · '+MD(ev).name+' · '+m.stage+'</span>'+'<span class="wsmall">Schreiber: '+(m.writer?pnh(m.writer):m.vol?'Freiwillige':'offen')+'</span><span class="fmt num">Leg '+m.legs.length+' · '+MD(ev).sub+' · Best of '+(m.ft*2-1)+'</span>'+(canSwap(m)?'<button class="btn small" data-act="swapst" data-b="'+b+'" title="Wer das Ausbullen gewinnt, beginnt – am PC auch mit ← / →">⇄ Anwurf tauschen'+(tab?'':' <kbd>← →</kbd>')+'</button>':'')+'</div>';
+  var leg=curLeg(m),t=turn(leg),dv=devType(),tab=dv==='tablet',head='<div class="sb-head"><span class="stage">Board '+(b+1)+devTag(dv)+' · '+MD(ev).name+' · '+m.stage+'</span>'+'<span class="wsmall">Schreiber: '+(m.writer?pnh(m.writer):isVol(ev,m)?'Freiwillige':'offen')+'</span><span class="fmt num">Leg '+m.legs.length+' · '+MD(ev).sub+' · Best of '+(m.ft*2-1)+'</span>'+(canSwap(m)?'<button class="btn small" data-act="swapst" data-b="'+b+'" title="Wer das Ausbullen gewinnt, beginnt – am PC auch mit ← / →">⇄ Anwurf tauschen'+(tab?'':' <kbd>← →</kbd>')+'</button>':'')+'</div>';
   return '<div class="scorer'+(tab?' tablet':'')+(MD(ev).kind==='cricket'?' cr':' x01')+(m.over?' is-over':'')+'">'+head+(MD(ev).kind==='cricket'?cricketBoard(ev,b,m,leg,t):x01Board(ev,b,m,leg,t))+'</div>';
 }
 function x01Board(ev,b,m,leg,t){
@@ -2426,6 +2430,12 @@ if(!SITE){try{var ss=JSON.parse(sessionStorage.getItem('cda-sb')||'null');if(ss&
   else if(/#live/.test(location.hash)){S.role=S.role||'spec';if(!/^s-/.test(S.view))S.view='s-live';if(/#live\/stat/.test(location.hash))S.view='s-stats';else if(/#live\/baum/.test(location.hash))S.view='s-tree';
     /* Link von der Startseite: echten Abend von heute als Zuschauer öffnen */
     if(LIVEAUTH&&S.role==='spec'){S.live=true;SV.date=realToday();realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){if(!row){S.live=false;S.role=null;S.view='gate';}render();}).catch(function(){S.live=false;S.role=null;S.view='gate';render();});}}
+  /* Nach Matchende: 10 Sekunden Countdown, dann wird das Ergebnis automatisch gespeichert und das nächste Match gestartet (nur am Board-Bildschirm) */
+  var ACD={};
+  setInterval(function(){try{var ev=S.ev;if(!ev||ev.phase!=='running'||S.role==='spec'||!/^b\d$/.test(S.view||''))return;var b=+S.view.slice(1),m=byId(ev,ev.boards[b]);
+    if(!m||!m.over){delete ACD[b];return;}var key=m.id+':'+m.legs.length;if(!ACD[b]||ACD[b].k!==key)ACD[b]={k:key,at:Date.now()+10000};
+    var left=Math.ceil((ACD[b].at-Date.now())/1000),el=DOC.getElementById('acd'+b);if(el&&left>0)el.innerHTML='Nächstes Match startet automatisch in <b>'+left+'</b> s';
+    if(left<=0){delete ACD[b];liveRun(b,function(){var mm=byId(S.ev,S.ev.boards[b]);if(mm&&mm.over)commit(S.ev,b);});S.msg[b]='';render();}}catch(e){}},500);
   /* Spiel um Platz 3 freischalten, falls es nur am Finale-Schreiber hängt (Turnierleitung/Board-PC) */
   setInterval(function(){try{var ev=S.ev;if(!S.live||!ev||ev.phase!=='running'||S.role==='spec')return;if(!(ev.v>=2||ev.date==='2026-12-03'||ev.date>='2026-12-10'))return;
     if(p3Block(ev)||(S.role==='lead'&&stuckG(ev))){liveRun(null,function(){fill(S.ev);});render();}}catch(e){}},3000);
