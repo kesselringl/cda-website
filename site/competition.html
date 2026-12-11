@@ -713,6 +713,16 @@ select option{background:#151a17;color:#f2f2ee;font-size:1.05rem;font-weight:600
 .hlcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hlc .hl li{display:flex!important;gap:8px;align-items:baseline;grid-template-columns:none!important;padding:4px 0}.hlc .hl b{white-space:nowrap;flex:none;min-width:0!important;width:auto!important;font-size:1.05rem}.hlc .hl span{font-size:.85rem;line-height:1.25}.hlc h4{margin:0 0 6px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}@media(max-width:700px){.hlcols{grid-template-columns:1fr}}
 #sban{display:none}#sban.on{display:block;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;max-width:min(900px,94vw);background:#c0392b;color:#fff;font-weight:800;font-size:1.3rem;padding:14px 22px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center;animation:sbp 1s ease-in-out infinite alternate}#sban small{display:block;font-weight:500;font-size:.9rem;margin-top:4px;opacity:.95}@keyframes sbp{from{box-shadow:0 0 0 0 rgba(192,57,43,.8)}to{box-shadow:0 0 0 12px rgba(192,57,43,0)}}
 .etal{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:.9rem;color:var(--muted)}.etal b{color:var(--ink);font-family:var(--f-display)}
+.tvbar,.tvdots{display:none}
+body.tv{cursor:none;overflow:hidden}body.tv header.top{display:none}html.tvh{font-size:clamp(16px,1.2vw,44px)}
+body.tv #view{max-width:none;width:100%;padding:0 2.2vw 1.5vw;height:calc(100vh - 7.5rem);overflow:hidden}
+body.tv .tvbar{display:flex;align-items:center;gap:1.2rem;padding:1rem 2.2vw .6rem;border-bottom:3px solid var(--green,#1f8a3b);margin-bottom:1rem}
+body.tv .tvbar img{height:3.6rem}body.tv .tvbar .tvtt{flex:1;display:block}body.tv .tvbar .tvtt b{display:block!important;font-family:var(--f-display);font-size:2.2rem;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+body.tv .tvbar .tvtt span{display:block;color:var(--muted);font-size:1.05rem;margin-top:.3rem}body.tv .tvclock{font-family:var(--f-display);font-size:2.6rem}
+body.tv .tvdots{display:flex;gap:.5rem;position:fixed;bottom:.8rem;right:2.2vw}body.tv .tvdots i{display:block;width:2.4rem;height:.35rem;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}body.tv .tvdots i.on b{display:block;height:100%;background:var(--green,#1f8a3b);animation:tvp linear forwards}
+@keyframes tvp{from{width:0}to{width:100%}}
+body.tv .tvh2{font-family:var(--f-display);font-size:2rem;text-transform:uppercase;margin:0 0 .8rem}body.tv .btn,body.tv [data-tab],body.tv .liveDot{pointer-events:none}
+body.tv .tvidle{display:grid;place-items:center;height:100%;text-align:center}body.tv .tvidle img{height:14rem}body.tv .tvidle h2{font-family:var(--f-display);font-size:4rem;margin:.6rem 0 .2rem;text-transform:uppercase}body.tv .tvidle p{font-size:1.6rem;color:var(--muted);margin:0}
 .kwarn{background:rgba(192,57,43,.14);border:1px solid #c0392b;color:#ff8a7a;border-radius:10px;padding:8px 12px;margin:6px 0 8px;font-weight:600}
 </style>
 
@@ -724,7 +734,9 @@ select option{background:#151a17;color:#f2f2ee;font-size:1.05rem;font-weight:600
   <div class="wrap demo-note"><b>Simulation – keine echten Ergebnisse.</b> Der laufende Abend und die Saison 2026 sind ausgedacht. Die echte Saison startet am 07.01.2027. <a href="index.html#masters">Zur Homepage: CDA Masters</a></div>
 </header>
 
+<div class="tvbar" id="tvbar"></div>
 <main class="wrap" id="view" aria-live="polite"></main>
+<div class="tvdots" id="tvdots"></div>
 
 <script>
 (function(){
@@ -1539,6 +1551,7 @@ window.addEventListener('resize',function(){try{fitBoard();}catch(e){}});
 function render(){
   if(S.ev&&S.ev.phase==='checkin')ckSave();
   var v0=S.view;hit(S.arch?'abend':'spielbetrieb');if(!S.arch&&S.view==='live'||S.view==='s-live')hit('live');if(S.view==='lead')hit('leitung');if(/^b\d$/.test(S.view))hit('board');
+  if(S.tv)S.view='s-tv';
   if(!canSee(S.view))S.view=SITE?'season':'gate';
   renderTabs();if(!SITE)syncBadge();if(S.view==='gate')gateLoad();var ev=S.ev,v=S.view;
   var keepX=v0===S.view?[].map.call(V.querySelectorAll('.twrap'),function(w){return w.scrollLeft;}):[];
@@ -1550,11 +1563,13 @@ function render(){
   else if(v==='s-tree'){if(!V._tsc){V._tsc=1;V.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('twrap'))V._tsT=Date.now();},true);V.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.twrap'))V._tsT=Date.now();},true);}
     var th=viewTree(),busy=v0===S.view&&V._th&&Date.now()-(V._tsT||0)<2500;if(!busy&&V._th!==th){V.innerHTML=th;V._th=th;}}
   else if(v==='s-stats')V.innerHTML=viewSpecStats();
+  else if(S.tv)V.innerHTML=viewTv();
   else if(v==='season')V.innerHTML=viewSeason();
   else if(v==='profile')V.innerHTML=viewProfile(S.pid);
   else V.innerHTML=viewBoard(+v.slice(1));
-  try{if(!SITE)sessionStorage.setItem('cda-sb',JSON.stringify({role:S.role,view:S.view,me:S.me}));}catch(e){}
+  try{if(!SITE&&!S.tv)sessionStorage.setItem('cda-sb',JSON.stringify({role:S.role,view:S.view,me:S.me}));}catch(e){}
   try{fitBoard();}catch(e){}
+  try{tvFit();}catch(e){}
   if(keepX.length)[].forEach.call(V.querySelectorAll('.twrap'),function(w,i){if(keepX[i])w.scrollLeft=keepX[i];});
 }
 /* --- Auswahl / Anmeldung --- */
@@ -1590,7 +1605,7 @@ function viewGate(){
 /* --- Zuschauer / Spieler --- */
 function hasMe(ev,partId){var p=ev.parts[partId];return !!(p&&S.me&&p.members.indexOf(S.me)>=0);}
 function meBox(ev){
-  if(ev.phase==='checkin')return '';
+  if(ev.phase==='checkin'||S.tv)return '';
   var ids=[];Object.keys(ev.parts).forEach(function(k){ev.parts[k].members.forEach(function(p){ids.push(p);});});
   ids.sort(function(a,b){return pn(a).localeCompare(pn(b),'de');});
   var sel='<label for="me" class="muted">Ich bin:</label><select id="me" data-me="1"><option value="">– Name wählen –</option>'+ids.map(function(id){return '<option value="'+id+'"'+(S.me===id?' selected':'')+'>'+esc(pn(id))+'</option>';}).join('')+'</select>';
@@ -1620,6 +1635,29 @@ function viewSpecLive(){
     '<div class="grid g2"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,4)+'<h3 style="margin-top:16px">Zuletzt gespielt</h3>'+(recent.length?'<ul class="mlist">'+recent.map(function(m){return mItem(ev,m);}).join('')+'</ul>':'<p class="muted" style="margin:0">Noch kein Match beendet.</p>')+'</section>'+
     '<section class="panel"><h3>Highlights des Abends</h3>'+hlList(ev)+'</section></div>'+(ev.phase==='running'?allOpen(ev):'')+'</div>';
 }
+/* --- Fernseher-Anzeige (competition.html#tv): wechselt automatisch zwischen Boards, Tabellen, Turnierbaum und Highlights --- */
+var TV={i:0,at:0,key:''};
+function tvSlides(ev){if(S.tvNone||!ev||ev.phase==='checkin')return['idle'];
+  var hasG=ev.matches.some(function(m){return m.kind==='G';}),ko=ev.matches.some(function(m){return m.kind==='KO';}),gOpen=ev.matches.some(function(m){return m.kind==='G'&&m.status!=='done';});
+  if(ev.phase==='done')return['result','hl'].concat(ko?['tree']:[]);
+  var o=['boards'];if(hasG)o.push('table');if(ko&&!gOpen)o.push('tree');if(ko&&!gOpen)o.push('boards');o.push('hl');return o;}
+function tvDur(k){return k==='boards'?25:k==='table'?18:k==='tree'?18:k==='result'?25:15;}
+function tvTick(){var sl=tvSlides(S.ev),k=sl.join(',');if(k!==TV.key){TV.key=k;TV.i=0;TV.at=Date.now();}
+  if(Date.now()-TV.at>tvDur(sl[TV.i%sl.length])*1000){TV.i=(TV.i+1)%sl.length;TV.at=Date.now();render();}
+  var c=DOC.getElementById('tvclk');if(c)c.textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+function viewTv(){var ev=S.ev,sl=tvSlides(ev),cur=sl[TV.i%sl.length],md=ev?MD(ev):MODES[S.mode],out;
+  var bar=DOC.getElementById('tvbar');if(bar)bar.innerHTML='<img src="logo-sm.webp" alt=""><div class="tvtt"><b>'+(md?md.name:'CDA Spielbetrieb')+'</b><span>Clochard Darter Augsburg e.V. · '+(ev&&ev.venueName||'Bismarck Bistro')+(ev?' · '+wdS(ev.date)+' '+dshort(ev.date):'')+'</span></div><div class="tvclock" id="tvclk">'+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'</div>';
+  var dots=DOC.getElementById('tvdots');if(dots)dots.innerHTML=sl.length>1?sl.map(function(_,i){return '<i class="'+(i===TV.i%sl.length?'on':'')+'">'+(i===TV.i%sl.length?'<b style="animation-duration:'+tvDur(cur)+'s"></b>':'')+'</i>';}).join(''):'';
+  if(cur==='idle')return '<div class="tvidle"><div><img src="logo-sm.webp" alt=""><h2>'+(S.tvNone?'Heute kein Spielbetrieb':'Gleich geht’s los')+'</h2><p>'+(S.tvNone?'Clochard Darter Augsburg e.V.':md.name+' · '+md.sub)+'</p></div></div>';
+  if(cur==='boards'){var recent=ev.matches.filter(function(m){return m.status==='done';}).slice(-4).reverse();
+    out='<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b);}).join('')+'</div>'+
+      '<div class="grid g2" style="margin-top:20px"><section class="panel"><h3>Als Nächstes</h3>'+queue(ev,5)+'</section><section class="panel"><h3>Zuletzt gespielt</h3>'+(recent.length?'<ul class="mlist">'+recent.map(function(m){return mItem(ev,m);}).join('')+'</ul>':'<p class="muted" style="margin:0">Noch kein Match beendet.</p>')+'</section></div>';}
+  else if(cur==='table')out=viewSpecTable();
+  else if(cur==='tree')out=viewTree();
+  else if(cur==='result')out='<section class="panel"><h2 class="tvh2">Siegerehrung</h2>'+resultBoard(ev)+'</section>';
+  else out='<section class="panel"><h2 class="tvh2">Highlights des Abends</h2>'+nightKpis(ev)+'<div style="margin-top:16px">'+hlList(ev)+'</div></section>';
+  return '<div class="tvfit">'+out+'</div>';}
+function tvFit(){if(!S.tv)return;var f=V.querySelector('.tvfit');if(!f)return;f.style.zoom='';var h=V.clientHeight,w=V.clientWidth,sh=f.scrollHeight,sw=f.scrollWidth;var z=Math.min(1.25,h/sh,w/sw);if(z<1||z>1.02)f.style.zoom=Math.max(.45,z).toFixed(3);}
 function viewSpecTable(){
   var ev=S.ev;if(ev.phase==='checkin')return viewSpecLive();
   var done=ev.matches.filter(function(m){return m.status==='done';}).length;
@@ -2035,7 +2073,7 @@ function viewLead(){
   var ev=S.ev,done=ev.matches.filter(function(m){return m.status==='done';}).length,total=ev.plan.total;
   var pd=ev.phase==='done'?podium(ev):null;
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
-    '<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+(pd?'Sieger: '+partH(ev,pd[0].part):'Abend läuft')+'</h2><span class="muted num">'+done+' von '+total+' Matches gespielt · '+ev.plan.txt+' · '+legTxt(MD(ev),legsOf(ev),ev.plan)+'</span></div>'+
+    '<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+(pd?'Sieger: '+partH(ev,pd[0].part):'Abend läuft')+'</h2><span class="muted num">'+done+' von '+total+' Matches gespielt · '+ev.plan.txt+' · '+legTxt(MD(ev),legsOf(ev),ev.plan)+'</span>'+(S.live?' <a class="muted" style="font-size:.82rem;margin-left:8px" href="competition.html#tv" target="_blank" rel="noopener">📺 Fernseher-Anzeige öffnen</a>':'')+'</div>'+
     '<div class="row">'+(pd&&ev.archived?'<span class="pill" style="background:var(--green);color:#fff;padding:6px 12px">✓ Abend abgeschlossen'+(ev.test?' (Testabend – zählt nicht)':' und in die Statistik übernommen')+'</span>'+(ev.test&&S.live&&S.role==='lead'?' <button class="btn small primary" data-act="mkreal">Doch als echten Abend werten (Statistik &amp; Ruhmeshalle)</button>':''):pd?'<button class="btn small primary" data-act="archive">Abend abschließen und in die Saison übernehmen</button>':(S.live&&ev.test&&!REALHOST?'<button class="btn small'+(S.simRun?' primary':'')+'" data-act="simrun">'+(S.simRun?'⏸ Live-Demo anhalten':'▶ Live-Demo abspielen')+'</button>':'')+(noSim()?'':'<button class="btn small" data-act="simall">Rest simulieren</button>'))+(S.live&&!(ev&&ev.test)?'':'<button class="btn small" data-act="reset">'+(S.live?'Testabend löschen':'Neuer Abend')+'</button>')+(S.live&&S.role==='lead'&&ev&&!ev.test&&!ev.archived?'<button class="btn small" data-act="discard" style="border-color:#c0392b;color:#c0392b">🗑 Abend verwerfen (Demo)</button>':'')+'</div></div><div class="progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div></section>'+
     (pd?'<section class="panel"><h3>Siegerehrung</h3>'+resultBoard(ev)+'</section>':'')+koLegBar(ev)+lateBar(ev)+
     '<div class="grid '+(ev.boards.length>2?'g3':'g2')+'">'+ev.boards.map(function(_,b){return boardCard(ev,b,true);}).join('')+'</div>'+
@@ -2507,6 +2545,11 @@ if(!SITE){try{var ss=JSON.parse(sessionStorage.getItem('cda-sb')||'null');if(ss&
   if(ah){S.arch=ah[1];S.role='spec';S.view=ah[2]==='baum'?'s-tree':ah[2]==='stat'?'s-stats':ah[2]==='tabelle'?'s-table':'s-live';S.live=true;SV.date=ah[1];
     V.innerHTML='<p class="cap" style="padding:40px 0">Abend wird geladen …</p>';
     realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){if(!row||row.status!=='done'){S.arch=null;S.live=false;S.role=null;S.view='gate';}render();}).catch(function(){S.arch=null;S.live=false;S.role=null;S.view='gate';render();});}
+  else if(/#tv/.test(location.hash)){S.tv=true;S.role='spec';S.view='s-tv';DOC.body.classList.add('tv');document.documentElement.classList.add('tvh');
+    var tvLoad=function(){if(!LIVEAUTH){render();return;}S.live=true;SV.date=realToday();realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){S.tvNone=!row;render();}).catch(function(){render();});};
+    tvLoad();setInterval(function(){if(!S.ev||S.ev.phase==='checkin'||SV.date!==realToday())tvLoad();},30000);setInterval(tvTick,1000);addEventListener('resize',function(){try{tvFit();}catch(e){}});
+    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});document.addEventListener('visibilitychange',function(){if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});});}catch(e){}
+    document.addEventListener('dblclick',function(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}});}
   else if(/#live/.test(location.hash)){S.role=S.role||'spec';if(!/^s-/.test(S.view))S.view='s-live';if(/#live\/stat/.test(location.hash))S.view='s-stats';else if(/#live\/baum/.test(location.hash))S.view='s-tree';
     /* Link von der Startseite: echten Abend von heute als Zuschauer öffnen */
     if(LIVEAUTH&&S.role==='spec'){S.live=true;SV.date=realToday();realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){if(!row){S.live=false;S.role=null;S.view='gate';}render();}).catch(function(){S.live=false;S.role=null;S.view='gate';render();});}}
