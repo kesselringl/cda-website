@@ -626,6 +626,10 @@ function prevMds(P){if(P.matchdays)return P.matchdays;return(P.matches||[]).filt
 // ---------- Competition-Daten ----------
 function seasonEvents(year,mode){return EVENTS.filter(function(e){return e.date.slice(0,4)===String(year)&&(!mode||e.mode===mode);});}
 function potFor(year){return seasonEvents(year,'m501').reduce(function(a,e){return a+((e.summary.np||e.summary.n||0)*POT_FEE);},0);}
+/* Monatswertung der Competition (gleiche Punkte wie im Spielbetrieb): 1 fürs Mitspielen + 10/7/5/4 für Platz 1–4, 2 für Platz 5–8 */
+function compMonth(ym){var R={};EVENTS.filter(function(e){return e.date.slice(0,7)===ym&&e.mode!=='finals';}).forEach(function(e){(e.summary&&e.summary.all||[]).forEach(function(x){(x.name||'').split(' & ').forEach(function(n){n=n.replace(/ \(Gast\)$/,'');var r=R[n]||(R[n]={name:n,pts:0,n:0,wins:0});r.pts+=1+({1:10,2:7,3:5,4:4}[x.place]||(x.place<=8?2:0));r.n++;if(x.place===1)r.wins++;});});});
+  return Object.keys(R).map(function(k){return R[k];}).sort(function(a,b){return b.pts-a.pts||b.wins-a.wins;});}
+function compMonths(){var o=[];EVENTS.forEach(function(e){var k=e.date.slice(0,7);if(o.indexOf(k)<0)o.push(k);});return o.sort().reverse();}
 function mastersRanking(year){var R={};seasonEvents(year,'m501').forEach(function(e){(e.summary.all||[]).forEach(function(x){(x.name||'').split(' & ').forEach(function(n){var r=R[n]||(R[n]={name:n,list:[],n:0,wins:0});r.list.push(x.pts||0);r.n++;if(x.place===1)r.wins++;});});});
   return Object.keys(R).map(function(k){var r=R[k];r.pts=r.list.slice().sort(function(a,b){return b-a;}).slice(0,BEST_OF).reduce(function(a,b){return a+b;},0);return r;}).sort(function(a,b){return b.pts-a.pts||b.wins-a.wins;});}
 function signupsFor(date){
@@ -1287,6 +1291,10 @@ var TYPES={
         return{kicker:(MODE[ev.mode]||MODE.alt)[0]+(ev.mode==='m501'?' #'+no:''),kicker2:dmy(ev.date),title:'Highlights',list:L2.join('\n'),slogan:(sm.n180?sm.n180+'× 180 am Abend':'')+(sm.n180&&sm.n?' · ':'')+(sm.n?sm.n+' Teilnehmer':''),_date:ev.date,_n:sm.n,_n180:sm.n180};}
       return{_note:'Noch kein abgeschlossener Abend in der Datenbank. Sobald die Turnierleitung einen Abend abschließt, füllt sich das automatisch – bis dahin Werte von Hand eintragen (Bezeichnung|Wert|Name).',kicker:'CDA Competition',kicker2:dmy(today()),title:'Highlights',list:'Bester Average||\nHöchstes Finish||\nMeiste 180er||\nKürzestes Leg||',slogan:''};},
     poster:function(f,V){var Lr=lines(f.list).filter(function(a){return a[1];}),story=S.format==='story';return{rays:V===0,b:[C.label(f.kicker+' · '+f.kicker2),C.head(f.title,V?170:200),C.sub('vom Abend',30,{w:700}),C.hl(Lr,{rh:story?230:Lr.length>3?150:180}),C.tag(f.slogan)]};}},
+  comp_monat:{g:'Competition',label:'Competition – Spieler des Monats',look:'print',src:'cmonth',n:1,fields:function(){var ms=compMonths();if(!S.pick||ms.indexOf(S.pick)<0)S.pick=ms[0]||today().slice(0,7);var rk=compMonth(S.pick),ml=monthLabel(S.pick),ne=EVENTS.filter(function(e){return e.date.slice(0,7)===S.pick;}).length;
+      return{_note:rk.length?'':'Noch keine Competition-Abende in diesem Monat.',kicker:'Competition · '+ml,kicker2:ne+' Abend'+(ne===1?'':'e')+' im '+ml.split(' ')[0],title:'Spieler des Monats',name:rk[0]?rk[0].name:'',
+        list:rk.slice(0,10).map(function(r,i){return (i+1)+'|'+r.name+'|'+r.pts+' Pkt.|'+r.n+' Abend'+(r.n===1?'':'e')+(r.wins?' · '+r.wins+'× Sieg':'');}).join('\n'),slogan:'1 Punkt fürs Mitspielen · 10/7/5/4 für Platz 1–4 · 2 für Platz 5–8'};},
+    poster:function(f){var Lr=lines(f.list);return{b:[C.label(f.kicker2),C.head(f.title,180),f.name?C.tag(f.name):null,C.list(Lr.map(function(a){return{rank:+a[0],name:a[1],value:a[2],sub:a[3],hl:a[0]==='1'};}),{rh:Lr.length>8?70:84,gold:true}),C.sub(f.slogan,22)].filter(Boolean)};}},
   rangliste:{g:'Competition',label:'Masters-Rangliste',look:'print',src:'year',n:1,fields:function(){var y=/^\d{4}$/.test(S.pick||'')?+S.pick:Math.max(2027,+today().slice(0,4)),rk=mastersRanking(y),n=seasonEvents(y,'m501').length;S.pick=String(y);
       return{_note:rk.length?'':'Noch keine Masters-Abende '+y+'. Die Rangliste füllt sich ab dem 14.01.2027 automatisch.',kicker:'CDA Masters '+y,kicker2:'nach '+n+' von '+MASTERS_PER_SEASON+' Abenden',title:'Rangliste',
         list:rk.slice(0,10).map(function(r,i){return (i+1)+'|'+r.name+'|'+r.pts+'|'+r.n+' Abende'+(r.wins?' · '+r.wins+'× Sieg':'');}).join('\n'),pot:euro(potFor(y)),slogan:'Die besten 32 mit mind. 5 Abenden spielen die Finals'};},
@@ -1467,10 +1475,10 @@ var PHOTOS={
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
 var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
-  comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',
+  comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',comp_monat:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'rb'};
 var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'bb_boards',anmstand:'bb_wurf',
-  last_comp:'bb_runde',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
+  last_comp:'bb_runde',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',comp_monat:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
 function photoBg(id){var P=PHOTOS[id],src=P.src||'studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
   if(im===undefined){load(src).then(function(){queueDraw();});}
@@ -1756,6 +1764,10 @@ var CAP={
     if(f.p1)Lx.push('🥇 '+f.p1);if(f.p2)Lx.push('🥈 '+f.p2);if(f.p3)Lx.push('🥉 '+f.p3);var b=lines(f.list).filter(function(a){return a[1];});if(b.length){Lx.push('','📊 BESTWERTE');b.forEach(function(a){Lx.push('▪️ '+a[0]+': '+a[1]);});}
     if(f.p1)Lx.push('','~'+one(R,['Herzlichen Glückwunsch, '+first(f.p1)+'! 👑','Der Abend gehört '+f.p1+' – stark gespielt! 💪']));
     Lx.push('','🙌 Danke an alle fürs Mitspielen'+(f._n?' – '+f._n+' Teilnehmer!':'!'),'🗓️ Nächster Donnerstag, nächste Chance – Anmeldung über den Link in der Bio.','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAMasters','#Steeldarts','#Augsburg']];},
+  comp_monat:function(f,R){var Lr=lines(f.list),mon=String(f.kicker).replace('Competition · ',''),Lx=['🏅🎯 COMPETITION – SPIELER DES MONATS '+mon.toUpperCase()+' 🎯🏅',''];
+    if(f.name)Lx.push(one(R,['Die Donnerstage im '+mon.split(' ')[0]+' gehören '+f.name+'! 👑','Spieler des Monats bei der Competition: '+f.name+'! 👏','Trommelwirbel… 🥁 '+f.name+' holt sich die Monatswertung im '+mon.split(' ')[0]+'! 🎉']),'');
+    Lr.slice(0,10).forEach(function(a,i){Lx.push((i===0?'🥇':i===1?'🥈':i===2?'🥉':'▫️')+' '+a[1]+' – '+a[2]+' ('+a[3]+')');});
+    Lx.push('','📌 '+(f.slogan||''),'','Jeden Donnerstag ab 20 Uhr im Bismarck Bistro – Gäste willkommen. 🔗 Anmeldung über den Link in der Bio','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#Competition','#SpielerDesMonats','#DartsAugsburg']];},
   rangliste:function(f,R){var Lr=lines(f.list),Lx=['🏆📊 MASTERS-RANGLISTE '+String(f.kicker2).toUpperCase()+' 📊🏆','',one(R,['Der Kampf um die '+MAX_FINALS+' Finalplätze läuft! 🔥 So sieht die Rangliste aktuell aus:','Wer schafft es zu den Finals? Hier der aktuelle Stand: 👇']),''];
     Lr.slice(0,10).forEach(function(a,i){Lx.push((i===0?'🥇':i===1?'🥈':i===2?'🥉':'▫️')+' '+a[0]+'. '+a[1]+' – '+a[2]+' Pkt');});
     if(Lr[0]&&Lr[1])Lx.push('','~'+first(Lr[0][1])+' führt mit '+(+Lr[0][2]-(+Lr[1][2]))+' Punkten Vorsprung – noch ist alles offen! 👀');
@@ -1794,7 +1806,7 @@ function buildTypeSelect(){var g={},h='';Object.keys(TYPES).forEach(function(k){
 /* Hintergrund-Auswahl: erst die passenden Fotos zur Vorlage, dann alle anderen Fotos, klassische Looks eingeklappt */
 /* Vorlagen als Kacheln: erst Bereich wählen, dann die Vorlage */
 var TGR=[['liga','⚔️','Spieltag',['vorschau','ergebnis','gegner','tabelle','formkurve','top5','saison','meilenstein']],
-  ['comp','🍺','Donnerstag',['comp','anmstand','last_comp','sieger','highlights','abzeichen']],
+  ['comp','🍺','Donnerstag',['comp','anmstand','last_comp','sieger','highlights','abzeichen','comp_monat']],
   ['ms','🏆','Masters',['masters','last_ms','rangliste','ms_pot','ms_count','ms_aus','ms_how','ms_fin','ms_kal']],
   ['sp','🎯','Spieler',['spieler','steckbrief']],['rb','🎁','Rückblick',['wrapped']]];
 function buildTiles(){var cur=TGR.filter(function(g){return g[3].indexOf(S.type)>=0;})[0]||TGR[0];
@@ -1825,6 +1837,7 @@ function buildSrc(){
   else if(t.src==='crit'){h+=teamSel()+'<label class="f">Sortiert nach</label><select id="crit">'+[['avg','Average'],['single','Einzel-Bilanz'],['total','Gesamt-Bilanz']].map(function(c){return '<option value="'+c[0]+'"'+(S.crit===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select>';}
   else if(t.src==='compdate'||t.src==='mastersdate'||t.src==='anydate'){h+='<label class="f">Termin</label><select id="pick">'+(t.src==='anydate'?anyDates():compDates(t.src==='mastersdate')).map(function(e){return opt(e.date,dow(e.date).slice(0,2)+' '+dmy(e.date)+' · '+(MODE[e.mode]||MODE.alt)[0]+(e.no?' #'+e.no:''));}).join('')+'</select><p class="hint">Anmeldungen kommen live aus der Datenbank.</p>';}
   else if(t.src==='event'){h+=EVENTS.length?'<label class="f">Abend</label><select id="pick">'+EVENTS.map(function(e){return opt(e.date,dmy(e.date)+' · '+(MODE[e.mode]||MODE.alt)[0]);}).join('')+'</select>':'';}
+  else if(t.src==='cmonth'){var cms=compMonths();h+='<label class="f">Monat</label><select id="pick">'+(cms.length?cms:[today().slice(0,7)]).map(function(k){return opt(k,monthLabel(k));}).join('')+'</select>';}
   else if(t.src==='year'){var y0=Math.max(2027,+today().slice(0,4));h+='<label class="f">Saison</label><select id="pick">'+[y0,y0-1].filter(function(y){return y>=2027;}).map(function(y){return opt(y,String(y));}).join('')+'</select>';}
   else if(t.src==='msyear'){var y0=msYear();h+='<label class="f">Saison</label><select id="pick">'+[y0,y0+1].map(function(y){return opt(y,String(y));}).join('')+'</select><p class="hint">Am besten als Story posten – das Format ist schon auf 9:16 gestellt.</p>';}
   else if(t.src==='cdtarget'){h+='<label class="f">Countdown bis</label><select id="pick">'+[['next','zum nächsten Masters-Abend'],['first','zum ersten Masters-Abend der Saison'],['finals','zu den Masters-Finals']].map(function(o){return opt(o[0],o[1]);}).join('')+'</select><p class="hint">Die Tage zählen automatisch vom heutigen Datum.</p>';}
@@ -2346,6 +2359,7 @@ function apItems(){
   var d=new Date(T+'T12:00:00'),day=d.getDate(),ym=T.slice(0,7);
   var mk=defaultMonth();if(day<=7&&mk)add({id:'sdm-'+mk,post:ym+'-03',icon:'⭐',title:'Spieler des Monats '+monthLabel(mk),why:'Vorschlag nach Monatswertung: '+((monthRanking(mk)[0]||{}).name||'–'),set:{type:'spieler',month:mk}});
   var t5=ym+'-18';if(t5>=T&&t5<=apAdd(T,7)||day>=18&&day<=22)add({id:'top5-'+ym,post:t5,icon:'🎯',title:'Top 5 nach Average (CDA I)',why:'monatliches Ranking – kommt immer gut an',set:{type:'top5',team:'1',crit:'avg'}});
+  (function(){var pm=apAdd(T.slice(0,8)+'01',-1).slice(0,7),n=EVENTS.filter(function(e){return e.date.slice(0,7)===pm;}).length;if(day<=6&&n&&!apPreMove()){var w=compMonth(pm)[0];add({id:'cmon-'+pm,post:T.slice(0,8)+'02',icon:'🏅',title:'Competition – Spieler des Monats '+monthLabel(pm),why:(w?w.name+' mit '+w.pts+' Punkten · ':'')+n+' Abende',set:{type:'comp_monat',pick:pm}});}})();
   if(T.slice(5)>='12-14')add({id:'wrapped-'+T.slice(0,4),post:T.slice(0,4)+'-12-20',icon:'🎁',title:'CDA Wrapped '+T.slice(0,4)+' (Karussell)',why:'11 Folien Jahresrückblick',set:{type:'wrapped',pick:'intro'}});
   // Competition: WhatsApp intern immer, öffentliche Posts erst nach dem Umzug
   var nc=upcoming().filter(function(e){return e.mode!=='finals'&&e.date>=T&&e.date<=apAdd(T,7);})[0];
