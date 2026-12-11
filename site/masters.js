@@ -1145,9 +1145,14 @@ function recap(ev){
 
 /* --- Live --- */
 function hlList(ev){
-  var agg={},out=[];ev.hl.forEach(function(h){var k=h.who+'|'+h.t;if(agg[k]){agg[k].n++;return;}agg[k]={t:h.t,who:h.who,leg:h.leg,big:h.big,n:1};out.push(agg[k]);});
-  out=out.slice(0,40);
-  return out.length?'<ul class="hl">'+out.map(function(h){return '<li><b class="num">'+(h.n>1?h.n+'× ':'')+h.t+'</b><span>'+pnh(h.who)+(h.leg?' · Short Leg':h.big?' · High Finish':/^\d+$/.test(h.t)?(h.t==='180'?' · 180er':' · Aufnahme 170+'):'')+'</span></li>';}).join('')+'</ul>':'<p class="muted" style="margin:0">Noch keine Highlights.</p>';
+  /* drei Spalten: Aufnahmen 170+ · High Finishes · Short Legs (bei Cricket: Marks) – jeweils bestes zuerst */
+  var C={sc:[],hf:[],sl:[],mk:[]},agg={};
+  (ev.hl||[]).forEach(function(h){var k=h.who+'|'+h.t;if(agg[k]){agg[k].n++;return;}var o={t:h.t,who:h.who,n:1};agg[k]=o;
+    if(h.leg){o.v=parseInt(h.t,10);C.sl.push(o);}else if(h.big){o.v=parseInt(h.t,10);C.hf.push(o);}else if(/Marks/.test(h.t)){o.v=parseInt(h.t,10);C.mk.push(o);}else{o.v=parseInt(h.t,10);C.sc.push(o);}});
+  C.sc.sort(function(a,b){return b.v-a.v||b.n-a.n;});C.hf.sort(function(a,b){return b.v-a.v;});C.sl.sort(function(a,b){return a.v-b.v||b.n-a.n;});C.mk.sort(function(a,b){return b.v-a.v;});
+  var col=function(title,L,fmt){return '<div class="hlc"><h4>'+title+'</h4>'+(L.length?'<ul class="hl">'+L.slice(0,15).map(function(h){return '<li><b class="num">'+(h.n>1?h.n+'× ':'')+fmt(h)+'</b><span>'+pnh(h.who)+'</span></li>';}).join('')+'</ul>':'<p class="muted" style="margin:0;font-size:.85rem">Noch keine.</p>')+'</div>';};
+  if(!C.sc.length&&!C.hf.length&&!C.sl.length&&!C.mk.length)return '<p class="muted" style="margin:0">Noch keine Highlights.</p>';
+  return '<div class="hlcols">'+(C.mk.length&&!C.sc.length&&!C.hf.length?col('Marks',C.mk,function(h){return h.t;}):col('Aufnahmen 170+',C.sc,function(h){return h.t;}))+col('High Finish',C.hf,function(h){return h.v;})+col('Short Legs',C.sl,function(h){return h.v+' Darts';})+'</div>';
 }
 function statTable(evs,cricket){
   var st=stats(evs),ids=Object.keys(st).map(Number).filter(function(id){return cricket?st[id].cd:st[id].dt;});
