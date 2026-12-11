@@ -2043,7 +2043,7 @@ a.up-go{display:inline-block}
       if(name==='stats'||name==='statistik')loadEngine();
       if(name==='termine'&&!calMDone){calMDone=true;renderCal('ms-cal-m',true);}
     }
-    function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261210c';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
+    function loadEngine(){if(loaded)return;loaded=true;var sc=document.createElement('script');sc.src='masters.js?v=20261211a';sc.onerror=function(){['masters-app','comp-stats-app','ms-stats-app'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="ms-load">Die Statistiken konnten nicht geladen werden.</p>';});};document.body.appendChild(sc);}
     /* Vergangene Abende: Liste mit Siegern und Highlights, Klick öffnet den kompletten Abend im Spielbetrieb (competition.html#abend/DATUM) */
     var abDone=false;
     function loadAbende(){
@@ -2089,7 +2089,7 @@ a.up-go{display:inline-block}
       D.ewig.forEach(function(e){e.n=EW_ALIAS[e.n]||e.n;});
       if(!evs.length)return D;
       var byName={};D.ewig.forEach(function(e){byName[e.n.toLowerCase()]=e;});
-      var row=function(name,club){var k=name.toLowerCase();if(!byName[k]){byName[k]={n:name,v:club,w:0,t:0,sl:[0,0,0,0,0,0,0,0,0,0,0,0],hf:0};D.ewig.push(byName[k]);}return byName[k];};
+      var row=function(name,club){var k=name.toLowerCase();if(!byName[k]){byName[k]={n:name,v:club,w:0,t:0,sl:[0,0,0,0,0,0,0,0,0,0,0,0],hf:0};D.ewig.push(byName[k]);}if(club&&!byName[k].v)byName[k].v=club;return byName[k];};
       var neueSieger=[],last='';
       evs.forEach(function(x){
         var ev=x.state;if(!ev||!ev.matches)return;last=x.date;
@@ -2338,8 +2338,8 @@ section.livetop{padding:0;margin:0;min-height:0}
     return out;}
   function resRow(m){var a=won(m,0),b=won(m,1),wa=m.winner===0;return '<li><span class="x">'+esc(stage(m))+'</span><span class="'+(wa?'w':'l')+'">'+esc(partN(m.a))+'</span><span class="s">'+a+':'+b+'</span><span class="r '+(wa?'l':'w')+'">'+esc(partN(m.b))+'</span></li>';}
   function nextRow(m){var f=function(s){var id=s?m.b:m.a;if(id)return esc(partN(id));var src=byId(m[s?'fromB':'fromA']);return '<span class="l">'+(m[s?'fromBL':'fromAL']?'Verlierer':'Sieger')+(src?' '+esc(stage(src)):'')+'</span>';};return '<li><span class="x">'+esc(stage(m))+'</span><span>'+f(0)+'</span><span class="s">vs</span><span class="r">'+f(1)+'</span></li>';}
-  function hl(){var t180=0,hf=0,hfw=null,legs=0;EV.matches.forEach(function(m){(m.legs||[]).forEach(function(l){if(l.winner!=null)legs++;l.visits.forEach(function(v){if(v.bust)return;if(v.score===180)t180++;if(v.co&&v.score>hf){hf=v.score;hfw=v.who;}});});});
-    return '<div class="lt-hl"><div><b>'+t180+'</b><span>180er</span></div><div><b>'+(hf||'–')+'</b><span>High Finish</span>'+(hfw?'<small>'+esc(sh(nm(hfw)))+'</small>':'')+'</div><div><b>'+legs+'</b><span>Legs</span></div></div>';}
+  function hl(){var t180=0,hf=0,hfw=null,legs=0;EV.matches.forEach(function(m){(m.legs||[]).forEach(function(l){if(l.winner!=null)legs++;l.visits.forEach(function(v){if(v.bust)return;if(v.score>=170)t180++;if(v.co&&v.score>hf){hf=v.score;hfw=v.who;}});});});
+    return '<div class="lt-hl"><div><b>'+t180+'</b><span>170+</span></div><div><b>'+(hf||'–')+'</b><span>High Finish</span>'+(hfw?'<small>'+esc(sh(nm(hfw)))+'</small>':'')+'</div><div><b>'+legs+'</b><span>Legs</span></div></div>';}
   function draw(){
     if(!EV||!EV.matches||EV.phase==='checkin'){hide();return;}
     var done=EV.phase==='done';

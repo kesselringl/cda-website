@@ -1640,9 +1640,9 @@ function matchList(ev){var L=ev.matches.filter(function(m){return m.a&&m.b&&(m.s
     return '<div class="mrow'+(open?' open':'')+'"><button class="mhead" data-act="mopen" data-id="'+m.id+'"><span class="mst-stage">'+(live?'<b class="livetag">● läuft · Board '+((m.board||0)+1)+'</b> ':'')+esc(m.stage||'')+'</span><span class="mvs">'+partH(ev,m.a)+' <b class="num">'+legsWon(m,0)+' : '+legsWon(m,1)+'</b> '+partH(ev,m.b)+'</span><span class="mavg num">'+sideQ(ev,m,0)+' · '+sideQ(ev,m,1)+'</span><span class="mchev">'+(open?'▲':'▼')+'</span></button>'+(open?'<div class="mbody">'+mStatHtml(ev,m)+'</div>':'')+'</div>';}).join('')+'</div>';}
 /* Gesamtwerte des Abends über alle Teilnehmer */
 function nightKpis(ev){if(MD(ev).kind==='cricket')return '';var sc=0,dt=0,t180=0,legs=0,hf=0;
-  ev.matches.forEach(function(m){(m.legs||[]).forEach(function(l){if(l.winner!=null)legs++;(l.visits||[]).forEach(function(v){if(v.score==null)return;dt+=v.darts||3;if(!v.bust){sc+=v.score;if(v.score===180)t180++;if(v.co&&v.score>hf)hf=v.score;}});});});
+  ev.matches.forEach(function(m){(m.legs||[]).forEach(function(l){if(l.winner!=null)legs++;(l.visits||[]).forEach(function(v){if(v.score==null)return;dt+=v.darts||3;if(!v.bust){sc+=v.score;if(v.score>=170)t180++;if(v.co&&v.score>hf)hf=v.score;}});});});
   if(!dt)return '';var k=function(l,v){return '<div class="kpi"><span>'+l+'</span><b class="num">'+v+'</b></div>';};
-  return '<div class="kpis" style="margin-top:12px">'+k('Gesamt-Average aller Spieler',(sc/dt*3).toFixed(2).replace('.',','))+k('180er gesamt',t180)+k('Höchstes Finish',hf||'–')+k('Legs gespielt',legs)+'</div>';}
+  return '<div class="kpis" style="margin-top:12px">'+k('Gesamt-Average aller Spieler',(sc/dt*3).toFixed(2).replace('.',','))+k('Aufnahmen 170+',t180)+k('Höchstes Finish',hf||'–')+k('Legs gespielt',legs)+'</div>';}
 function viewSpecStats(){
   var ev=S.ev;if(ev.phase==='checkin')return viewSpecLive();
   return '<div class="grid" style="gap:20px">'+modeBar(ev)+
@@ -2017,7 +2017,7 @@ function viewLead(){
 /* Endstand eines Abends: Podest, weitere Plätze, Bestwerte */
 function resultBoard(ev){var md=MD(ev),pd=podium(ev);if(!pd.length)return '';
   var st=stats([ev]),n180=0,hf=0,hfw=null,ba=0,baw=null,best=null;
-  Object.keys(st).forEach(function(k){n180+=st[k].t180||0;if(st[k].hf>hf){hf=st[k].hf;hfw=+k;}var a=avgOf(st[k]);if(st[k].dt>=45&&a>ba){ba=a;baw=+k;}});
+  Object.keys(st).forEach(function(k){n180+=(st[k].t180||0)+(st[k].t171||0);if(st[k].hf>hf){hf=st[k].hf;hfw=+k;}var a=avgOf(st[k]);if(st[k].dt>=45&&a>ba){ba=a;baw=+k;}});
   ev.matches.forEach(function(m){if(!m.a||!m.b||md.kind!=='x01')return;m.legs.forEach(function(l){if(l.winner==null)return;var vs=l.visits.filter(function(v){return v.p===l.winner;}),d=sum(vs.map(function(v){return v.darts;}));if(vs.length&&(!best||d<best.d))best={d:d,who:vs[vs.length-1].who};});});
   var fin=ev.matches.filter(function(m){return m.stage==='Finale';})[0],w=pd[0],by={};pd.forEach(function(x){if(x.place<=3&&!by[x.place])by[x.place]=x;});
   var val=function(x){return x.money?eur(x.money):md.masters?x.pts+' Punkte':'';};
@@ -2025,7 +2025,7 @@ function resultBoard(ev){var md=MD(ev),pd=podium(ev);if(!pd.length)return '';
   var rest=pd.filter(function(x){return x.place>3;}).slice(0,md.absch?12:md.finals?5:md.masters?5:3);
   var fs=fin&&fin.status==='done'?'<p class="rb-fin">🏆 <b>'+partH(ev,w.part)+'</b> gewinnt das Finale '+legsWon(fin,fin.winner)+':'+legsWon(fin,1-fin.winner)+' gegen '+partH(ev,loserPart(fin))+'</p>':'';
   var fn=function(id){return id?' <small>'+esc(pn(id).split(' ')[0])+'</small>':'';};
-  var sts=[[ev.pids.length,'Spieler'],md.kind==='x01'?[n180,'180er']:null,md.kind==='x01'?[hf||'–','High Finish'+fn(hfw)]:null,[ba?fmt1(ba):'–',(md.kind==='cricket'?'Beste MPR':'Bester Avg')+fn(baw)],best?[best.d,'Darts kürzestes Leg'+fn(best.who)]:null].filter(Boolean);
+  var sts=[[ev.pids.length,'Spieler'],md.kind==='x01'?[n180,'Aufnahmen 170+']:null,md.kind==='x01'?[hf||'–','High Finish'+fn(hfw)]:null,[ba?fmt1(ba):'–',(md.kind==='cricket'?'Beste MPR':'Bester Avg')+fn(baw)],best?[best.d,'Darts kürzestes Leg'+fn(best.who)]:null].filter(Boolean);
   return '<div class="rb">'+fs+'<div class="rb-pod">'+pod(2)+pod(1)+pod(3)+'</div>'+
     (rest.length?'<ol class="rb-rest">'+rest.map(function(x){return '<li><b>'+x.place+'.</b><span>'+partH(ev,x.part)+'</span><em>'+val(x)+'</em></li>';}).join('')+'</ol>':'')+
     '<div class="rb-st">'+sts.map(function(x){return '<div><b class="num">'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div></div>';}
@@ -2115,21 +2115,21 @@ function recap(ev){
   ev.matches.forEach(function(m){if(!m.a||!m.b)return;var A=ev.parts[m.a],B=ev.parts[m.b];if(A.members.length!==1||B.members.length!==1||A.start!==501)return;
     m.legs.forEach(function(l){if(l.winner==null)return;var vs=l.visits.filter(function(v){return v.p===l.winner;}),d=sum(vs.map(function(v){return v.darts;}));
       if(!best||d<best.d)best={d:d,who:vs[0].who,vs:vs};});});
-  var st=stats([ev]),n180=sum(Object.keys(st).map(function(k){return st[k].t180;})),hf=0,hfw=null,ba=0,baw=null;
+  var st=stats([ev]),n180=sum(Object.keys(st).map(function(k){return (st[k].t180||0)+(st[k].t171||0);})),hf=0,hfw=null,ba=0,baw=null;
   Object.keys(st).forEach(function(k){if(st[k].hf>hf){hf=st[k].hf;hfw=+k;}var a=avgOf(st[k]);if(st[k].dt>=45&&a>ba){ba=a;baw=+k;}});
   var fin=ev.matches.filter(function(m){return m.stage==='Finale';})[0],w=pd[0];
   return '<div class="recap"><span class="rt">'+md.name+' · '+wdS(ev.date)+' '+dshort(ev.date)+' · '+ev.pids.length+' Spieler</span>'+
     '<span class="rw">'+partN(ev,w.part)+'<small>gewinnt das Finale '+legsWon(fin,fin.winner)+':'+legsWon(fin,1-fin.winner)+' gegen '+esc(partN(ev,loserPart(fin)))+(w.money?' · '+eur(w.money):'')+'</small></span>'+
     (best&&md.kind==='x01'?'<div class="rleg"><span class="lh">Leg des Abends · '+esc(pn(best.who))+' · '+best.d+' Darts</span><div class="lv">'+best.vs.map(function(v){return '<span class="'+(v.co?'co':'')+'">'+v.score+'</span>';}).join('')+'</div></div>':'<div></div>')+
     '<ol class="rpod">'+pd.slice(0,md.finals?8:4).map(function(x){return '<li><b>'+x.place+'</b><span>'+esc(partN(ev,x.part))+'</span><span class="r">'+(x.money?eur(x.money):'')+'</span></li>';}).join('')+'</ol>'+
-    '<div class="rstats"><div><b class="num">'+(md.kind==='x01'?n180:'–')+'</b><span>180er</span></div><div><b class="num">'+(hf||'–')+'</b><span>High Finish'+(hfw?' · '+esc(pn(hfw).split(' ')[0]):'')+'</span></div><div><b class="num">'+(ba?fmt1(ba):'–')+'</b><span>Bester Avg'+(baw?' · '+esc(pn(baw).split(' ')[0]):'')+'</span></div></div></div>'+
+    '<div class="rstats"><div><b class="num">'+(md.kind==='x01'?n180:'–')+'</b><span>Aufnahmen 170+</span></div><div><b class="num">'+(hf||'–')+'</b><span>High Finish'+(hfw?' · '+esc(pn(hfw).split(' ')[0]):'')+'</span></div><div><b class="num">'+(ba?fmt1(ba):'–')+'</b><span>Bester Avg'+(baw?' · '+esc(pn(baw).split(' ')[0]):'')+'</span></div></div></div>'+
     '<p class="cap" style="text-align:center">Im echten System als Bild zum Herunterladen für Instagram.</p>';
 }
 
 /* --- Live --- */
 function hlList(ev){
   var agg={},out=[];ev.hl.forEach(function(h){var k=h.who+'|'+h.t;if(agg[k]){agg[k].n++;return;}agg[k]={t:h.t,who:h.who,leg:h.leg,big:h.big,n:1};out.push(agg[k]);});
-  out=out.slice(0,10);
+  out=out.slice(0,40);
   return out.length?'<ul class="hl">'+out.map(function(h){return '<li><b class="num">'+(h.n>1?h.n+'× ':'')+h.t+'</b><span>'+pnh(h.who)+(h.leg?' · Short Leg':h.big?' · High Finish':/^\d+$/.test(h.t)?(h.t==='180'?' · 180er':' · Aufnahme 170+'):'')+'</span></li>';}).join('')+'</ul>':'<p class="muted" style="margin:0">Noch keine Highlights.</p>';
 }
 function statTable(evs,cricket){
