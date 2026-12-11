@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spielerprofil · Clochard Darter Augsburg</title>
+<meta name="description" content="Spielerprofil bei den Clochard Darter Augsburg: Average-Verlauf, Abzeichen, Bestwerte und Bilanz aus der Donnerstags-Competition.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0c110e;--panel:#131a15;--panel-2:#19221c;--line:#26312a;--ink:#eef2ec;--muted:#8f9c92;--green:#16a83b;--green-ink:#7be095;--red:#e3202d;--gold:#e6b43a;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--f-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--green-ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top a{text-decoration:none;font-weight:600}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:900;font-size:1.3rem;letter-spacing:.02em;color:var(--ink)}
+.brand img{width:36px;height:36px}
+.hero{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:end;background:linear-gradient(135deg,#123a1e,#0f1a12 60%);border:1px solid var(--line);border-radius:14px;padding:22px;overflow:hidden}
+.ph{width:220px;aspect-ratio:4/5;border-radius:10px;background:#0b130e center/cover no-repeat;display:grid;place-items:center;font-family:var(--f-display);font-size:4.5rem;font-weight:900;color:#2b4a33;border:1px solid var(--line)}
+.kick{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--green-ink);font-weight:700}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(2.4rem,6vw,4.2rem);line-height:.95;margin:4px 0 6px;text-transform:uppercase}
+.nick{color:var(--gold);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.82rem}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--f-display);font-weight:900;font-size:2rem;line-height:1;color:var(--ink)}
+.kpi span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.kpi small{display:block;color:var(--muted);font-size:.75rem;margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.panel h2{font-family:var(--f-display);font-weight:800;font-size:1.5rem;margin:0 0 10px;text-transform:uppercase;letter-spacing:.02em}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g2 .panel{margin:0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:10px;align-items:center}
+.bd i{font-style:normal;font-size:1.6rem}.bd b{display:block;font-size:.9rem}.bd small{color:var(--muted);font-size:.75rem}
+.bd.legende{border-color:#8f7bff}.bd.gold{border-color:#b8902a}.bd.silber{border-color:#8a959b}
+.muted{color:var(--muted)}
+.chart svg{width:100%;height:auto;display:block}
+.search{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1rem}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.plist a{display:flex;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);text-decoration:none}
+.plist a small{color:var(--muted)}
+.sb dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.sb dt{color:var(--muted)}.sb dd{margin:0}
+.win{color:var(--green-ink)}.loss{color:#ff8a7a}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.ph{width:160px}.kpis{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="index.html"><img src="logo.png" alt="">CLOCHARD DARTER</a><a href="index.html#competition">← Zur Homepage</a></div>
+  <main id="app"><p class="muted">Lade Spielerdaten …</p></main>
+  <p class="muted" style="font-size:.8rem;margin-top:30px">Werte aus der Donnerstags-Competition seit dem Neustart im Dezember 2026, Siege, 180er und High Finish zusätzlich aus der alten CDA-Statistik (Stand 06.11.2025). Gäste nur mit Einverständnis.</p>
+</div>
+<script>
+(function(){
+var SB={url:'https://qeevsqrmltewbtrnfrfm.supabase.co',key:'sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd'};
+var EW_ALIAS={'Basti Rauh':'Bastian Rauh','Carola':'Carola Wüstner','Leon':'Leon Crump','Rudi':'Rudi Reinl','Gino':'Gino Draghinazzi','Manne T.':'Manfred Tochtermann','Steve':'Steve Crump','Martl Neu':'Martin Hungbaur','Basti Roeck':'Sebastian Röck','Robby Strehl':'Robert Strehl','Micha Voigt':'Michael Voigt','Aleks':'Aleks Spoljarevic'};
+var MN={c501:'Competition 501',m501:'CDA Masters',di301:'301 Double-In',cricket:'Cricket',lucky:'Lucky Doubles',friend:'Bring a Friend',finals:'Masters-Finals',absch:'Competition-Abschluss',alt:'Competition'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function de(v,d){return Number(v).toFixed(d==null?2:d).replace('.',',');}
+function dmy(d){return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4);}
+function clean(n){return String(n||'').replace(/\s*\(Gast\)$/,'');}
+function J(u,o){return fetch(u,o).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+var q=new URLSearchParams(location.search).get('n');
+Promise.all([
+  J(SB.url+'/rest/v1/events?select=date,mode,state&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date',{headers:{apikey:SB.key}}),
+  J('ruhmeshalle.json',{cache:'no-store'}),J('erfolge.json',{cache:'no-store'}),J('players.json',{cache:'no-store'}),
+  J(SB.url+'/rest/v1/rpc/cda_profiles',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'})
+]).then(function(X){var evs=X[0]||[],RH=X[1]||{ewig:[]},ERF=X[2]||{players:{},defs:{}},PL=X[3]||{},PR=X[4]||{};
+  var P={};function me(n){return P[n]||(P[n]={n:n,ev:[],guest:true,sc:0,dt:0,t180:0,t170:0,hf:0,best:0,w:0,l:0,h2h:{},wins:0});}
+  evs.forEach(function(x){var ev=x.state;if(!ev||!ev.matches)return;var R=ev.roster||{},nm=function(id){var r=R[id];return r?clean(r.name):null;};
+    var part=function(pid){return (ev.parts&&ev.parts[pid]||{members:[]}).members;},cr=ev.mode==='cricket',full=/^(m501|c501|finals|absch)$/.test(ev.mode);
+    var all=(ev.summary&&ev.summary.all)||[],plc={};all.forEach(function(a){String(a.name||'').split(' & ').forEach(function(n){plc[clean(n)]=a.place;});});
+    var pod=(ev.summary&&ev.summary.podium)||[],money={};pod.forEach(function(a){money[clean(a.name)]=a.money||0;});
+    var E={};(ev.pids||[]).forEach(function(id){var n=nm(id);if(!n)return;var s=me(n);if(R[id]&&!R[id].guest)s.guest=false;E[n]={date:x.date,mode:ev.mode,sc:0,dt:0,t180:0,t170:0,hf:0,w:0,l:0,place:plc[n],money:money[n]||0,best:0};s.ev.push(E[n]);});
+    ev.matches.forEach(function(m){if(!m.a||!m.b)return;var A=part(m.a),B=part(m.b),single=A.length===1&&B.length===1;
+      (m.legs||[]).forEach(function(l){var ld=[0,0];(l.visits||[]).forEach(function(v){ld[v.p]+=v.darts||0;var n=nm(v.who);if(!n||!E[n]||cr)return;var e=E[n];
+        e.dt+=v.darts||0;if(!v.bust){e.sc+=v.score||0;if(v.score===180)e.t180++;if(v.score>=170)e.t170++;}
+        if(v.co&&!v.bust){if(v.score>e.hf)e.hf=v.score;if(single&&full&&l.winner===v.p&&(!e.best||ld[v.p]<e.best))e.best=ld[v.p];}});});
+      if(m.status!=='done'||(m.winner!==0&&m.winner!==1))return;var W=m.winner===0?A:B,L=m.winner===0?B:A;
+      W.forEach(function(id){var n=nm(id);if(n&&E[n])E[n].w++;});L.forEach(function(id){var n=nm(id);if(n&&E[n])E[n].l++;});
+      if(single){var wn=nm(W[0]),ln=nm(L[0]);if(wn&&ln){var a=me(wn).h2h[ln]=me(wn).h2h[ln]||[0,0];a[0]++;var b=me(ln).h2h[wn]=me(ln).h2h[wn]||[0,0];b[1]++;}}});
+    Object.keys(E).forEach(function(n){var e=E[n],s=me(n);s.sc+=e.sc;s.dt+=e.dt;s.t180+=e.t180;s.t170+=e.t170;s.hf=Math.max(s.hf,e.hf);if(e.best&&(!s.best||e.best<s.best))s.best=e.best;s.w+=e.w;s.l+=e.l;if(e.place===1)s.wins++;});});
+  var EW={};(RH.ewig||[]).forEach(function(e){var n=EW_ALIAS[e.n]||e.n;EW[n]=e;});
+  var app=document.getElementById('app');
+  if(!q){var names=Object.keys(P).filter(function(n){return !P[n].guest;});Object.keys(EW).forEach(function(n){if(names.indexOf(n)<0&&EW[n].v==='CDA')names.push(n);});names.sort(function(a,b){return a.localeCompare(b,'de');});
+    app.innerHTML='<h1>Spielerprofile</h1><p class="muted">Average-Verlauf, Abzeichen, Bestwerte und Bilanz aus der Donnerstags-Competition.</p><input class="search" id="s" placeholder="Name suchen …" autocomplete="off"><div class="plist" id="pl"></div>';
+    var draw=function(f){document.getElementById('pl').innerHTML=names.filter(function(n){return !f||n.toLowerCase().indexOf(f)>=0;}).map(function(n){var s=P[n];return '<a href="?n='+encodeURIComponent(n)+'"><span>'+esc(n)+'</span><small>'+(s?s.ev.length+' Abend'+(s.ev.length===1?'':'e'):'alte Statistik')+'</small></a>';}).join('');};
+    draw('');document.getElementById('s').oninput=function(){draw(this.value.trim().toLowerCase());};return;}
+  var s=P[q],ew=EW[q],pr=Object.assign({},PR[q]||{},PL[q]||{});
+  if(!s&&!ew){app.innerHTML='<h1>'+esc(q)+'</h1><p class="muted">Zu diesem Namen gibt es noch keine Daten. <a href="spieler.html">Alle Spieler</a></p>';return;}
+  s=s||{ev:[],sc:0,dt:0,t180:0,t170:0,hf:0,best:0,w:0,l:0,h2h:{},wins:0,guest:false};document.title=q+' · Spielerprofil · CDA';
+  var avg=s.dt?s.sc/s.dt*3:0,evAvg=s.ev.filter(function(e){return e.dt>=30;}).map(function(e){return {d:e.date,a:e.sc/e.dt*3,e:e};});
+  var bestEv=evAvg.reduce(function(m,x){return !m||x.a>m.a?x:m;},null),bl=function(e){if(!e)return 0;for(var i=0;i<e.sl.length;i++)if(e.sl[i])return 9+i;return 0;};
+  var oldBest=ew?bl(ew):0,best=[s.best,oldBest].filter(Boolean).sort(function(a,b){return a-b;})[0]||0;
+  var tot180=s.t180+(ew?ew.t:0),totWins=s.wins+(ew?ew.w:0),hf=Math.max(s.hf,ew?ew.hf:0);
+  var initials=q.split(' ').map(function(w){return w[0];}).join('').slice(0,2);
+  var tags=[];if(pr.nick)tags.push('„'+esc(pr.nick)+'“');if(pr.hand)tags.push(esc(pr.hand));if(pr.darts)tags.push('🎯 '+esc(pr.darts));if(pr.since)tags.push('dabei seit '+esc(pr.since));
+  var h='<section class="hero"><div class="ph"'+(pr.photo?' style="background-image:url(\''+esc(pr.photo)+'\')"':'')+'>'+(pr.photo?'':esc(initials))+'</div><div><div class="kick">'+(s.guest&&!ew?'Gast':'Clochard Darter Augsburg')+'</div><h1>'+esc(q)+'</h1>'+(pr.motto?'<div class="nick">'+esc(pr.motto)+'</div>':'')+(tags.length?'<div class="tags">'+tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>':'')+'</div></section>';
+  var K=function(v,l,sub){return '<div class="kpi"><b>'+v+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>';};
+  h+='<div class="kpis">'+K(s.ev.length,'Abende','seit Dez. 2026')+K(avg?de(avg):'–','Average','über alle Abende')+K(totWins||'–','Turniersiege',ew?'inkl. alte Statistik':'')+K((s.w+s.l)?s.w+':'+s.l:'–','Spiele','Siege : Niederlagen')+
+     K(tot180||'–','180er',ew?'inkl. alte Statistik':'')+K(s.t170||'–','Aufnahmen 170+','seit Dez. 2026')+K(hf||'–','High Finish','')+K(best?best+' Darts':'–','Bestes Leg','')+'</div>';
+  if(evAvg.length>=2){var W=1000,H=260,pad=36,mn=Math.floor(Math.min.apply(null,evAvg.map(function(x){return x.a;}))/5)*5-5,mx=Math.ceil(Math.max.apply(null,evAvg.map(function(x){return x.a;}))/5)*5+5;
+    var X=function(i){return pad+i*(W-2*pad)/(evAvg.length-1);},Y=function(v){return H-pad-(v-mn)/(mx-mn)*(H-2*pad);};
+    var pts=evAvg.map(function(x,i){return X(i)+','+Y(x.a);}).join(' '),grid='';for(var g=mn;g<=mx;g+=5)grid+='<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#26312a"/><text x="4" y="'+(Y(g)+4)+'" fill="#8f9c92" font-size="12">'+g+'</text>';
+    h+='<section class="panel chart"><h2>Average-Verlauf</h2><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average je Abend">'+grid+'<polyline points="'+pts+'" fill="none" stroke="#16a83b" stroke-width="3"/>'+evAvg.map(function(x,i){return '<circle cx="'+X(i)+'" cy="'+Y(x.a)+'" r="5" fill="#7be095"><title>'+dmy(x.d)+': '+de(x.a)+'</title></circle><text x="'+X(i)+'" y="'+(H-10)+'" fill="#8f9c92" font-size="12" text-anchor="middle">'+x.d.slice(8,10)+'.'+x.d.slice(5,7)+'.</text>';}).join('')+'</svg></section>';}
+  var my=(ERF.players||{})[q]||[];
+  if(my.length)h+='<section class="panel"><h2>Abzeichen ('+my.length+')</h2><div class="badges">'+my.map(function(b){var d=(ERF.defs||{})[b.id]||{icon:'🏅',label:b.id,tier:'bronze',desc:''};return '<div class="bd '+d.tier+'" title="'+esc(d.desc)+'"><i>'+d.icon+'</i><div><b>'+esc(d.label)+'</b><small>'+dmy(b.date)+'</small></div></div>';}).join('')+'</div></section>';
+  var rows=s.ev.slice().reverse().map(function(e){var a=e.dt?e.sc/e.dt*3:0;return '<tr><td><a href="competition.html#abend/'+e.date+'">'+dmy(e.date)+'</a></td><td>'+esc(MN[e.mode]||e.mode)+'</td><td class="n">'+(e.place?e.place+'.':'–')+'</td><td class="n">'+(a?de(a):'–')+'</td><td class="n">'+(e.w+e.l?e.w+':'+e.l:'–')+'</td><td class="n">'+(e.t170||'–')+'</td><td class="n">'+(e.hf||'–')+'</td><td class="n">'+(e.money?de(e.money,2).replace(',00','')+' €':'')+'</td></tr>';}).join('');
+  var hh=Object.keys(s.h2h).map(function(n){return {n:n,w:s.h2h[n][0],l:s.h2h[n][1]};}).sort(function(a,b){return (b.w+b.l)-(a.w+a.l)||b.w-a.w;});
+  h+='<div class="g2"><section class="panel"><h2>Abende</h2>'+(rows?'<div class="tw"><table><thead><tr><th>Datum</th><th>Modus</th><th class="n">Platz</th><th class="n">Avg</th><th class="n">Spiele</th><th class="n">170+</th><th class="n">Finish</th><th class="n">Preis</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Noch kein Abend im neuen System.</p>')+'</section>'+
+     '<section class="panel"><h2>Bilanz gegen …</h2>'+(hh.length?'<div class="tw"><table><thead><tr><th>Gegner</th><th class="n">Siege</th><th class="n">Niederl.</th></tr></thead><tbody>'+hh.map(function(x){return '<tr><td><a href="?n='+encodeURIComponent(x.n)+'">'+esc(x.n)+'</a></td><td class="n win">'+x.w+'</td><td class="n loss">'+x.l+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">Noch keine Einzelspiele.</p>')+'</section></div>';
+  var SBF=[['checkout','Lieblings-Checkout'],['walkon','Walk-on-Song'],['typ','Spielertyp'],['erfolg','Größter Erfolg'],['highlight','Highlight'],['profi','Lieblingsprofi'],['beruf','Beruf'],['hobby','Hobbys'],['cda','Bei CDA, weil …']].filter(function(f){return pr[f[0]];});
+  if(SBF.length)h+='<section class="panel sb"><h2>Steckbrief</h2><dl>'+SBF.map(function(f){return '<dt>'+f[1]+'</dt><dd>'+esc(pr[f[0]])+'</dd>';}).join('')+'</dl></section>';
+  h+='<p><a href="spieler.html">← Alle Spielerprofile</a></p>';
+  app.innerHTML=h;});
+})();
+</script>
+</body>
+</html>

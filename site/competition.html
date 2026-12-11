@@ -2305,7 +2305,8 @@ function viewProfile(pid){
   var evRows=evs.slice().reverse().filter(function(ev){return ev.pids.indexOf(pid)>=0;}).map(function(ev){var pd=podium(ev),me=pd.filter(function(z){return ev.parts[z.part].members.indexOf(pid)>=0;})[0],s1=stats([ev])[pid]||blank();
     return '<li><span class="d">'+wdS(ev.date)+' '+dshort(ev.date)+'</span><span>'+MODES[ev.mode].name+'</span><span class="x muted num">'+(MODES[ev.mode].kind==='cricket'?fmt2(mprOf(s1))+' MPR':'Ø '+fmt2(avgOf(s1)))+(me&&me.money?' · '+eur(me.money):'')+'</span><span class="pl">'+(me?me.place+'.':'–')+'</span></li>';}).join('');
   var ini=p.name.split(' ').map(function(s){return s[0];}).join('').slice(0,2);
-  return '<div class="grid" style="gap:16px"><div class="row" style="justify-content:space-between"><button class="btn small" data-act="back">← Zurück zur Saison</button>'+seasonSelect()+'</div>'+
+  var PLINK='<p style="margin:0 0 12px"><a href="spieler.html?n='+encodeURIComponent(String(p&&p.name||'').replace(/ \(Gast\)$/,''))+'" target="_blank" rel="noopener">Komplettes Spielerprofil mit Abzeichen, Verlauf und Bilanz →</a></p>';
+  return PLINK+'<div class="grid" style="gap:16px"><div class="row" style="justify-content:space-between"><button class="btn small" data-act="back">← Zurück zur Saison</button>'+seasonSelect()+'</div>'+
     '<section class="panel"><div class="prof-head"><div class="ph">'+(PHOTO[pid]?'<img src="'+PHOTO[pid]+'" alt="Foto von '+esc(p.name)+'">':'<span class="ini">'+ini+'</span>')+'</div><div class="pinfo">'+
       '<span class="nick">'+(NICK[pid]?'„'+NICK[pid]+'“ · ':'')+(p.guest?'Gast':'CDA '+p.team)+'</span><span class="pname">'+esc(p.name.replace(' (Gast)',''))+'</span>'+
       '<div class="kpis"><div class="kpi"><span>CDA-Rating</span><b class="num">'+Math.round(rNow).toLocaleString('de-DE')+'</b><em class="'+(rNow>=rPrev?'up':'down')+'">'+(rNow>=rPrev?'▲ ':'▼ ')+Math.abs(Math.round(rNow-rPrev))+' letzter Abend</em></div>'+
