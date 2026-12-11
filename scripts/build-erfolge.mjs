@@ -41,7 +41,7 @@ export const DEFS = {
 };
 
 export function compute(rows) {
-  const evs = rows.map(r => r.state || r).filter(e => e && e.date && e.matches && !e.test).sort((a, b) => a.date < b.date ? -1 : 1);
+  const evs = rows.map(r => r.state || r).filter(e => e && e.date && e.matches && (!e.test || e.date >= '2026-12-03')).sort((a, b) => a.date < b.date ? -1 : 1);
   const P = {}, won = {}, award = [];
   const me = n => P[n] || (P[n] = { n: 0, streak: 0, lastIdx: -2, t180: 0, wins: 0, evWins: 0, modes: {}, h2h: {} });
   const give = (name, id, date) => { won[name] = won[name] || {}; if (won[name][id]) return; won[name][id] = date; award.push({ name, id, date }); };
@@ -109,7 +109,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     let rows;
     if (process.argv[2]) rows = JSON.parse(await readFile(process.argv[2], 'utf8'));
-    else { const r = await fetch(`${U}/rest/v1/events?select=date,state&status=eq.done&test=eq.false&order=date`, { headers: { apikey: K } }); if (!r.ok) throw new Error('HTTP ' + r.status); rows = await r.json(); }
+    else { const r = await fetch(`${U}/rest/v1/events?select=date,state&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date`, { headers: { apikey: K } }); if (!r.ok) throw new Error('HTTP ' + r.status); rows = await r.json(); }
     const out = compute(rows);
     await writeFile(process.argv[3] ? new URL(process.argv[3], 'file://' + process.cwd() + '/') : OUT, JSON.stringify(out));
     console.log(`erfolge.json: ${out.events} Abende, ${Object.keys(out.players).length} Spieler mit Abzeichen, ${Object.values(out.players).reduce((a, l) => a + l.length, 0)} Abzeichen`);
