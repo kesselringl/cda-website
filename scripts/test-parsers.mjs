@@ -2,7 +2,7 @@
 // Läuft vor jedem Abruf; schlägt er fehl, wird nichts veröffentlicht.
 import assert from 'node:assert/strict';
 import { MiniDocument } from './minidom.mjs';
-import { parse3K, parseNuGroup, parseNuTeam, berlinDateTime, firstLast } from './parsers.mjs';
+import { parse3K, parseNuGroup, parseNuTeam, parseNuCup, berlinDateTime, firstLast } from './parsers.mjs';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('✓', name); };
@@ -98,4 +98,25 @@ test('3K Spieltage, Tabelle und Spieler', () => {
   assert.deepEqual(r.players, [{ name: 'Leon Kesselring', single: '5:1', double: '4:2', total: '9:3', singleLegs: '22:9', avg: 72.67 }]);
 });
 
+
+// Pokal-Spielplan (Aufbau wie auf nuLiga am 12.12.2026)
+const H='<tr><th>Tag</th><th>Datum</th><th>Zeit</th><th>Ort</th><th>Runde</th><th>Nr.</th><th>Heimmannschaft</th><th>Gastmannschaft</th><th>Spiele</th><th></th><th></th><th></th></tr>';
+const cupHtml=`<html><body><h2>Schwaben Pokal 2026/27</h2><h2>1. Runde</h2><table class="result-set">${H}
+<tr><td>Mo.</td><td>07.12.2026</td><td>19:00 v</td><td><a href="x">09040130</a></td><td>1. R</td><td>27</td><td>Steeldarter Kühlenthal IV</td><td>Bulls-Eye Darter Deisenhofen</td><td><a>1:9</a></td><td></td><td>B</td><td><img></td></tr>
+<tr><td>Di.</td><td>08.12.2026</td><td>19:00 v</td><td>09040470</td><td>1. R</td><td>29</td><td>SV Bergheim Darts II</td><td>Clochard Darter Augsburg II</td><td>1:9</td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td>20:00</td><td>09040021</td><td>1. R</td><td>13</td><td>Clochard Darter Augsburg</td><td>Rabbits Lechfeld III</td><td></td><td></td><td></td><td></td></tr>
+</table><h2>0. Runde</h2><table class="result-set">${H}
+<tr><td>Mi.</td><td>21.10.2026</td><td>20:00</td><td>09040021</td><td>0. R</td><td>29</td><td>Clochard Darter Augsburg II</td><td>SC Oberbernbach III</td><td>8:2</td><td></td><td></td><td></td></tr>
+</table><h2>Freilose 0. Runde</h2><table class="result-set">${H}
+<tr><td></td><td></td><td></td><td></td><td></td><td></td><td>Clochard Darter Augsburg</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td><td>TSV X</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table><table class="result-set"><tr><th>Mannschaft</th></tr><tr><td>Clochard Darter Augsburg</td></tr></table></body></html>`;
+test('nuLiga Pokal', () => {
+  const { matches, byes } = parseNuCup(new MiniDocument(cupHtml), {});
+  assert.equal(matches.length, 4);
+  assert.deepEqual(matches[1], { round: 1, nr: 29, date: '2026-12-08', time: '19:00', moved: true, venue: '09040470', home: 'SV Bergheim Darts II', away: 'Clochard Darter Augsburg II', score: '1:9', us: true });
+  assert.equal(matches[2].date, '2026-12-08'); // Datum aus der Vorzeile übernommen
+  assert.equal(matches[3].round, 0);
+  assert.deepEqual(byes.filter(b => b.us), [{ round: 0, team: 'Clochard Darter Augsburg', us: true }]);
+});
 console.log(`${n} Tests bestanden`);

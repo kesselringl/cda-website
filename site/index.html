@@ -149,6 +149,19 @@ tr:last-child td{border-bottom:0}
 .pos{font-family:var(--f-display);font-weight:800;font-size:1.2rem;width:3em}
 
 .days{display:flex;flex-direction:column}
+.pokal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
+.pk-card{background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.pk-head{padding:20px 22px;background:linear-gradient(135deg,var(--green),#0b5d22);color:#fff;display:flex;align-items:center;gap:14px}
+.pk-head .pk-ic{font-size:2.2rem;line-height:1}.pk-head h3{margin:0;font-family:var(--f-display);font-size:1.5rem;text-transform:uppercase;letter-spacing:.02em}.pk-head small{opacity:.8}
+.pk-st{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 4px}
+.pk-badge{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);min-width:150px;flex:1}
+.pk-badge b{font-family:var(--f-display);font-size:1.05rem}.pk-badge span{font-size:.82rem;color:var(--muted)}
+.pk-badge.weiter,.pk-badge.freilos{border-color:var(--green-bright);background:rgba(8,135,42,.07)}.pk-badge.raus{opacity:.75}.pk-badge.offen{border-color:#e0a800;background:rgba(224,168,0,.08)}
+.pk-badge i{font-style:normal;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}.pk-badge.weiter i,.pk-badge.freilos i{color:var(--green-bright)}.pk-badge.raus i{color:var(--red)}.pk-badge.offen i{color:#b88a00}
+.pk-card .days .day{padding:12px 22px}.pk-card .day-label{font-size:1.5rem;grid-row:span 2}
+.pk-all{padding:6px 22px 18px}.pk-all summary{cursor:pointer;font-weight:600;color:var(--green);padding:8px 0}
+.pk-all table{width:100%;border-collapse:collapse;font-size:.86rem}.pk-all td{padding:5px 4px;border-bottom:1px solid var(--line)}.pk-all td.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.pk-all tr.us td{font-weight:700;color:var(--green)}
+.pk-foot{padding:0 22px 18px;font-size:.8rem;color:var(--muted)}.pk-foot a{color:inherit}
 .day{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
 .day:last-child{border-bottom:0}
 .day-label{grid-row:span 3;font-family:var(--f-display);font-weight:900;font-size:2.6rem;line-height:.9;color:var(--line);-webkit-text-stroke:1.5px var(--muted);min-width:1.2em}
@@ -1018,6 +1031,7 @@ a.up-go{display:inline-block}
         <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-team">CDA II</button>
         <button class="tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-team">CDA III</button>
         <button class="tab" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-team">CDA IV</button>
+        <button class="tab" role="tab" id="tab-pokal" aria-selected="false" aria-controls="panel-pokal">Pokal 🏆</button>
         <button class="tab" role="tab" id="tab-p" aria-selected="false" aria-controls="panel-team">Passive</button>
       </div>
       <div class="team" id="panel-team" role="tabpanel" aria-labelledby="tab-1">
@@ -1038,6 +1052,7 @@ a.up-go{display:inline-block}
           <div class="team-season" id="t-season"></div>
         </div>
       </div>
+      <div class="pokal" id="panel-pokal" role="tabpanel" aria-labelledby="tab-pokal" hidden><p class="muted">Pokaldaten werden geladen …</p></div>
     </div>
   </section>
   <section id="competition" aria-labelledby="comp-title">
@@ -1533,6 +1548,9 @@ a.up-go{display:inline-block}
   function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function tbd(t){return '<i class="tbd">'+t+'</i>';}
   function show(id){
+    var isP=id==='pokal',pp=document.getElementById('panel-pokal');
+    if(pp){pp.hidden=!isP;document.getElementById('panel-team').hidden=isP;}
+    if(isP){document.querySelectorAll('#teams .tab').forEach(function(b){b.setAttribute('aria-selected',String(b.id==='tab-pokal'));});renderPokal();return;}
     var t=teams[id];
     var rmn=document.getElementById('t-roman');rmn.textContent=t.passive?'Verein':t.roman;rmn.classList.toggle('pas',!!t.passive);
     document.getElementById('t-liga').parentNode.hidden=document.getElementById('t-ort').parentNode.hidden=!!t.passive;
@@ -1873,6 +1891,30 @@ a.up-go{display:inline-block}
   function resOf(score,home){var p=score.split(':').map(Number),a=home?p[0]:p[1],b=home?p[1]:p[0];return a>b?'s':a<b?'n':'u';}
   function pick(table){var us=table.filter(function(r){return r.us;})[0];if(!us||us.pos<=5)return table.slice(0,5);
     return table.slice(0,3).concat([null]).concat(table.filter(function(r){return r.pos>=us.pos-1&&r.pos<=us.pos+1&&r.pos>3;}));}
+  // Pokal: Schwaben-Pokal und BDV 8er-Cup aus nuLiga (data.json → cups)
+  function rName(r){return typeof r==='number'?r+'. Runde':{AF:'Achtelfinale',VF:'Viertelfinale',HF:'Halbfinale',F:'Finale'}[r]||'Runde';}
+  function cdaLab(n){var m=n.match(/^Clochard Darter Augsburg\s*([IVX]+)?$/);return m?'CDA'+(m[1]?' '+m[1]:''):n;}
+  function renderPokal(){var el=document.getElementById('panel-pokal');if(!el)return;var C=(LIVE&&LIVE.cups)||{},ks=Object.keys(C);
+    if(!ks.length){el.innerHTML='<p class="muted">Die Pokaldaten werden beim nächsten automatischen Abruf ergänzt.</p>';return;}
+    var dd=function(d){return d?shortDate.format(new Date(d+'T12:00:00')):'Termin offen';};
+    el.innerHTML=ks.map(function(k){var c=C[k],our=(c.matches||[]).filter(function(m){return m.us;}).slice().sort(function(a,b){return (b.date||'9').localeCompare(a.date||'9');});
+      var st=(c.teams||[]).map(function(t){var lab=cdaLab(t.team),txt,tag;
+        if(t.status==='offen'){tag='Nächstes Spiel';txt=rName(t.round)+': '+(t.home?'zu Hause gegen ':'auswärts bei ')+esc(t.opp)+' · '+dd(t.date)+(t.time?', '+t.time+' Uhr':'');}
+        else if(t.status==='weiter'){tag='Weiter';txt=rName(t.round)+' '+(t.home?t.score:t.score.split(':').reverse().join(':'))+' gegen '+esc(t.opp)+' · nächste Runde folgt';}
+        else if(t.status==='freilos'){tag='Freilos';txt=rName(t.round)+' · kampflos weiter';}
+        else{tag='Ausgeschieden';txt=rName(t.round)+' '+t.score.split(':')[t.home?0:1]+':'+t.score.split(':')[t.home?1:0]+' gegen '+esc(t.opp);}
+        return '<div class="pk-badge '+t.status+'"><i>'+tag+'</i><b>'+lab+'</b><span>'+txt+'</span></div>';}).join('');
+      var days=our.map(function(m){var h=/^Clochard Darter Augsburg/.test(m.home),cl=m.score?resOf(m.score,h):'';
+        return '<div class="day"><span class="day-label">'+(typeof m.round==='number'?m.round+'.':m.round)+'</span><span class="day-meta">'+rName(m.round)+' · '+dd(m.date)+(m.time?' · '+m.time+' Uhr':'')+(m.venueName?' · '+esc(m.venueName):'')+'</span>'+
+          '<div class="match"><span>'+(h?'<b>'+cdaLab(m.home)+'</b>':esc(m.home))+' – '+(h?esc(m.away):'<b>'+cdaLab(m.away)+'</b>')+'</span><span class="score">'+(m.score||'–:–')+'</span>'+(cl?'<span class="res '+cl+'" title="'+{s:'Sieg',n:'Niederlage',u:'Unentschieden'}[cl]+'">'+cl.toUpperCase()+'</span>':'<span></span>')+'</div></div>';}).join('');
+      var rounds=[];(c.matches||[]).forEach(function(m){if(rounds.indexOf(m.round)<0)rounds.push(m.round);});
+      var cur=rounds.sort(function(a,b){var f=function(r){return typeof r==='number'?r:{AF:90,VF:91,HF:92,F:93}[r]||0;};return f(b)-f(a);})[0];
+      var all=(c.matches||[]).filter(function(m){return m.round===cur;});
+      return '<article class="pk-card"><div class="pk-head"><span class="pk-ic" aria-hidden="true">🏆</span><div><h3>'+esc(c.label)+'</h3><small>'+esc(c.name)+'</small></div></div>'+
+        '<div class="pk-st">'+(st||'<span class="muted">Noch keine CDA-Mannschaft im Spielplan.</span>')+'</div>'+
+        (days?'<div class="days">'+days+'</div>':'')+
+        (all.length?'<details class="pk-all"><summary>Alle Spiele der '+rName(cur)+' ('+all.length+')</summary><table>'+all.map(function(m){return '<tr'+(m.us?' class="us"':'')+'><td>'+(m.date?shortDate.format(new Date(m.date+'T12:00:00')):'')+'</td><td>'+esc(cdaLab(m.home))+' – '+esc(cdaLab(m.away))+'</td><td class="r">'+(m.score||'–:–')+'</td></tr>';}).join('')+'</table></details>':'')+
+        '<p class="pk-foot">'+(c.stale?'Letzter Stand – nuLiga gerade nicht erreichbar. ':'')+'Quelle: <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener">nuLiga, '+esc(c.name)+'</a></p></article>';}).join('');}
   function applyLive(D){
     LIVE=D;var T=D.teams||{},t1=T['1'];
     if(t1&&t1.matchdays&&t1.table){
@@ -1897,7 +1939,7 @@ a.up-go{display:inline-block}
       if(t.matches)tm.games=t.matches.map(function(m){return [m.half,m.date,m.time||'20:00',shortName(m.home,lab),shortName(m.away,lab),m.score||undefined];});
       if(t.players){tm.stats={};t.players.forEach(function(p){if(p.single)tm.stats[p.name]=p.single;addEx(tm,p.name);});}
     });
-    renderMD();show(currentTeam);
+    renderMD();show(currentTeam);if(currentTeam!=='pokal')renderPokal();
     if(D.updated){var u=new Date(D.updated);document.getElementById('data-stand').textContent=' · Ergebnisse automatisch aktualisiert am '+u.toLocaleDateString('de-DE')+' um '+u.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';}
   }
   try{fetch('data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.teams)applyLive(d);}).catch(function(){});}catch(e){}

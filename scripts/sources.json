@@ -36,5 +36,17 @@
       "groupUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
       "teamUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/teamPortrait?teamtable=1532379&championship=Schw+2026%2F27&group=211701"
     }
+  },
+  "cups": {
+    "schwaben": {
+      "label": "Schwaben-Pokal",
+      "name": "Schwaben Pokal 2026/27",
+      "url": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394"
+    },
+    "8er": {
+      "label": "8er-Cup",
+      "name": "BDV-Pokal 8er-Cup 2026/27",
+      "url": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400"
+    }
   }
 }

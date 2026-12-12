@@ -602,6 +602,11 @@ function usRow(){return(team().table||[]).filter(function(r){return r.us;})[0];}
 function vsTable(md){try{var tb=team().table||[],u=tb.filter(function(r){return r.us;})[0];if(!u)return '';var out=['CDA '+u.pos+'. ('+pts(u)+' Pkt)'];
   (md.games||[]).forEach(function(g){var o=isUs(g.home)?g.away:g.home,r=tb.filter(function(x){return x.name===o;})[0];if(r)out.push(short(o)+' '+r.pos+'.');});return out.join(' · ');}catch(e){return '';}}
 function pts(r){return typeof r.points==='number'?r.points:num(r.points);}
+function cupRound(r){return typeof r==='number'?r+'. Runde':{AF:'Achtelfinale',VF:'Viertelfinale',HF:'Halbfinale',F:'Finale'}[r]||'Pokal';}
+function cupList(done){var o=[],C=(DATA&&DATA.cups)||{};Object.keys(C).forEach(function(k){(C[k].matches||[]).forEach(function(m){if(!m.us||!m.date)return;if(done?!m.score:(m.score||m.date<today()))return;
+  o.push(Object.assign({},m,{key:k+'|'+m.round+'|'+m.nr,cupId:k,cup:C[k]}));});});return o.sort(function(a,b){return done?b.date.localeCompare(a.date):a.date.localeCompare(b.date);});}
+function cupNextRound(x){var r=x.round;if(typeof r!=='number')return r==='F'?'als Pokalsieger fest':'in der nächsten Runde';var t=isUs(x.home)?x.home:x.away,n=(x.cup.matches||[]).filter(function(m){return m.round===r+1&&(m.home===t||m.away===t);})[0];
+  return 'in der '+(r+1)+'. Runde'+(n?(n.date?' – am '+dmy(n.date):'')+' gegen '+short(isUs(n.home)?n.away:n.home):'');}
 function league(){return(team().league||'').replace('3K WINMAU ','');}
 // Bilanz fair vergleichen: untere Grenze des Wilson-Intervalls – 2:0 ist weniger aussagekräftig als 11:1
 function ratio(s){if(!s)return -1;var p=String(s).split(':').map(Number),n=p[0]+p[1];if(!n)return -1;var z=1.96,ph=p[0]/n;return (ph+z*z/(2*n)-z*Math.sqrt((ph*(1-ph)+z*z/(4*n))/n))/(1+z*z/n)+p[0]/1e5;}
@@ -1213,6 +1218,18 @@ function playerProfile(f,V,top,y1){
 // fields(): vorausgefüllte Texte; poster(f,V): Aufbau; V = Aufteilung, wechselt mit „Andere Aufteilung“
 function fotoDefault(){var ps=photoPlayers().filter(function(n){return(team().players||[]).some(function(p){return p.name===n;});});if(!ps.length)return '';return ps[Math.floor(rng(S.seed*97+S.type.length)()*ps.length)];}
 var TYPES={
+  pokal_erg:{g:'Pokal',label:'Pokal – Ergebnis',look:'arena',src:'cup',n:2,fields:function(){
+      var l=cupList(true),x=l.filter(function(m){return m.key===S.pick;})[0]||l[0];if(!x)return{_none:'Noch kein Pokalspiel mit CDA-Ergebnis.'};S.pick=x.key;
+      var r=res(x),us=short(isUs(x.home)?x.home:x.away),nx=cupNextRound(x);
+      return{kicker:x.cup.label,kicker2:cupRound(x.round)+' · '+dmy(x.date),title:r==='S'?['Eine Runde weiter','Weiter im Pokal','Pokal-Coup'][Math.abs(S.seed|0)%3]:r==='N'?'Pokal-Aus':'Remis',
+        sub:r==='S'?us+' steht '+nx:us+(isUs(x.home)?' zu Hause':' auswärts')+' gegen '+short(opp(x)),slogan:'Good Darts. Good People.',_m:x};},
+    poster:function(f,V){var g=[f._m];return V===1?{ghost:usScore(f._m),b:[C.label(f.kicker2),C.head(f.title,220),C.scores(g),C.sub(f.sub,30),C.label(f.slogan,{size:20})]}
+      :{b:[C.label(f.kicker2),C.head(f.title,220),C.sub(f.sub,30),C.scores(g),C.label(f.slogan,{size:20})]};}},
+  pokal_vor:{g:'Pokal',label:'Pokal – Vorschau',look:'broadcast',src:'cupnext',n:2,fields:function(){
+      var l=cupList(false),x=l.filter(function(m){return m.key===S.pick;})[0]||l[0];if(!x)return{_none:'Kein kommendes Pokalspiel mit CDA eingetragen.'};S.pick=x.key;
+      return{kicker:x.cup.label,kicker2:cupRound(x.round),title:isUs(x.home)?'Pokal-Heimspiel':'Pokal-Abend',venue:x.venueName||'',street:'',note:isUs(x.home)?'Kommt vorbei und feuert uns an!':'Drückt uns die Daumen!',slogan:"Auf geht's, CDA!",_m:x};},
+    poster:function(f,V){var g=[f._m],b=[C.label(f.kicker2),C.head(f.title,200),C.date(f._m.date),C.times(g),C.kv([['Spielort',f.venue],['Adresse',f.street]]),C.sub(f.note,26),C.tag(f.slogan,{size:26})];
+      return V===1?{ghost:'POKAL',b:b}:{b:b};}},
   ergebnis:{g:'Liga',label:'Ergebnis vom Spieltag',look:'arena',src:'match',n:3,fields:function(){
       var done=matchdays().filter(played),md=done.filter(function(m){return m.key===S.pick;})[0]||done[done.length-1];if(!md)return{_none:'Noch kein Ergebnis vorhanden.'};S.pick=md.key;
       var r=md.games.map(res),w=r.filter(function(x){return x==='S';}).length,d=r.filter(function(x){return x==='U';}).length,u=usRow(),latest=done[done.length-1]===md;
@@ -1404,10 +1421,10 @@ var PHOTOS={
   kreide:{label:'Kreide-Scheibe',fx:.5,fy:.5,dim:.15,mid:.2,sets:['comp','highlight']},
   neon:{label:'Neon im Regen',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp','countdown']},
   bier:{label:'Bier & Darts',fx:.5,fy:.5,dim:.12,mid:.18,sets:['comp']},
-  pk_ruecken:{label:'Schwabenpokal – CDA am Board',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga']},
-  pk_wurf:{label:'Schwabenpokal – Wurf',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga']},
-  pk_boards:{label:'Schwabenpokal – Duell',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga']},
-  pk_oche:{label:'Schwabenpokal – am Oche',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga']},
+  pk_ruecken:{label:'Schwabenpokal – CDA am Board',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga','pokal']},
+  pk_wurf:{label:'Schwabenpokal – Wurf',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga','pokal']},
+  pk_boards:{label:'Schwabenpokal – Duell',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga','pokal']},
+  pk_oche:{label:'Schwabenpokal – am Oche',fx:.5,fy:.5,dim:.3,mid:.3,sets:['liga','pokal']},
   bb_boards:{label:'Bismarck – unsere Boards',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
   bb_wurf:{label:'Bismarck – am Oche',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
   bb_gang:{label:'Bismarck – Spielbetrieb',fx:.5,fy:.5,dim:.32,mid:.32,sets:['comp']},
@@ -1502,10 +1519,10 @@ var PHOTOS={
   rauch:{label:'Rauch & Licht',fx:.5,fy:.5,dim:.1,mid:.15,sets:['stats','countdown','player']}
 };
 /* Welche Hintergründe zu welcher Vorlage passen (zuerst angezeigt) */
-var TSET={ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
+var TSET={pokal_erg:'pokal',pokal_vor:'pokal',ergebnis:'liga',vorschau:'liga',gegner:'liga',tabelle:'stats',formkurve:'stats',meilenstein:'masters',saison:'stats',top5:'stats',
   comp:'comp',anmstand:'comp',last_comp:'countdown',last_ms:'countdown',masters:'masters',sieger:'highlight',highlights:'highlight',rangliste:'stats',comp_monat:'stats',
   ms_aus:'masters',ms_how:'masters',ms_pot:'masters',ms_count:'countdown',ms_fin:'masters',ms_kal:'stats',spieler:'player',steckbrief:'player',abzeichen:'highlight',wrapped:'rb'};
-var TDEF={ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'bb_boards',anmstand:'bb_wurf',
+var TDEF={pokal_erg:'pk_ruecken',pokal_vor:'pk_oche',ergebnis:'handschlag',vorschau:'seide',gegner:'doppel',tabelle:'st_tafel',formkurve:'st_holz',meilenstein:'triumph',saison:'st_ziegel',top5:'st_filz',comp:'bb_boards',anmstand:'bb_wurf',
   last_comp:'bb_runde',last_ms:'fokus',masters:'sieger',sieger:'medaillen',highlights:'t180',rangliste:'st_tresen',comp_monat:'st_tresen',ms_aus:'fokus',ms_how:'zielen',ms_pot:'pottglas',ms_count:'linie',ms_fin:'halle',ms_kal:'st_oel',spieler:'sp_spot',steckbrief:'sp_lampen',abzeichen:'t180',wrapped:'rb_polaroid'};
 function photoBg(id){var P=PHOTOS[id],src=P.src||'studio-bg/'+id+'.jpg',im=IMG[src];
   ctx.fillStyle='#07140b';ctx.fillRect(0,0,W,H);
@@ -1704,6 +1721,14 @@ var CAP={
     var tp=(DATA.teams['1'].players||[]).filter(function(p){return p.avg;}).sort(function(a,b){return b.avg-a.avg;})[0];if(tp)Lx.push('~🎯 Bester Average in der 2. Bundesliga: '+tp.name+' mit '+de(tp.avg));
     Lx.push('',cxThanks(R),'','💬 Was war euer Darts-Moment des Jahres? Schreibt es uns! 👇','',cxSign(R));
     return[Lx,['#ClochardDarterAugsburg','#CDA','#CDAWrapped','#Jahresrückblick','#Steeldarts','#Augsburg']];},
+  pokal_erg:function(f,R){var x=f._m,r=res(x),us=short(isUs(x.home)?x.home:x.away),Lx=[(r==='S'?'🏆✅ ':'🏆 ')+x.cup.label.toUpperCase()+' · '+cupRound(x.round).toUpperCase(),''];
+    Lx.push(r==='S'?one(R,['Wir sind eine Runde weiter! 💚❤️','Pokal kann CDA! 💪','Abgehakt – das Pokalabenteuer geht weiter! 🎯']):r==='N'?one(R,['Leider ist im Pokal Schluss. Kopf hoch – jetzt volle Konzentration auf die Liga! 💚❤️','Das Pokal-Aus tut weh, aber wir kommen wieder! 💪']):'Unentschieden im Pokal!','');
+    Lx.push('🎯 '+short(x.home)+' '+x.score+' '+short(x.away));if(r==='S')Lx.push('➡️ '+us+' steht '+cupNextRound(x));
+    Lx.push('','Danke an alle, die mitgefiebert haben! 🙌','',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#Pokal',x.cupId==='8er'?'#8erCup':'#SchwabenPokal','#Darts','#DartsAugsburg']];},
+  pokal_vor:function(f,R){var x=f._m,dd=pdTo(x.date),Lx=['🏆🎯 '+x.cup.label.toUpperCase()+' · '+cupRound(x.round).toUpperCase()+' 🎯🏆',''];
+    Lx.push((dd===0?'Heute ist Pokalabend! ':dd===1?'Morgen geht\'s im Pokal weiter! ':dd>1&&dd<8?'Noch '+dd+' Tage bis zum Pokalspiel! ':'')+(isUs(x.home)?'Kommt vorbei und macht Lärm – im Pokal zählt jeder Wurf! 📢💚❤️':'Wir sind auswärts gefordert – drückt uns die Daumen! 🤞'),'');
+    Lx.push('📅 '+dow(x.date)+', '+dmy(x.date)+(x.time?' · 🕛 '+x.time+' Uhr':''),'🎯 '+short(x.home)+' 🆚 '+short(x.away));if(f.venue)Lx.push('📍 '+f.venue);
+    Lx.push('',cxSign(R));return[Lx,['#ClochardDarterAugsburg','#CDA','#Pokal',x.cupId==='8er'?'#8erCup':'#SchwabenPokal','#Darts','#Gameday']];},
   ergebnis:function(f,R){var md=f._md,gs=md.games,rs=gs.map(res),w=rs.filter(function(x){return x==='S';}).length,d=rs.filter(function(x){return x==='U';}).length,l=rs.length-w-d,p=w*2+d,T=String(f.title||'').toUpperCase(),tb=cxTable(),run=cxRun(),st=cxStars(md),mw=cxMw(md);
     var opps=gs.map(function(g){return short(opp(g));}),city=team().matchdays&&md.city?md.city.replace(/,.*/,''):'',wo=md.home?one(R,['vor heimischer Kulisse','zu Hause','in eigener Halle']):(city?'in '+city:'auswärts');
     var hook=w===gs.length?one(R,['🎯🔥 '+T+'! 🔥🎯','💥 '+T+' – VOLLE PUNKTE! 💥','🚀 '+T+'! WAS FÜR EIN SPIELTAG! 🚀']):l===gs.length?one(R,['😤 '+relCap(md.date)+' hat es nicht gereicht.','🎯 Kein guter Tag – aber wir kommen zurück! 💪']):one(R,['🎯 '+T+'! 💪','⚖️ '+T+' – Punkte gesammelt! 🎯']);
@@ -1834,6 +1859,7 @@ function buildTypeSelect(){var g={},h='';Object.keys(TYPES).forEach(function(k){
 /* Hintergrund-Auswahl: erst die passenden Fotos zur Vorlage, dann alle anderen Fotos, klassische Looks eingeklappt */
 /* Vorlagen als Kacheln: erst Bereich wählen, dann die Vorlage */
 var TGR=[['liga','⚔️','Spieltag',['vorschau','ergebnis','gegner','tabelle','formkurve','top5','saison','meilenstein']],
+  ['pk','🥇','Pokal',['pokal_vor','pokal_erg']],
   ['comp','🍺','Donnerstag',['comp','anmstand','last_comp','sieger','highlights','abzeichen','comp_monat']],
   ['ms','🏆','Masters',['masters','last_ms','rangliste','ms_pot','ms_count','ms_aus','ms_how','ms_fin','ms_kal']],
   ['sp','🎯','Spieler',['spieler','steckbrief']],['rb','🎁','Rückblick',['wrapped']]];
@@ -1856,6 +1882,7 @@ function seg(el,list,key,cb){el.innerHTML=list.map(function(x){return '<button t
 function teamSel(){return '<label class="f">Mannschaft</label><select id="team">'+Object.keys(DATA.teams).map(function(k){return '<option value="'+k+'"'+(k===S.team?' selected':'')+'>'+esc(DATA.teams[k].label+' – '+DATA.teams[k].league)+'</option>';}).join('')+'</select>';}
 function buildSrc(){
   var t=TYPES[S.type],h='',opt=function(v,l){return '<option value="'+esc(v)+'"'+(String(v)===String(S.pick)?' selected':'')+'>'+esc(l)+'</option>';};
+  if(t.src==='cup'||t.src==='cupnext'){var cl=cupList(t.src==='cup');h+='<label class="f">'+(t.src==='cup'?'Pokalspiel':'Nächstes Pokalspiel')+'</label><select id="pick">'+(cl.length?cl.map(function(m){return opt(m.key,m.cup.label+' · '+cupRound(m.round)+' · '+short(m.home)+' – '+short(m.away)+(m.score?' '+m.score:'')+' · '+dmy(m.date));}).join(''):'<option>keins vorhanden</option>')+'</select>';}
   if(t.src==='match'||t.src==='next'){h+=teamSel();var l=matchdays().filter(function(m){return t.src==='match'?played(m):!played(m)&&m.date>=today();});if(t.src==='match')l=l.slice().reverse();
     h+='<label class="f">'+(t.src==='match'?'Spieltag':'Nächster Spieltag')+'</label><select id="pick">'+l.map(function(m){return opt(m.key,m.label+' · '+dmy(m.date));}).join('')+'</select>';}
   else if(t.src==='team')h+=teamSel();
@@ -2382,6 +2409,8 @@ function apItems(){
     if(nx){add({id:'vor-'+k+'-'+nx.key,post:apAdd(nx.date,-2),icon:'📣',title:'Spieltag-Vorschau '+lab+' – '+nx.label,why:dow(nx.date)+', '+dmy(nx.date)+(nx.home?' · Heimspiel':'')+' · '+nx.games.map(function(g){return short(isUs(g.home)?g.away:g.home);}).join(' & '),set:{type:'vorschau',team:k,pick:nx.key}});
       if(k==='1')nx.games.forEach(function(g,i){var o=isUs(g.home)?g.away:g.home;add({id:'geg-'+nx.key+'-'+i,post:apAdd(nx.date,-5+i),icon:'🔎',title:'Gegner vorstellen: '+short(o),why:'vor dem '+nx.label+' am '+dmy(nx.date),set:{type:'gegner',team:'1',pick:o}});});}});
   S.team=keep;
+  cupList(true).filter(function(x){return x.date>=apAdd(T,-5)&&x.date<=T;}).forEach(function(x){add({id:'pok-'+x.cupId+'-'+x.round+'-'+x.nr,post:x.date,icon:'🏆',title:x.cup.label+': '+short(x.home)+' '+x.score+' '+short(x.away),why:cupRound(x.round)+(res(x)==='S'?' · eine Runde weiter':res(x)==='N'?' · ausgeschieden':''),set:{type:'pokal_erg',pick:x.key}});});
+  cupList(false).filter(function(x){return x.date>T&&x.date<=apAdd(T,10);}).forEach(function(x){add({id:'pkv-'+x.cupId+'-'+x.round+'-'+x.nr,post:apAdd(x.date,-2),icon:'📣',title:'Pokal-Vorschau: '+short(x.home)+' – '+short(x.away),why:x.cup.label+' · '+cupRound(x.round)+' · '+dow(x.date)+', '+dmy(x.date),set:{type:'pokal_vor',pick:x.key}});});
   (function(){var fr=nextFri(T),ws=weekGames(fr),done=ws.filter(function(x){return x.m.score;});if(ws.length)add({id:'woche-'+fr,post:fr,icon:'📦',title:'Ergebnisse der Woche (II–IV)',why:(done.length?done.length+' Ergebnis'+(done.length===1?'':'se')+': ':'')+ws.map(function(x){return 'CDA '+['','I','II','III','IV'][+x.team]+(x.m.score?' '+usScore(x.m):' am '+dow(x.m.date).slice(0,2));}).join(' · ')+' – freitags als Sammelpost',set:{type:'woche',pick:fr}});
     var lf=apAdd(fr,-7),lw=weekGames(lf).filter(function(x){return x.m.score;});if(lw.length&&T<=apAdd(lf,3))add({id:'woche-'+lf,post:lf,icon:'📦',title:'Ergebnisse der Woche (II–IV) bis '+dmy(lf).slice(0,6),why:lw.length+' Ergebnis'+(lw.length===1?'':'se')+' – noch nicht gepostet?',set:{type:'woche',pick:lf}});})();
   var d=new Date(T+'T12:00:00'),day=d.getDate(),ym=T.slice(0,7);

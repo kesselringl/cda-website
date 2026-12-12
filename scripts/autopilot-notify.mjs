@@ -47,6 +47,17 @@ try {
       if (!done && m.date > today && m.date <= addD(today, 7)) week.push(`- **${['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(m.date + 'T12:00:00Z').getUTCDay()]} ${dmy(m.date)}** · ${t.label}: ${m.label}${m.games.length > 1 ? ' (' + m.games.map(g => isUs(g.home) ? g.away : g.home).join(' & ') + ')' : ''} → Vorschau 2 Tage vorher`);
     }
   }
+  // Pokal (Schwaben-Pokal, 8er-Cup)
+  for (const [k, c] of Object.entries(data.cups || {})) {
+    for (const m of (c.matches || []).filter(m => m.us && m.date)) {
+      const lab = n => isUs(n) ? n.replace(/^Clochard Darter Augsburg/, 'CDA') : short(n);
+      const id = 'pok-' + k + '-' + m.round + '-' + m.nr;
+      if (m.score && m.date >= addD(today, -3) && m.date <= today)
+        await create(id, `🏆 Grafik bereit: ${c.label} – ${lab(m.home)} ${m.score} ${lab(m.away)}`,
+          `**${c.label}** · ${typeof m.round === 'number' ? m.round + '. Runde' : m.round}\n${lab(m.home)} ${m.score} ${lab(m.away)}\n\n👉 **[Grafik im Studio öffnen](${STUDIO}#ap=${encodeURIComponent(id)})** – Pokal-Grafik und Bildunterschrift sind fertig eingestellt.`);
+      if (!m.score && m.date > today && m.date <= addD(today, 7)) week.push(`- **${['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(m.date + 'T12:00:00Z').getUTCDay()]} ${dmy(m.date)}** · ${c.label}: ${lab(m.home)} – ${lab(m.away)} → Vorschau 2 Tage vorher`);
+    }
+  }
   // Montags: Wochenplan
   const wd = new Date(today + 'T12:00:00Z').getUTCDay();
   if (wd === 1) {

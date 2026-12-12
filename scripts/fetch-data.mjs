@@ -8,7 +8,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { MiniDocument } from './minidom.mjs';
-import { parse3K, parseNuGroup, parseNuTeam } from './parsers.mjs';
+import { parse3K, parseNuGroup, parseNuTeam, parseNuCup } from './parsers.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const OUT = new URL('site/data.json', ROOT);
@@ -54,10 +54,12 @@ async function load3K(cfg) {
 async function loadNuLiga(cfg) {
   const { table } = parseNuGroup(await html(cfg.groupUrl), cfg);
   const team = parseNuTeam(await html(cfg.teamUrl), cfg);
+  Object.assign(VENUES, team.venues || {});
   if (!table.some(r => r.us)) throw new Error('nuLiga: eigene Mannschaft nicht in der Tabelle gefunden');
   return { table, matches: team.matches, players: team.players };
 }
 
+const VENUES = {};
 const out = { updated: new Date().toISOString(), season: sources.season, teams: {} };
 const errors = [], warnings = [];
 // Kurze Aussetzer der Ligaportale (z. B. nuLiga-Zeitüberschreitung) sind normal: Dann bleibt der letzte Stand stehen.
@@ -82,10 +84,39 @@ for (const [id, cfg] of Object.entries(sources.teams)) {
   }
 }
 
+// Pokalwettbewerbe (nuLiga): kompletter Spielplan je Runde, eigene Spiele markiert
+const roundKey = r => typeof r === 'number' ? r : { AF: 90, VF: 91, HF: 92, F: 93 }[r] ?? -1;
+for (const [id, cfg] of Object.entries(sources.cups || {})) {
+  try {
+    const { matches, byes } = parseNuCup(await html(cfg.url), cfg);
+    matches.forEach(m => { if (m.venue && VENUES[m.venue]) m.venueName = VENUES[m.venue]; });
+    // Stand je CDA-Mannschaft: letzte Runde mit Beteiligung
+    const ours = {};
+    const add = (team, r, st) => { const o = ours[team]; if (!o || roundKey(r) >= roundKey(o.round)) ours[team] = { team, round: r, ...st }; };
+    byes.filter(b => b.us).forEach(b => add(b.team, b.round, { status: 'freilos' }));
+    matches.filter(m => m.us).forEach(m => {
+      const t = /^Clochard Darter Augsburg/.test(m.home) ? m.home : m.away, home = t === m.home;
+      if (!m.score) return add(t, m.round, { status: 'offen', opp: home ? m.away : m.home, date: m.date, time: m.time, home });
+      const [a, b] = m.score.split(':').map(Number), win = home ? a > b : b > a;
+      add(t, m.round, { status: win ? 'weiter' : 'raus', opp: home ? m.away : m.home, score: m.score, home, date: m.date });
+    });
+    out.cups = out.cups || {};
+    out.cups[id] = { label: cfg.label, name: cfg.name, sourceUrl: cfg.url, fetched: out.updated, matches, byes, teams: Object.values(ours) };
+    console.log(`✓ ${cfg.label}: ${matches.length} Spiele, ${matches.filter(m => m.us).length} mit CDA`);
+  } catch (e) {
+    const prev = previous.cups && previous.cups[id];
+    const failSince = (prev && prev.failSince) || out.updated;
+    const longFail = Date.now() - Date.parse(failSince) > ALARM_MS;
+    (longFail ? errors : warnings).push(`${cfg.label}: ${e.message}${longFail ? ` (seit ${failSince})` : ''}`);
+    console.error(`✗ ${cfg.label}: ${e.message}`);
+    if (prev) { out.cups = out.cups || {}; out.cups[id] = { ...prev, stale: true, failSince }; }
+  }
+}
+
 // Nur speichern, wenn sich inhaltlich etwas geändert hat – so entstehen keine leeren Commits.
 // Einmal pro Kalenderwoche wird trotzdem gespeichert, damit GitHub den Zeitplan
 // auch in der Sommerpause nicht wegen Inaktivität abschaltet.
-const strip = d => JSON.stringify(Object.fromEntries(Object.entries(d.teams || {}).map(([k, t]) => { const { fetched, stale, ...rest } = t; return [k, rest]; })));
+const strip = d => JSON.stringify([d.teams || {}, d.cups || {}].map(g => Object.fromEntries(Object.entries(g).map(([k, t]) => { const { fetched, stale, ...rest } = t; return [k, rest]; }))));
 const week = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
   const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return `${d.getUTCFullYear()}-W${String(Math.ceil(((d - y) / 864e5 + 1) / 7)).padStart(2, '0')}`; })();
 out.week = week;

@@ -183,3 +183,57 @@ export function parseNuTeam(doc, cfg) {
 
   return { matches, players, venues };
 }
+
+/* --------------------------------------------------------------- nuLiga-Pokal */
+
+/**
+ * Pokal-Spielplan (groupPage eines Pokalwettbewerbs): je Runde eine eigene Tabelle
+ * "Tag | Datum | Zeit | Ort | Runde | Nr. | Heimmannschaft | Gastmannschaft | Spiele | …",
+ * darunter ein Abschnitt "Freilose …" mit Mannschaften ohne Gegner.
+ * Tag und Datum stehen nur in der ersten Zeile eines Spieltags und werden weitergetragen.
+ */
+export function parseNuCup(doc, cfg) {
+  const club = cfg.club || 'Clochard Darter Augsburg';
+  const isUs = n => n === club || n.startsWith(club + ' ');
+  const src = doc.html || '';
+  const matches = [], byes = [];
+  let lastEnd = 0;
+  for (const t of doc.querySelectorAll('table.result-set')) {
+    const at = src.indexOf(t.html, lastEnd);
+    const before = at > 0 ? txt({ textContent: src.slice(Math.max(lastEnd, at - 3000), at).replace(/<[^>]+>/g, ' ') }) : '';
+    if (at > 0) lastEnd = at;
+    const rows = t.rows;
+    const hi = rows.findIndex(r => /Heimmannschaft/.test(txt(r)));
+    if (hi < 0) continue;
+    const head = [...rows[hi].cells].map(txt);
+    const col = re => head.findIndex(h => re.test(h));
+    const cH = col(/^Heimmannschaft/), cA = col(/^Gastmannschaft/), cS = col(/^Spiele/), cD = col(/^(Datum|Date)/), cZ = col(/^(Zeit|Time)/), cO = col(/^(Ort|Place|Spiellokal|Spielort)/), cR = col(/^(Runde|Round)/), cN = col(/^Nr/);
+    const freilos = /Freilos[^]*$/i.test(before.slice(-120)) || /Freilos/i.test(rows.slice(0, hi).map(txt).join(' '));
+    const lab = (rows.slice(0, hi).map(txt).join(' ') + ' ' + before.slice(-120)).match(/(\d+)\.\s*(Runde|Round)|Achtelfinale|Viertelfinale|Halbfinale|Finale/gi);
+    const tableRound = lab ? lab[lab.length - 1] : null;
+    let date = null;
+    rows.slice(hi + 1).forEach(tr => {
+      const c = [...tr.cells];
+      if (c.length < Math.max(cH, cA) + 1) return;
+      const v = i => (i >= 0 && c[i] ? txt(c[i]) : '');
+      const home = v(cH), away = v(cA);
+      if (!home) return;
+      const d = v(cD).match(/(\d{2})\.(\d{2})\.(\d{4})/);
+      if (d) date = `${d[3]}-${d[2]}-${d[1]}`;
+      const rTxt = v(cR) || tableRound || '';
+      const rn = rTxt.match(/(\d+)\./);
+      const round = rn ? +rn[1] : /Achtel/i.test(rTxt) ? 'AF' : /Viertel/i.test(rTxt) ? 'VF' : /Halb/i.test(rTxt) ? 'HF' : /Finale/i.test(rTxt) ? 'F' : null;
+      if (freilos || (!away && !v(cZ))) {
+        byes.push({ round, team: home, us: isUs(home) });
+        return;
+      }
+      const timeCell = v(cZ), code = (v(cO).match(/\d{6,}/) || [null])[0];
+      matches.push({
+        round, nr: +v(cN) || null, date, time: (timeCell.match(/\d{1,2}:\d{2}/) || [null])[0], moved: /\bv\b/.test(timeCell),
+        venue: code, home, away, score: rec(v(cS)), us: isUs(home) || isUs(away)
+      });
+    });
+  }
+  if (!matches.length && !byes.length) throw new Error('nuLiga-Pokal: Spielplan nicht gefunden');
+  return { matches, byes };
+}
