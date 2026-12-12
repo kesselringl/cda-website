@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T23:05:38.788Z",
+ "updated": "2026-12-12T09:25:34.278Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-10T23:05:38.788Z",
+   "fetched": "2026-12-12T09:25:34.278Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-10T23:05:38.788Z",
+   "fetched": "2026-12-12T09:25:34.278Z",
    "table": [
     {
      "pos": 1,
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-10T23:05:38.788Z",
+   "fetched": "2026-12-12T09:25:34.278Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-10T23:05:38.788Z",
+   "fetched": "2026-12-12T09:25:34.278Z",
    "table": [
     {
      "pos": 1,
@@ -1720,6 +1720,1954 @@
      "name": "Fabian Schreyer",
      "games": 5,
      "single": "1:7"
+    }
+   ]
+  }
+ },
+ "cups": {
+  "schwaben": {
+   "label": "Schwaben-Pokal",
+   "name": "Schwaben Pokal 2026/27",
+   "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
+   "fetched": "2026-12-12T09:25:34.278Z",
+   "matches": [
+    {
+     "round": 1,
+     "nr": 27,
+     "date": "2026-12-07",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040130",
+     "home": "Steeldarter Kühlenthal IV",
+     "away": "Bulls-Eye Darter Deisenhofen",
+     "score": "1:9",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 31,
+     "date": "2026-12-07",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040551",
+     "home": "Rabbits Lechfeld II",
+     "away": "Rabbits Lechfeld",
+     "score": "3:7",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 1,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040160",
+     "home": "SV Steingriff II",
+     "away": "SV Gablingen Schmutter Darter II",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 2,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040562",
+     "home": "Kissinger DartShop-Team",
+     "away": "TSV Herbertshofen",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 4,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040390",
+     "home": "FC Zirgesheim",
+     "away": "TSV Bäumenheim",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 7,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040121",
+     "home": "DJK Lechhausen V",
+     "away": "Raindarts III",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 9,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040470",
+     "home": "SV Bergheim Darts",
+     "away": "SV Gablingen Schmutter Darter V",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 10,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040030",
+     "home": "D´Augschburger",
+     "away": "Grüne Eiche Schönbach II",
+     "score": "8:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 12,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040566",
+     "home": "TSV Schmiechen",
+     "away": "SC Blindheim-Gremheim",
+     "score": "1:9",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 19,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040370",
+     "home": "Dartfreunde Bopfingen",
+     "away": "Pegasus Darter",
+     "score": "8:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 21,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040490",
+     "home": "Flying Hobby Darters Rennertshofen",
+     "away": "DJK Lechhausen VI",
+     "score": "8:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 26,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040190",
+     "home": "AL D.C.",
+     "away": "SV Bergheim Darts III",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 28,
+     "date": "2026-12-07",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040460",
+     "home": "TSV Steppach II",
+     "away": "DJK Lechhausen III",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 29,
+     "date": "2026-12-08",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040470",
+     "home": "SV Bergheim Darts II",
+     "away": "Clochard Darter Augsburg II",
+     "score": "1:9",
+     "us": true
+    },
+    {
+     "round": 1,
+     "nr": 3,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040520",
+     "home": "VfB Ostheim II",
+     "away": "TSV Schmiechen II",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 16,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040121",
+     "home": "DJK Lechhausen II",
+     "away": "VfL Bühl",
+     "score": "8:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 17,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040030",
+     "home": "D´Augschburger II",
+     "away": "SV Gablingen Schmutter Darter IV",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 18,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040160",
+     "home": "SV Steingriff III",
+     "away": "SV Auernheim",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 20,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040490",
+     "home": "Flying Hobby Darters Rennertshofen IV",
+     "away": "DC Eglingen",
+     "score": "1:9",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 22,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040558",
+     "home": "SpVgg Riedlingen Darts II",
+     "away": "Steeldarter Kühlenthal",
+     "score": "2:8",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 30,
+     "date": "2026-12-08",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040490",
+     "home": "Flying Hobby Darters Rennertshofen III",
+     "away": "FC Zirgesheim II",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 5,
+     "date": "2026-12-09",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040460",
+     "home": "TSV Steppach",
+     "away": "Steeldarter Kühlenthal VII",
+     "score": "8:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 6,
+     "date": "2026-12-09",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040280",
+     "home": "SV Gablingen Schmutter Darter",
+     "away": "TSV Herbertshofen II",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 13,
+     "date": "2026-12-09",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040021",
+     "home": "Clochard Darter Augsburg",
+     "away": "Rabbits Lechfeld III",
+     "score": "9:1",
+     "us": true
+    },
+    {
+     "round": 1,
+     "nr": 15,
+     "date": "2026-12-09",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040130",
+     "home": "Steeldarter Kühlenthal II",
+     "away": "D´Augschburger III",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 11,
+     "date": "2026-12-10",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040370",
+     "home": "Dartfreunde Bopfingen II",
+     "away": "FSV Wehringen",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 14,
+     "date": "2026-12-10",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040490",
+     "home": "Flying Hobby Darters Rennertshofen II",
+     "away": "DC Bavarian Knights Hurlach",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 24,
+     "date": "2026-12-10",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040540",
+     "home": "DC Bavarian Knights Hurlach IV",
+     "away": "DJK Lechhausen",
+     "score": "0:10",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 25,
+     "date": "2026-12-10",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040575",
+     "home": "SC Oberbernbach",
+     "away": "VfL Bühl II",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 32,
+     "date": "2026-12-10",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040520",
+     "home": "VfB Ostheim",
+     "away": "Steeldarter Kühlenthal V",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 23,
+     "date": "2026-12-12",
+     "time": "17:00",
+     "moved": true,
+     "venue": "09040160",
+     "home": "SV Steingriff",
+     "away": "Bullseye Bomber Holzkirchen",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 8,
+     "date": "2026-12-14",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040561",
+     "home": "DC Lamerdingen",
+     "away": "SpVgg Riedlingen Darts",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": null,
+     "nr": null,
+     "date": "2026-12-14",
+     "time": null,
+     "moved": false,
+     "venue": null,
+     "home": "Heimmannschaft",
+     "away": "Gastmannschaft",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 4,
+     "date": "2026-10-16",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040460",
+     "home": "TSV Steppach",
+     "away": "Flying Darter Untermeitingen",
+     "score": "8:2",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 1,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040160",
+     "home": "SV Steingriff II",
+     "away": "SC Eurasburg II",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 2,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040460",
+     "home": "TSV Steppach II",
+     "away": "DC Bavarian Knights Hurlach III",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 7,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040568",
+     "home": "TSV Bäumenheim",
+     "away": "SV Wörnitzstein-Berg",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 12,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040350",
+     "home": "DC Eglingen",
+     "away": "TSV Herbertshofen III",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 13,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040130",
+     "home": "Steeldarter Kühlenthal",
+     "away": "SC Oberbernbach II",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 15,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040574",
+     "home": "SC Eurasburg",
+     "away": "VfL Bühl II",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 18,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040370",
+     "home": "Dartfreunde Bopfingen",
+     "away": "Grüne Eiche Schönbach",
+     "score": "8:3",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 21,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040562",
+     "home": "Kissinger DartShop-Team",
+     "away": "SV Wörnitzstein-Berg II",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 26,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040566",
+     "home": "TSV Schmiechen",
+     "away": "Steeldarter Kühlenthal VI",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 28,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040470",
+     "home": "SV Bergheim Darts",
+     "away": "DJK Lechhausen VII",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 30,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040563",
+     "home": "TSV Göggingen",
+     "away": "VfL Bühl",
+     "score": "2:8",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 33,
+     "date": "2026-10-19",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040340",
+     "home": "Dartfreunde Umbach",
+     "away": "Bulls-Eye Darter Deisenhofen",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 6,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040231",
+     "home": "Spitzen-Sportler Dasing",
+     "away": "SV Gablingen Schmutter Darter II",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 14,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040350",
+     "home": "DC Eglingen II",
+     "away": "D´Augschburger III",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 16,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040460",
+     "home": "TSV Steppach III",
+     "away": "TSV Herbertshofen II",
+     "score": "2:8",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 19,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040567",
+     "home": "FSV Wehringen",
+     "away": "DC Laub",
+     "score": "10:0",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 24,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040370",
+     "home": "Dartfreunde Bopfingen III",
+     "away": "Bullseye Bomber Holzkirchen",
+     "score": "0:10",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 27,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040540",
+     "home": "DC Bavarian Knights Hurlach II",
+     "away": "SV Steingriff",
+     "score": "0:10",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 32,
+     "date": "2026-10-20",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040121",
+     "home": "DJK Lechhausen II",
+     "away": "Lilien Darters SSV Glött",
+     "score": "9:1",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 31,
+     "date": "2026-10-21",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040280",
+     "home": "SV Gablingen Schmutter Darter",
+     "away": "Knascht Darter Unterringingen",
+     "score": "10:0",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 3,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040130",
+     "home": "Steeldarter Kühlenthal III",
+     "away": "D´Augschburger",
+     "score": "0:10",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 8,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040430",
+     "home": "Raindarts II",
+     "away": "FC Zirgesheim II",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 9,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040510",
+     "home": "VfL Bühl III",
+     "away": "AL D.C.",
+     "score": "1:9",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 11,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040490",
+     "home": "Flying Hobby Darters Rennertshofen IV",
+     "away": "SV Auernheim II",
+     "score": "10:0",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 20,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09040121",
+     "home": "DJK Lechhausen IV",
+     "away": "DJK Lechhausen V",
+     "score": "2:8",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 25,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040160",
+     "home": "SV Steingriff IV",
+     "away": "D´Augschburger II",
+     "score": "3:7",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 29,
+     "date": "2026-10-21",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040021",
+     "home": "Clochard Darter Augsburg II",
+     "away": "SC Oberbernbach III",
+     "score": "8:2",
+     "us": true
+    },
+    {
+     "round": 0,
+     "nr": 10,
+     "date": "2026-10-22",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040130",
+     "home": "Steeldarter Kühlenthal IV",
+     "away": "SV Gablingen Schmutter Darter III",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 5,
+     "date": "2026-10-22",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040575",
+     "home": "SC Oberbernbach",
+     "away": "Dartfreunde Umbach II",
+     "score": "6:5",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 17,
+     "date": "2026-10-22",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040370",
+     "home": "Dartfreunde Bopfingen II",
+     "away": "Walter Frosch Darters",
+     "score": "7:3",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 22,
+     "date": "2026-10-22",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040430",
+     "home": "Raindarts",
+     "away": "VfB Ostheim II",
+     "score": "5:6",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 23,
+     "date": "2026-10-22",
+     "time": "20:00",
+     "moved": false,
+     "venue": "09040360",
+     "home": "Dart Devils Behlingen",
+     "away": "Flying Hobby Darters Rennertshofen II",
+     "score": "2:8",
+     "us": false
+    }
+   ],
+   "byes": [
+    {
+     "round": 1,
+     "team": "Clochard Darter Augsburg",
+     "us": true
+    },
+    {
+     "round": 1,
+     "team": "DJK Lechhausen",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "DJK Lechhausen III",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "DJK Lechhausen VI",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Steeldarter Kühlenthal II",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Steeldarter Kühlenthal V",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Steeldarter Kühlenthal VII",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SV Steingriff III",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SV Gablingen Schmutter Darter IV",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SV Gablingen Schmutter Darter V",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "FC Zirgesheim",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Grüne Eiche Schönbach II",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Pegasus Darter",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Raindarts III",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SC Blindheim-Gremheim",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "TSV Herbertshofen",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SV Bergheim Darts II",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SV Bergheim Darts III",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Flying Hobby Darters Rennertshofen",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Flying Hobby Darters Rennertshofen III",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SV Auernheim",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "VfB Ostheim",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "DC Bavarian Knights Hurlach",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "DC Bavarian Knights Hurlach IV",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Rabbits Lechfeld",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Rabbits Lechfeld II",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "Rabbits Lechfeld III",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SpVgg Riedlingen Darts",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "SpVgg Riedlingen Darts II",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "DC Lamerdingen",
+     "us": false
+    },
+    {
+     "round": 1,
+     "team": "TSV Schmiechen II",
+     "us": false
+    }
+   ],
+   "teams": [
+    {
+     "team": "Clochard Darter Augsburg",
+     "round": 1,
+     "status": "weiter",
+     "opp": "Rabbits Lechfeld III",
+     "score": "9:1",
+     "home": true,
+     "date": "2026-12-09"
+    },
+    {
+     "team": "Clochard Darter Augsburg II",
+     "round": 1,
+     "status": "weiter",
+     "opp": "SV Bergheim Darts II",
+     "score": "1:9",
+     "home": false,
+     "date": "2026-12-08"
+    }
+   ]
+  },
+  "8er": {
+   "label": "8er-Cup",
+   "name": "BDV-Pokal 8er-Cup 2026/27",
+   "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
+   "fetched": "2026-12-12T09:25:34.278Z",
+   "matches": [
+    {
+     "round": 2,
+     "nr": 201,
+     "date": "2026-12-19",
+     "time": "16:00",
+     "moved": true,
+     "venue": "09040450",
+     "home": "TSV Herbertshofen",
+     "away": "DT Essenbach",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 204,
+     "date": "2026-12-20",
+     "time": "16:00",
+     "moved": true,
+     "venue": "09060490",
+     "home": "Dartverein Erlangen e.V.",
+     "away": "DC LaBamba Bad Windsheim",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 214,
+     "date": "2026-12-27",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09040551",
+     "home": "Rabbits Lechfeld",
+     "away": "DC Heb Hoch",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 205,
+     "date": "2027-01-02",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09070150",
+     "home": "SC Kreuz Bayreuth",
+     "away": "1.BSDV Rosenheim e.V.",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 208,
+     "date": "2027-01-03",
+     "time": "17:00",
+     "moved": true,
+     "venue": "09060350",
+     "home": "DC Franken-Power",
+     "away": "BV Bergen",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 211,
+     "date": "2027-01-06",
+     "time": "13:30",
+     "moved": true,
+     "venue": "09040300",
+     "home": "Steeldarter Bissingen",
+     "away": "DC Tschambolaia",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 202,
+     "date": "2027-01-09",
+     "time": "14:00",
+     "moved": true,
+     "venue": "09060420",
+     "home": "DSV Nürnberg",
+     "away": "AL D.C.",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 216,
+     "date": "2027-01-09",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09040140",
+     "home": "Firedarters Gosheim",
+     "away": "Clochard Darter Augsburg",
+     "score": null,
+     "us": true
+    },
+    {
+     "round": 2,
+     "nr": 212,
+     "date": "2027-01-10",
+     "time": "13:00",
+     "moved": true,
+     "venue": "09010530",
+     "home": "1. DC Neuötting e.V.",
+     "away": "DC Condor Lautertal",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 203,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Walter Frosch Darters",
+     "away": "Irish Folk Pub München",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 206,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "DSC Hesselberg II",
+     "away": "Featherd Friends",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 207,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Dartfreunde Bopfingen",
+     "away": "SV Achteltal Darts",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 209,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Kangaroots",
+     "away": "Dartkings Rohr",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 210,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Flying Hobby Darters Rennertshofen",
+     "away": "Stadeln Steelers",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 213,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "SV Altensittenbach 26ers",
+     "away": "Hubertus Forstern e.V.",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 215,
+     "date": "2027-01-10",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "TSG 08 Roth",
+     "away": "SV Steingriff",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": null,
+     "nr": null,
+     "date": "2027-01-10",
+     "time": null,
+     "moved": false,
+     "venue": null,
+     "home": "Heimmannschaft",
+     "away": "Gastmannschaft",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 118,
+     "date": "2026-10-18",
+     "time": "12:00",
+     "moved": true,
+     "venue": "09040300",
+     "home": "Steeldarter Bissingen",
+     "away": "Schützenverein Germania Schafhausen e.V",
+     "score": "8:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 101,
+     "date": "2026-10-25",
+     "time": "14:00",
+     "moved": true,
+     "venue": "09010530",
+     "home": "1. DC Neuötting e.V.",
+     "away": "DC Phantom's",
+     "score": "7:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 105,
+     "date": "2026-10-25",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09060010",
+     "home": "DC LaBamba Bad Windsheim",
+     "away": "Grüne Eiche Schönbach",
+     "score": "12:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 112,
+     "date": "2026-10-30",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040555",
+     "home": "Phoenix Darter",
+     "away": "Kangaroots",
+     "score": "6:7",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 104,
+     "date": "2026-11-01",
+     "time": "16:00",
+     "moved": true,
+     "venue": "09060140",
+     "home": "BV Bergen",
+     "away": "Sittenbachdart",
+     "score": "7:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 109,
+     "date": "2026-11-05",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09040575",
+     "home": "SC Oberbernbach",
+     "away": "SV Steingriff",
+     "score": "1:12",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 120,
+     "date": "2026-11-06",
+     "time": "20:30",
+     "moved": true,
+     "venue": "09040450",
+     "home": "TSV Herbertshofen",
+     "away": "Speerwerfer",
+     "score": "10:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 107,
+     "date": "2026-11-08",
+     "time": "13:00",
+     "moved": true,
+     "venue": "09061060",
+     "home": "SV Altensittenbach 26ers",
+     "away": "Hubertus Forstern e.V. II",
+     "score": "7:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 117,
+     "date": "2026-11-13",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09010891",
+     "home": "DC TopsForty Neifing e. V.",
+     "away": "DSV Nürnberg",
+     "score": "0:12",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 132,
+     "date": "2026-11-13",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09060620",
+     "home": "Stadeln Steelers II",
+     "away": "Stadeln Steelers",
+     "score": "6:7",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 108,
+     "date": "2026-11-14",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09021350",
+     "home": "Hubertus Forstern e.V.",
+     "away": "Dartsport Verein Pegnitz e.V.",
+     "score": "7:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 130,
+     "date": "2026-11-14",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09022000",
+     "home": "Irish Folk Pub München",
+     "away": "Flight Club Goßmannsdorf",
+     "score": "11:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 131,
+     "date": "2026-11-14",
+     "time": "16:00",
+     "moved": true,
+     "venue": "09040190",
+     "home": "AL D.C.",
+     "away": "Pegasus Darter",
+     "score": "7:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 116,
+     "date": "2026-11-15",
+     "time": "14:00",
+     "moved": true,
+     "venue": "09060350",
+     "home": "DC Franken-Power",
+     "away": "TSV Adlersberg",
+     "score": "12:0",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 102,
+     "date": "2026-11-15",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09010879",
+     "home": "DC Heb Hoch",
+     "away": "1. Steel-Dart-Verein Amberg",
+     "score": "8:4",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 113,
+     "date": "2026-11-15",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09060350",
+     "home": "DC Franken-Power II",
+     "away": "DT Essenbach",
+     "score": "4:8",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 124,
+     "date": "2026-11-20",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09060460",
+     "home": "DSC Hesselberg",
+     "away": "Flying Hobby Darters Rennertshofen",
+     "score": "4:8",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 121,
+     "date": "2026-11-21",
+     "time": "14:00",
+     "moved": true,
+     "venue": "09040574",
+     "home": "SC Eurasburg",
+     "away": "DC Tschambolaia",
+     "score": "3:9",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 111,
+     "date": "2026-11-21",
+     "time": "16:00",
+     "moved": true,
+     "venue": "09040140",
+     "home": "Firedarters Gosheim",
+     "away": "Thunderbirds",
+     "score": "8:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 103,
+     "date": "2026-11-21",
+     "time": "18:00",
+     "moved": true,
+     "venue": "09060960",
+     "home": "SV Achteltal Darts",
+     "away": "SV Wörnitzstein-Berg",
+     "score": "7:6",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 125,
+     "date": "2026-11-21",
+     "time": "19:00",
+     "moved": true,
+     "venue": null,
+     "home": "TSV \"NoScore\" Gemünda",
+     "away": "Walter Frosch Darters",
+     "score": "3:9",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 127,
+     "date": "2026-11-21",
+     "time": "19:00",
+     "moved": true,
+     "venue": "09070150",
+     "home": "SC Kreuz Bayreuth",
+     "away": "Phoenix Deining",
+     "score": "10:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 122,
+     "date": "2026-11-21",
+     "time": "20:00",
+     "moved": true,
+     "venue": "09060370",
+     "home": "Dartkings Rohr",
+     "away": "Red Arrows Vach",
+     "score": "10:2",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 126,
+     "date": "2026-11-22",
+     "time": "15:00",
+     "moved": true,
+     "venue": "09040022",
+     "home": "Clochard Darter Augsburg",
+     "away": "Anarchy 05",
+     "score": "13:0",
+     "us": true
+    },
+    {
+     "round": 1,
+     "nr": 106,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Dartschützen",
+     "away": "Dartfreunde Bopfingen",
+     "score": "1:11",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 110,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "1.BSDV Rosenheim e.V.",
+     "away": "VfB Ostheim",
+     "score": "12:1",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 114,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Rabbits Lechfeld",
+     "away": "DC Spieli 04",
+     "score": "7:0",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 115,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "DC Eglingen",
+     "away": "Featherd Friends",
+     "score": "5:8",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 119,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Dartfreunde Umbach",
+     "away": "DC Condor Lautertal",
+     "score": "5:8",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 123,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "Dartverein Erlangen e.V.",
+     "away": "DC Hawks Vilsbiburg",
+     "score": "7:0",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 128,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": "09060460",
+     "home": "DSC Hesselberg II",
+     "away": "Golden Arrows",
+     "score": "7:5",
+     "us": false
+    },
+    {
+     "round": 1,
+     "nr": 129,
+     "date": "2026-11-22",
+     "time": "16:00",
+     "moved": false,
+     "venue": null,
+     "home": "DC Laub",
+     "away": "TSG 08 Roth",
+     "score": "0:12",
+     "us": false
+    },
+    {
+     "round": null,
+     "nr": null,
+     "date": "2026-11-22",
+     "time": null,
+     "moved": false,
+     "venue": null,
+     "home": "Heimmannschaft",
+     "away": "Gastmannschaft",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 4,
+     "date": "2026-09-20",
+     "time": "11:00",
+     "moved": true,
+     "venue": null,
+     "home": "Dartsport Verein Pegnitz e.V.",
+     "away": "ASV Fürth e.V.",
+     "score": "9:4",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 2,
+     "date": "2026-09-20",
+     "time": "16:00",
+     "moved": true,
+     "venue": "09040370",
+     "home": "Dartfreunde Bopfingen",
+     "away": "DJK-SpVgg Effeltrich",
+     "score": "12:1",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 1,
+     "date": "2026-09-27",
+     "time": "16:00",
+     "moved": true,
+     "venue": null,
+     "home": "Spikkerfreunde Frammersbach",
+     "away": "Irish Folk Pub München",
+     "score": "4:8",
+     "us": false
+    },
+    {
+     "round": 0,
+     "nr": 3,
+     "date": "2026-09-27",
+     "time": "16:00",
+     "moved": true,
+     "venue": null,
+     "home": "DC TopsForty Neifing e. V.",
+     "away": "Urdonau Darter Wellheim",
+     "score": "10:2",
+     "us": false
+    }
+   ],
+   "byes": [
+    {
+     "round": 2,
+     "team": "DT Essenbach",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Hawks Vilsbiburg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Phantom's",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "1. DC Neuötting e.V.",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Heb Hoch",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Speerwerfer",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Hubertus Forstern e.V.",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Hubertus Forstern e.V. II",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "1.BSDV Rosenheim e.V.",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Flight Club Goßmannsdorf",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Schützenverein Germania Schafhausen e.V",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Clochard Darter Augsburg",
+     "us": true
+    },
+    {
+     "round": 2,
+     "team": "Firedarters Gosheim",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SV Steingriff",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SV Wörnitzstein-Berg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "AL D.C.",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Laub",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Steeldarter Bissingen",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Walter Frosch Darters",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Dartfreunde Umbach",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Eglingen",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Grüne Eiche Schönbach",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Pegasus Darter",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "TSV Herbertshofen",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Flying Hobby Darters Rennertshofen",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "VfB Ostheim",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Rabbits Lechfeld",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SC Oberbernbach",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Phoenix Darter",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SC Eurasburg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "TSV Adlersberg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "1. Steel-Dart-Verein Amberg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Thunderbirds",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Featherd Friends",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC LaBamba Bad Windsheim",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Stadeln Steelers",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Stadeln Steelers II",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Anarchy 05",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "BV Bergen",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Tschambolaia",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DSV Nürnberg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Phoenix Deining",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Golden Arrows",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Kangaroots",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Franken-Power",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Franken-Power II",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Dartkings Rohr",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Dartverein Erlangen e.V.",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DSC Hesselberg",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DSC Hesselberg II",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "TSG 08 Roth",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Spieli 04",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Sittenbachdart",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Dartschützen",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "Red Arrows Vach",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SV Achteltal Darts",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SV Altensittenbach 26ers",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "SC Kreuz Bayreuth",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "DC Condor Lautertal",
+     "us": false
+    },
+    {
+     "round": 2,
+     "team": "TSV \"NoScore\" Gemünda",
+     "us": false
+    }
+   ],
+   "teams": [
+    {
+     "team": "Clochard Darter Augsburg",
+     "round": 2,
+     "status": "offen",
+     "opp": "Firedarters Gosheim",
+     "date": "2027-01-09",
+     "time": "15:00",
+     "home": false
     }
    ]
   }
