@@ -1876,6 +1876,13 @@ function buildThemes(){try{buildTiles();}catch(x){}var set=TSET[S.type],ks=Objec
   $('themes').innerHTML='<p class="thl">Passt zu dieser Vorlage</p><div class="phs">'+fit.map(function(k){return b(k,'ph');}).join('')+'</div>'+
     (rest.length?'<details class="thd"'+(rest.indexOf(S.look)>=0?' open':'')+'><summary>Weitere Fotos ('+rest.length+')</summary><div class="phs">'+rest.map(function(k){return b(k,'ph');}).join('')+'</div></details>':'')+
     '<details class="thd"'+(openC?' open':'')+'><summary>Klassische Looks ohne Foto ('+cl.length+')</summary><div class="cls">'+cl.map(function(k){return b(k);}).join('')+'</div></details>';}
+/* Look-Auswahl für einzelne Karussell-Bilder: gleiche Ordnung wie im Studio (passende Fotos, weitere Fotos, klassische Looks) */
+function lookPicker(type,cur){var set=TSET[type],ks=Object.keys(LOOKS),ph=ks.filter(function(k){return LOOKS[k].photo;}),cl=ks.filter(function(k){return !LOOKS[k].photo;});
+  var fit=ph.filter(function(k){return PHOTOS[LOOKS[k].photo].sets.indexOf(set)>=0;}),rest=ph.filter(function(k){return fit.indexOf(k)<0;});
+  var b=function(k,cls){return '<button type="button" class="'+(cls||'')+'" data-lk="'+k+'" aria-pressed="'+(cur===k)+'"><i style="background:'+LOOKS[k].sw+'"></i>'+LOOKS[k].label+'</button>';};
+  return '<div class="themes ap-lk">'+(fit.length?'<p class="thl">Passt zu diesem Bild</p><div class="phs">'+fit.map(function(k){return b(k,'ph');}).join('')+'</div>':'')+
+    (rest.length?'<details class="thd"'+(rest.indexOf(cur)>=0?' open':'')+'><summary>Weitere Fotos ('+rest.length+')</summary><div class="phs">'+rest.map(function(k){return b(k,'ph');}).join('')+'</div></details>':'')+
+    '<details class="thd"'+(cl.indexOf(cur)>=0||!fit.length?' open':'')+'><summary>Klassische Looks ohne Foto ('+cl.length+')</summary><div class="cls">'+cl.map(function(k){return b(k);}).join('')+'</div></details></div>';}
 $('themes').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.look=b.dataset.v;buildThemes();draw();};
 function seg(el,list,key,cb){el.innerHTML=list.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(S[key]===x[0])+'">'+x[1]+'</button>';}).join('');
   el.onclick=function(e){var b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;el.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});cb&&cb();};}
@@ -2574,9 +2581,9 @@ var BEL='apb';function apBundleView(){if(BUNDLE)BEL=BUNDLE.el||'apb';var el=$(BE
   (BUNDLE.urls||[]).forEach(function(u){URL.revokeObjectURL(u);});var urls=BUNDLE.urls=BUNDLE.parts.map(function(p){return URL.createObjectURL(p.blob);}),sel=BUNDLE.sel;
   var ed='';if(sel!=null){var p=BUNDLE.parts[sel];
     ed='<div class="ap-ed"><div class="ap-edh"><b>Bild '+(sel+1)+' anpassen</b><span>'+esc(p.o.title)+'</span></div>'+
-      '<div class="themes ap-lk">'+Object.keys(LOOKS).map(function(k){return '<button type="button" data-lk="'+k+'" aria-pressed="'+(p.look===k)+'"><i style="background:'+LOOKS[k].sw+'"></i>'+LOOKS[k].label+'</button>';}).join('')+'</div>'+
-      '<div class="wa-act"><button type="button" class="btn" id="bvar">🎲 Andere Variante</button><button type="button" class="btn" id="bopen">Im Studio bearbeiten</button><button type="button" class="pbtn" id="bfin">Fertig</button></div>'+
-      '<p class="hint">Klick auf einen Look ändert nur dieses Bild. „Andere Variante“ würfelt Hintergrund und Anordnung neu. '+(BUNDLE.manual?'„Im Studio bearbeiten“ öffnet die Grafik mit allen Feldern – danach „✓ Bild ersetzen“ drücken.':'„Im Studio bearbeiten“ öffnet die Grafik mit allen Feldern (Texte, Format) – danach dort „Bild speichern“.')+'</p></div>';}
+      '<div class="wa-act" style="margin:8px 0"><button type="button" class="btn" id="bvar">🎲 Andere Variante</button><button type="button" class="btn" id="bopen">Im Studio bearbeiten</button><button type="button" class="pbtn" id="bfin">Fertig</button></div>'+
+      lookPicker(p.o.set.type,p.look)+
+      '<p class="hint">Klick auf einen Hintergrund ändert nur dieses Bild. „Andere Variante“ würfelt Hintergrund und Anordnung neu. '+(BUNDLE.manual?'„Im Studio bearbeiten“ öffnet die Grafik mit allen Feldern – danach „✓ Bild ersetzen“ drücken.':'„Im Studio bearbeiten“ öffnet die Grafik mit allen Feldern (Texte, Format) – danach dort „Bild speichern“.')+'</p></div>';}
   el.innerHTML='<div class="box ap-bun"><div class="ap-bh"><h2>Karussell · '+BUNDLE.parts.length+(BUNDLE.parts.length===1?' Bild':' Bilder')+'</h2><button type="button" class="pbtn" id="bclose">Schließen</button></div>'+
     '<p class="hint" style="margin:0 0 6px">Bild anklicken, um den Look einzeln anzupassen.</p>'+
     '<div class="ap-th">'+urls.map(function(u,i){return '<figure class="'+(sel===i?'on':'')+'"><button type="button" class="ap-img" data-pick="'+i+'" aria-label="Bild '+(i+1)+' anpassen">'+(BUNDLE.busyOne===i?'<span class="ap-busy">…</span>':'')+'<img src="'+u+'" alt=""></button><figcaption>'+(i+1)+'. '+esc(BUNDLE.parts[i].o.title)+' · <b>'+esc(LOOKS[BUNDLE.parts[i].look].label)+'</b></figcaption><div class="ap-mv"><button type="button" class="pbtn" data-mv="'+i+'" data-d="-1" aria-label="nach vorne">◀</button><button type="button" class="pbtn" data-mv="'+i+'" data-d="1" aria-label="nach hinten">▶</button></div></figure>';}).join('')+'</div>'+ed+
@@ -2592,7 +2599,7 @@ var BEL='apb';function apBundleView(){if(BUNDLE)BEL=BUNDLE.el||'apb';var el=$(BE
   $('bcopy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(BUNDLE.cap):Promise.reject()).then(function(){b.textContent='Kopiert ✓';setTimeout(function(){b.textContent='Bildunterschrift kopieren';},1500);},function(){prompt('Text kopieren:',BUNDLE.cap);});};
   $('bdone').onclick=function(){if(BUNDLE.manual){BUNDLE=null;GSEL=[];S.editPart=null;apBundleView();trayView();return;}BUNDLE.parts.forEach(function(p){apSet(p.o.id,1);var w=/^(woche-\d{4}-\d\d-\d\d)-/.exec(p.o.id);if(w)apSet(w[1],1);var m=/^(rb-\d{4}-\d\d-\d\d)-[sha]$/.exec(p.o.id);if(m){apSet(m[1],1);var d=m[1].slice(3);apSet('sieg-'+d,1);apSet('hl-'+d,1);apSet('abz-'+d,1);}});BUNDLE=null;APSEL={};apView();};
   $('bclose').onclick=function(){BUNDLE=null;apBundleView();};
-  el.querySelectorAll('[data-pick]').forEach(function(b){b.onclick=function(){var i=+b.dataset.pick;BUNDLE.sel=BUNDLE.sel===i?null:i;apBundleView();};});
+  el.querySelectorAll('[data-pick]').forEach(function(b){b.onclick=function(){var i=+b.dataset.pick;BUNDLE.sel=BUNDLE.sel===i?null:i;apBundleView();var ed=document.querySelector('#'+BEL+' .ap-ed');if(ed)ed.scrollIntoView({behavior:'smooth',block:'start'});};});
   el.querySelectorAll('[data-lk]').forEach(function(b){b.onclick=function(){BUNDLE.parts[sel].look=b.dataset.lk;apRedo(sel);};});
   if($('bvar'))$('bvar').onclick=function(){BUNDLE.parts[sel].seed+=1+Math.floor(Math.random()*20);apRedo(sel);};
   if($('bfin'))$('bfin').onclick=function(){BUNDLE.sel=null;apBundleView();};
