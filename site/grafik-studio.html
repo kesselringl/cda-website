@@ -1217,11 +1217,17 @@ function playerProfile(f,V,top,y1){
 // ================= Beitragsarten =================
 // fields(): vorausgefüllte Texte; poster(f,V): Aufbau; V = Aufteilung, wechselt mit „Andere Aufteilung“
 function fotoDefault(){var ps=photoPlayers().filter(function(n){return(team().players||[]).some(function(p){return p.name===n;});});if(!ps.length)return '';return ps[Math.floor(rng(S.seed*97+S.type.length)()*ps.length)];}
+// Pokal-Sieg: Überschrift passend zu Runde und Abstand (S.seed wechselt mit „Andere Aufteilung“)
+function cupWinTitle(x){var p=x.score.split(':').map(Number),d=Math.abs(p[0]-p[1]),r=x.round,o;
+  if(r==='F')o=['Pokalsieger!','Der Pott ist unser'];else if(r==='HF')o=['Ab ins Finale','Finale, wir kommen'];else if(r==='VF')o=['Halbfinale!','Ab ins Halbfinale'];
+  else{var nx=typeof r==='number'?'Runde '+(r+1)+' gebucht':'Eine Runde weiter';
+    o=d>=6?['Kurzer Prozess','Souverän weiter',nx,'Klare Sache']:d>=3?['Eine Runde weiter',nx,'Weiter im Pokal']:['Nervenstark weiter','Zittersieg',nx];}
+  return o[Math.abs(S.seed|0)%o.length];}
 var TYPES={
   pokal_erg:{g:'Pokal',label:'Pokal – Ergebnis',look:'arena',src:'cup',n:2,fields:function(){
       var l=cupList(true),x=l.filter(function(m){return m.key===S.pick;})[0]||l[0];if(!x)return{_none:'Noch kein Pokalspiel mit CDA-Ergebnis.'};S.pick=x.key;
       var r=res(x),us=short(isUs(x.home)?x.home:x.away),nx=cupNextRound(x);
-      return{kicker:x.cup.label,kicker2:cupRound(x.round)+' · '+dmy(x.date),title:r==='S'?['Eine Runde weiter','Weiter im Pokal','Pokal-Coup'][Math.abs(S.seed|0)%3]:r==='N'?'Pokal-Aus':'Remis',
+      return{kicker:x.cup.label,kicker2:cupRound(x.round)+' · '+dmy(x.date),title:r==='S'?cupWinTitle(x):r==='N'?'Pokal-Aus':'Remis',
         sub:r==='S'?us+' steht '+nx:us+(isUs(x.home)?' zu Hause':' auswärts')+' gegen '+short(opp(x)),slogan:'Good Darts. Good People.',_m:x};},
     poster:function(f,V){var g=[f._m];return V===1?{ghost:usScore(f._m),b:[C.label(f.kicker2),C.head(f.title,220),C.scores(g),C.sub(f.sub,30),C.label(f.slogan,{size:20})]}
       :{b:[C.label(f.kicker2),C.head(f.title,220),C.sub(f.sub,30),C.scores(g),C.label(f.slogan,{size:20})]};}},
