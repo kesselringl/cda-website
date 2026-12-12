@@ -149,19 +149,33 @@ tr:last-child td{border-bottom:0}
 .pos{font-family:var(--f-display);font-weight:800;font-size:1.2rem;width:3em}
 
 .days{display:flex;flex-direction:column}
-.pokal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
-.pk-card{background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.06)}
-.pk-head{padding:20px 22px;background:linear-gradient(135deg,var(--green),#0b5d22);color:#fff;display:flex;align-items:center;gap:14px}
-.pk-head .pk-ic{font-size:2.2rem;line-height:1}.pk-head h3{margin:0;font-family:var(--f-display);font-size:1.5rem;text-transform:uppercase;letter-spacing:.02em}.pk-head small{opacity:.8}
-.pk-st{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 4px}
-.pk-badge{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);min-width:150px;flex:1}
-.pk-badge b{font-family:var(--f-display);font-size:1.05rem}.pk-badge span{font-size:.82rem;color:var(--muted)}
-.pk-badge.weiter,.pk-badge.freilos{border-color:var(--green-bright);background:rgba(8,135,42,.07)}.pk-badge.raus{opacity:.75}.pk-badge.offen{border-color:#e0a800;background:rgba(224,168,0,.08)}
-.pk-badge i{font-style:normal;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}.pk-badge.weiter i,.pk-badge.freilos i{color:var(--green-bright)}.pk-badge.raus i{color:var(--red)}.pk-badge.offen i{color:#b88a00}
-.pk-card .days .day{padding:12px 22px}.pk-card .day-label{font-size:1.5rem;grid-row:span 2}
-.pk-all{padding:6px 22px 18px}.pk-all summary{cursor:pointer;font-weight:600;color:var(--green);padding:8px 0}
-.pk-all table{width:100%;border-collapse:collapse;font-size:.86rem}.pk-all td{padding:5px 4px;border-bottom:1px solid var(--line)}.pk-all td.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.pk-all tr.us td{font-weight:700;color:var(--green)}
-.pk-foot{padding:0 22px 18px;font-size:.8rem;color:var(--muted)}.pk-foot a{color:inherit}
+.pokal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px;align-items:start}
+.pk-card{position:relative;overflow:hidden;background:#141d17;color:var(--board-ink);border:1px solid rgba(255,255,255,.07);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.pk-head{position:relative;overflow:hidden;padding:22px 22px 18px;background:linear-gradient(160deg,#134222,#0b120d 70%);display:flex;align-items:center;gap:16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pk-head::after{content:"";position:absolute;right:-80px;top:-80px;width:200px;height:200px;border-radius:50%;background:repeating-conic-gradient(rgba(227,2,18,.22) 0 9deg,rgba(43,198,83,.22) 9deg 18deg);-webkit-mask:radial-gradient(circle,transparent 0 45%,#000 46%);mask:radial-gradient(circle,transparent 0 45%,#000 46%)}
+.pk-ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(43,198,83,.14);border:1px solid rgba(43,198,83,.35);font-size:1.6rem}
+.pk-head h3{margin:0;font-family:var(--f-display);font-size:1.6rem;line-height:1;text-transform:uppercase;letter-spacing:.02em;color:#fff}
+.pk-head small{display:block;margin-top:4px;color:var(--board-muted);font-size:.85rem}
+.pk-st{display:flex;flex-direction:column;gap:8px;padding:16px 22px}
+.pk-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border-left:4px solid var(--board-muted)}
+.pk-row .pill{font:800 .7rem/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:999px;color:#fff;background:#5d6b62}
+.pk-row b{font-family:var(--f-display);font-size:1.15rem;color:#fff;letter-spacing:.02em}.pk-row span.x{flex-basis:100%;font-size:.84rem;color:var(--board-muted)}
+.pk-row.weiter,.pk-row.freilos{border-left-color:var(--green-bright)}.pk-row.weiter .pill,.pk-row.freilos .pill{background:var(--green)}
+.pk-row.offen{border-left-color:#f0b400}.pk-row.offen .pill{background:#b88400}
+.pk-row.raus{border-left-color:var(--red)}.pk-row.raus .pill{background:var(--red)}
+.pk-games{border-top:1px solid var(--board-line)}
+.pk-g{padding:12px 22px;border-bottom:1px solid var(--board-line)}
+.pk-g .m{display:block;font-size:.78rem;color:var(--board-muted);margin-bottom:4px;letter-spacing:.02em}
+.pk-g .m em{font-style:normal;font-weight:700;color:var(--green-bright);text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+.pk-g .l{display:grid;grid-template-columns:1fr auto 26px;gap:12px;align-items:center}
+.pk-g .t{min-width:0;color:var(--board-ink)}.pk-g .t b{color:#fff;white-space:nowrap}
+.pk-g .sc{font-family:var(--f-display);font-weight:800;font-size:1.45rem;color:#fff;font-variant-numeric:tabular-nums}
+.pk-g .sc.open{color:var(--board-muted);font-size:1rem;font-family:inherit;font-weight:600}
+.pk-all{padding:4px 22px 6px}.pk-all summary{cursor:pointer;font-weight:700;color:var(--green-bright);padding:10px 0;font-size:.92rem}
+.pk-all table{width:100%;border-collapse:collapse;font-size:.85rem}.pk-all td{padding:6px 4px;border-bottom:1px solid var(--board-line);color:var(--board-ink)}.pk-all td:first-child{color:var(--board-muted);white-space:nowrap}
+.pk-all td.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;color:#fff}.pk-all tr.us td{background:rgba(43,198,83,.14);color:#fff}
+.pk-foot{margin:0;padding:10px 22px 18px;font-size:.78rem;color:var(--board-muted)}.pk-foot a{color:#7fe39a}
+.pokal>.muted{color:var(--muted)}
 .day{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
 .day:last-child{border-bottom:0}
 .day-label{grid-row:span 3;font-family:var(--f-display);font-weight:900;font-size:2.6rem;line-height:.9;color:var(--line);-webkit-text-stroke:1.5px var(--muted);min-width:1.2em}
@@ -1899,20 +1913,20 @@ a.up-go{display:inline-block}
     var dd=function(d){return d?shortDate.format(new Date(d+'T12:00:00')):'Termin offen';};
     el.innerHTML=ks.map(function(k){var c=C[k],our=(c.matches||[]).filter(function(m){return m.us;}).slice().sort(function(a,b){return (b.date||'9').localeCompare(a.date||'9');});
       var st=(c.teams||[]).map(function(t){var lab=cdaLab(t.team),txt,tag;
-        if(t.status==='offen'){tag='Nächstes Spiel';txt=rName(t.round)+': '+(t.home?'zu Hause gegen ':'auswärts bei ')+esc(t.opp)+' · '+dd(t.date)+(t.time?', '+t.time+' Uhr':'');}
-        else if(t.status==='weiter'){tag='Weiter';txt=rName(t.round)+' '+(t.home?t.score:t.score.split(':').reverse().join(':'))+' gegen '+esc(t.opp)+' · nächste Runde folgt';}
+        if(t.status==='offen'){tag='Nächstes Spiel';txt=rName(t.round)+' · '+(t.home?'zu Hause gegen ':'auswärts bei ')+esc(t.opp)+' · '+dd(t.date)+(t.time?', '+t.time+' Uhr':'');}
+        else if(t.status==='weiter'){tag='Weiter';txt=(t.home?t.score:t.score.split(':').reverse().join(':'))+' gegen '+esc(t.opp)+' · '+(typeof t.round==='number'?(t.round+1)+'. Runde folgt':'nächste Runde folgt');}
         else if(t.status==='freilos'){tag='Freilos';txt=rName(t.round)+' · kampflos weiter';}
         else{tag='Ausgeschieden';txt=rName(t.round)+' '+t.score.split(':')[t.home?0:1]+':'+t.score.split(':')[t.home?1:0]+' gegen '+esc(t.opp);}
-        return '<div class="pk-badge '+t.status+'"><i>'+tag+'</i><b>'+lab+'</b><span>'+txt+'</span></div>';}).join('');
+        return '<div class="pk-row '+t.status+'"><span class="pill">'+tag+'</span><b>'+lab+'</b><span class="x">'+txt+'</span></div>';}).join('');
       var days=our.map(function(m){var h=/^Clochard Darter Augsburg/.test(m.home),cl=m.score?resOf(m.score,h):'';
-        return '<div class="day"><span class="day-label">'+(typeof m.round==='number'?m.round+'.':m.round)+'</span><span class="day-meta">'+rName(m.round)+' · '+dd(m.date)+(m.time?' · '+m.time+' Uhr':'')+(m.venueName?' · '+esc(m.venueName):'')+'</span>'+
-          '<div class="match"><span>'+(h?'<b>'+cdaLab(m.home)+'</b>':esc(m.home))+' – '+(h?esc(m.away):'<b>'+cdaLab(m.away)+'</b>')+'</span><span class="score">'+(m.score||'–:–')+'</span>'+(cl?'<span class="res '+cl+'" title="'+{s:'Sieg',n:'Niederlage',u:'Unentschieden'}[cl]+'">'+cl.toUpperCase()+'</span>':'<span></span>')+'</div></div>';}).join('');
+        return '<div class="pk-g"><span class="m"><em>'+rName(m.round)+'</em>'+dd(m.date)+(m.time?' · '+m.time+' Uhr':'')+(m.venueName?' · '+esc(m.venueName):'')+'</span>'+
+          '<div class="l"><span class="t">'+(h?'<b>'+cdaLab(m.home)+'</b>':esc(m.home))+' – '+(h?esc(m.away):'<b>'+cdaLab(m.away)+'</b>')+'</span><span class="sc'+(m.score?'':' open')+'">'+(m.score||'offen')+'</span>'+(cl?'<span class="res '+cl+'" title="'+{s:'Sieg',n:'Niederlage',u:'Unentschieden'}[cl]+'">'+cl.toUpperCase()+'</span>':'<span></span>')+'</div></div>';}).join('');
       var rounds=[];(c.matches||[]).forEach(function(m){if(rounds.indexOf(m.round)<0)rounds.push(m.round);});
       var cur=rounds.sort(function(a,b){var f=function(r){return typeof r==='number'?r:{AF:90,VF:91,HF:92,F:93}[r]||0;};return f(b)-f(a);})[0];
       var all=(c.matches||[]).filter(function(m){return m.round===cur;});
       return '<article class="pk-card"><div class="pk-head"><span class="pk-ic" aria-hidden="true">🏆</span><div><h3>'+esc(c.label)+'</h3><small>'+esc(c.name)+'</small></div></div>'+
-        '<div class="pk-st">'+(st||'<span class="muted">Noch keine CDA-Mannschaft im Spielplan.</span>')+'</div>'+
-        (days?'<div class="days">'+days+'</div>':'')+
+        '<div class="pk-st">'+(st||'<span style="color:var(--board-muted)">Noch keine CDA-Mannschaft im Spielplan.</span>')+'</div>'+
+        (days?'<div class="pk-games">'+days+'</div>':'')+
         (all.length?'<details class="pk-all"><summary>Alle Spiele der '+rName(cur)+' ('+all.length+')</summary><table>'+all.map(function(m){return '<tr'+(m.us?' class="us"':'')+'><td>'+(m.date?shortDate.format(new Date(m.date+'T12:00:00')):'')+'</td><td>'+esc(cdaLab(m.home))+' – '+esc(cdaLab(m.away))+'</td><td class="r">'+(m.score||'–:–')+'</td></tr>';}).join('')+'</table></details>':'')+
         '<p class="pk-foot">'+(c.stale?'Letzter Stand – nuLiga gerade nicht erreichbar. ':'')+'Quelle: <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener">nuLiga, '+esc(c.name)+'</a></p></article>';}).join('');}
   function applyLive(D){
