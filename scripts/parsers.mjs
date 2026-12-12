@@ -217,7 +217,7 @@ export function parseNuCup(doc, cfg) {
       if (c.length < Math.max(cH, cA) + 1) return;
       const v = i => (i >= 0 && c[i] ? txt(c[i]) : '');
       const home = v(cH), away = v(cA);
-      if (!home) return;
+      if (!home || /^Heimmannschaft$/i.test(home)) return;
       const d = v(cD).match(/(\d{2})\.(\d{2})\.(\d{4})/);
       if (d) date = `${d[3]}-${d[2]}-${d[1]}`;
       const rTxt = v(cR) || tableRound || '';
@@ -235,5 +235,12 @@ export function parseNuCup(doc, cfg) {
     });
   }
   if (!matches.length && !byes.length) throw new Error('nuLiga-Pokal: Spielplan nicht gefunden');
+  // Freilos-Runde: die Runde vor dem ersten Spiel der Mannschaft (die Überschrift ist nicht immer eindeutig)
+  const nums = matches.map(m => m.round).filter(r => typeof r === 'number');
+  const first = nums.length ? Math.min(...nums) : 0;
+  byes.forEach(b => {
+    const r = matches.filter(m => typeof m.round === 'number' && (m.home === b.team || m.away === b.team)).map(m => m.round);
+    b.round = r.length ? Math.max(first, Math.min(...r) - 1) : first;
+  });
   return { matches, byes };
 }
