@@ -60,7 +60,7 @@ p{margin:0}
 .nav a.cta{background:#077A26;color:#fff}
 .nav a.cta:hover{filter:brightness(1.15)}
 .menu-btn{display:none;background:none;border:1px solid var(--board-line);color:var(--board-ink);border-radius:var(--radius);padding:8px 12px;font:600 .9rem var(--f-body);cursor:pointer}
-@media (max-width:1080px){
+@media (max-width:1180px){
   .menu-btn{display:block}
   .nav{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;background:var(--board);padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--board-line)}
   .nav[data-open="false"]{display:none}
@@ -947,6 +947,7 @@ a.up-go{display:inline-block}
     <nav class="nav" id="nav" data-open="false">
       <a href="#saison">Saison</a>
       <a href="#teams">Teams</a>
+      <a href="#pokal">Pokal</a>
       <a href="#competition" class="nav-cp">Competition</a>
       <a href="#masters" class="nav-ms"><span class="ms-ic" aria-hidden="true">★</span>CDA Masters<span class="ms-new">Neu</span></a>
       <a href="#verein">Verein</a>
@@ -1060,7 +1061,6 @@ a.up-go{display:inline-block}
         <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-team">CDA II</button>
         <button class="tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-team">CDA III</button>
         <button class="tab" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-team">CDA IV</button>
-        <button class="tab" role="tab" id="tab-pokal" aria-selected="false" aria-controls="panel-pokal">Pokal 🏆</button>
         <button class="tab" role="tab" id="tab-p" aria-selected="false" aria-controls="panel-team">Passive</button>
       </div>
       <div class="team" id="panel-team" role="tabpanel" aria-labelledby="tab-1">
@@ -1081,7 +1081,15 @@ a.up-go{display:inline-block}
           <div class="team-season" id="t-season"></div>
         </div>
       </div>
-      <div class="pokal" id="panel-pokal" role="tabpanel" aria-labelledby="tab-pokal" hidden><p class="muted">Pokaldaten werden geladen …</p></div>
+    </div>
+  </section>
+  <section id="pokal" aria-labelledby="pokal-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Schwabenpokal · BDV-8er-Cup</p><h2 id="pokal-title">Pokal 🏆</h2></div>
+        <p class="lead">Neben der Liga sind unsere Mannschaften auch im Pokal am Start. Spiele, Ergebnisse und Turnierbaum kommen automatisch aus nuLiga.</p>
+      </div>
+      <div class="pokal" id="panel-pokal"><p class="muted">Pokaldaten werden geladen …</p></div>
     </div>
   </section>
   <section id="competition" aria-labelledby="comp-title">
@@ -1577,9 +1585,6 @@ a.up-go{display:inline-block}
   function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function tbd(t){return '<i class="tbd">'+t+'</i>';}
   function show(id){
-    var isP=id==='pokal',pp=document.getElementById('panel-pokal');
-    if(pp){pp.hidden=!isP;document.getElementById('panel-team').hidden=isP;}
-    if(isP){document.querySelectorAll('#teams .tab').forEach(function(b){b.setAttribute('aria-selected',String(b.id==='tab-pokal'));});renderPokal();return;}
     var t=teams[id];
     var rmn=document.getElementById('t-roman');rmn.textContent=t.passive?'Verein':t.roman;rmn.classList.toggle('pas',!!t.passive);
     document.getElementById('t-liga').parentNode.hidden=document.getElementById('t-ort').parentNode.hidden=!!t.passive;
@@ -1985,7 +1990,7 @@ a.up-go{display:inline-block}
       if(t.matches)tm.games=t.matches.map(function(m){return [m.half,m.date,m.time||'20:00',shortName(m.home,lab),shortName(m.away,lab),m.score||undefined];});
       if(t.players){tm.stats={};t.players.forEach(function(p){if(p.single)tm.stats[p.name]=p.single;addEx(tm,p.name);});}
     });
-    renderMD();show(currentTeam);if(currentTeam!=='pokal')renderPokal();
+    renderMD();show(currentTeam);renderPokal();
     if(D.updated){var u=new Date(D.updated);document.getElementById('data-stand').textContent=' · Ergebnisse automatisch aktualisiert am '+u.toLocaleDateString('de-DE')+' um '+u.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';}
   }
   try{fetch('data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.teams)applyLive(d);}).catch(function(){});}catch(e){}
