@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T05:10:16.227Z",
+ "updated": "2026-12-14T19:30:12.457Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-13T05:10:16.227Z",
+   "fetched": "2026-12-14T19:30:12.457Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-13T05:10:16.227Z",
+   "fetched": "2026-12-14T19:30:12.457Z",
    "table": [
     {
      "pos": 1,
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-13T05:10:16.227Z",
+   "fetched": "2026-12-14T19:30:12.457Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-13T05:10:16.227Z",
+   "fetched": "2026-12-14T19:30:12.457Z",
    "table": [
     {
      "pos": 1,
@@ -1729,7 +1729,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-13T05:10:16.227Z",
+   "fetched": "2026-12-14T19:30:12.457Z",
    "matches": [
     {
      "round": 1,
@@ -2694,7 +2694,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-13T05:10:16.227Z",
+   "fetched": "2026-12-14T19:30:12.457Z",
    "matches": [
     {
      "round": 2,
@@ -2705,6 +2705,18 @@
      "venue": "09040450",
      "home": "TSV Herbertshofen",
      "away": "DT Essenbach",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 213,
+     "date": "2026-12-20",
+     "time": "13:00",
+     "moved": true,
+     "venue": "09061060",
+     "home": "SV Altensittenbach 26ers",
+     "away": "Hubertus Forstern e.V.",
      "score": null,
      "us": false
     },
@@ -2861,18 +2873,6 @@
      "venue": null,
      "home": "Flying Hobby Darters Rennertshofen",
      "away": "Stadeln Steelers",
-     "score": null,
-     "us": false
-    },
-    {
-     "round": 2,
-     "nr": 213,
-     "date": "2027-01-10",
-     "time": "16:00",
-     "moved": false,
-     "venue": null,
-     "home": "SV Altensittenbach 26ers",
-     "away": "Hubertus Forstern e.V.",
      "score": null,
      "us": false
     },
@@ -3636,5 +3636,5 @@
    ]
   }
  },
- "week": "2026-W50"
+ "week": "2026-W51"
 }
