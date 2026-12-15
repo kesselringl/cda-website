@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T16:12:13.167Z",
+ "updated": "2026-12-15T23:20:35.711Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-15T16:12:13.167Z",
+   "fetched": "2026-12-15T23:20:35.711Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-15T16:12:13.167Z",
+   "fetched": "2026-12-15T23:20:35.711Z",
    "table": [
     {
      "pos": 1,
@@ -565,17 +565,29 @@
     {
      "pos": 9,
      "name": "Flying Hobby Darters Rennertshofen",
-     "played": 8,
+     "played": 9,
      "w": 2,
      "d": 1,
-     "l": 5,
-     "sets": "34:46",
-     "legs": "147:172",
-     "points": "5:11",
+     "l": 6,
+     "sets": "38:52",
+     "legs": "169:193",
+     "points": "5:13",
      "us": false
     },
     {
      "pos": 10,
+     "name": "DJK Lechhausen III",
+     "played": 9,
+     "w": 1,
+     "d": 2,
+     "l": 6,
+     "sets": "33:57",
+     "legs": "149:218",
+     "points": "4:14",
+     "us": false
+    },
+    {
+     "pos": 11,
      "name": "Dscheina Darter Donauwörth",
      "played": 8,
      "w": 1,
@@ -587,7 +599,7 @@
      "us": false
     },
     {
-     "pos": 11,
+     "pos": 12,
      "name": "SV Steingriff II",
      "played": 9,
      "w": 1,
@@ -596,18 +608,6 @@
      "sets": "30:60",
      "legs": "152:212",
      "points": "3:15",
-     "us": false
-    },
-    {
-     "pos": 12,
-     "name": "DJK Lechhausen III",
-     "played": 8,
-     "w": 0,
-     "d": 2,
-     "l": 6,
-     "sets": "27:53",
-     "legs": "128:196",
-     "points": "2:14",
      "us": false
     }
    ],
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-15T16:12:13.167Z",
+   "fetched": "2026-12-15T23:20:35.711Z",
    "table": [
     {
      "pos": 1,
@@ -963,18 +963,30 @@
     },
     {
      "pos": 4,
-     "name": "DJK Lechhausen V",
-     "played": 6,
+     "name": "SV Bergheim Darts",
+     "played": 9,
      "w": 3,
-     "d": 1,
-     "l": 2,
-     "sets": "34:26",
-     "legs": "128:104",
-     "points": "7:5",
+     "d": 2,
+     "l": 4,
+     "sets": "48:42",
+     "legs": "192:175",
+     "points": "8:10",
      "us": false
     },
     {
      "pos": 5,
+     "name": "DJK Lechhausen V",
+     "played": 7,
+     "w": 3,
+     "d": 1,
+     "l": 3,
+     "sets": "37:33",
+     "legs": "144:127",
+     "points": "7:7",
+     "us": false
+    },
+    {
+     "pos": 6,
      "name": "FC Ebershausen Darts",
      "played": 7,
      "w": 2,
@@ -986,7 +998,7 @@
      "us": false
     },
     {
-     "pos": 6,
+     "pos": 7,
      "name": "Clochard Darter Augsburg III",
      "played": 7,
      "w": 3,
@@ -996,18 +1008,6 @@
      "legs": "141:137",
      "points": "7:7",
      "us": true
-    },
-    {
-     "pos": 7,
-     "name": "SV Bergheim Darts",
-     "played": 8,
-     "w": 2,
-     "d": 2,
-     "l": 4,
-     "sets": "41:39",
-     "legs": "169:159",
-     "points": "6:10",
-     "us": false
     },
     {
      "pos": 8,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-15T16:12:13.167Z",
+   "fetched": "2026-12-15T23:20:35.711Z",
    "table": [
     {
      "pos": 1,
@@ -1729,7 +1729,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-15T16:12:13.167Z",
+   "fetched": "2026-12-15T23:20:35.711Z",
    "matches": [
     {
      "round": 1,
@@ -2694,7 +2694,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-15T16:12:13.167Z",
+   "fetched": "2026-12-15T23:20:35.711Z",
    "matches": [
     {
      "round": 2,
