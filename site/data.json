@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T19:30:12.457Z",
+ "updated": "2026-12-15T16:12:13.167Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-14T19:30:12.457Z",
+   "fetched": "2026-12-15T16:12:13.167Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-14T19:30:12.457Z",
+   "fetched": "2026-12-15T16:12:13.167Z",
    "table": [
     {
      "pos": 1,
@@ -540,6 +540,18 @@
     },
     {
      "pos": 7,
+     "name": "Steeldarter Kühlenthal",
+     "played": 9,
+     "w": 3,
+     "d": 2,
+     "l": 4,
+     "sets": "38:52",
+     "legs": "162:197",
+     "points": "8:10",
+     "us": false
+    },
+    {
+     "pos": 8,
      "name": "DC River Darts",
      "played": 8,
      "w": 2,
@@ -548,18 +560,6 @@
      "sets": "39:41",
      "legs": "157:163",
      "points": "7:9",
-     "us": false
-    },
-    {
-     "pos": 8,
-     "name": "Steeldarter Kühlenthal",
-     "played": 8,
-     "w": 2,
-     "d": 2,
-     "l": 4,
-     "sets": "32:48",
-     "legs": "140:177",
-     "points": "6:10",
      "us": false
     },
     {
@@ -589,13 +589,13 @@
     {
      "pos": 11,
      "name": "SV Steingriff II",
-     "played": 8,
+     "played": 9,
      "w": 1,
      "d": 1,
-     "l": 6,
-     "sets": "26:54",
-     "legs": "132:190",
-     "points": "3:13",
+     "l": 7,
+     "sets": "30:60",
+     "legs": "152:212",
+     "points": "3:15",
      "us": false
     },
     {
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-14T19:30:12.457Z",
+   "fetched": "2026-12-15T16:12:13.167Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-14T19:30:12.457Z",
+   "fetched": "2026-12-15T16:12:13.167Z",
    "table": [
     {
      "pos": 1,
@@ -1382,6 +1382,18 @@
     },
     {
      "pos": 6,
+     "name": "TSV Göggingen",
+     "played": 9,
+     "w": 3,
+     "d": 1,
+     "l": 5,
+     "sets": "47:43",
+     "legs": "176:171",
+     "points": "7:11",
+     "us": false
+    },
+    {
+     "pos": 7,
      "name": "SV Gablingen Schmutter Darter VI",
      "played": 7,
      "w": 2,
@@ -1390,18 +1402,6 @@
      "sets": "26:44",
      "legs": "111:157",
      "points": "5:9",
-     "us": false
-    },
-    {
-     "pos": 7,
-     "name": "TSV Göggingen",
-     "played": 8,
-     "w": 2,
-     "d": 1,
-     "l": 5,
-     "sets": "39:41",
-     "legs": "152:158",
-     "points": "5:11",
      "us": false
     },
     {
@@ -1419,13 +1419,13 @@
     {
      "pos": 9,
      "name": "TSV Pöttmes III",
-     "played": 7,
+     "played": 8,
      "w": 1,
      "d": 1,
-     "l": 5,
-     "sets": "19:51",
-     "legs": "89:176",
-     "points": "3:11",
+     "l": 6,
+     "sets": "21:59",
+     "legs": "102:200",
+     "points": "3:13",
      "us": false
     },
     {
@@ -1729,7 +1729,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-14T19:30:12.457Z",
+   "fetched": "2026-12-15T16:12:13.167Z",
    "matches": [
     {
      "round": 1,
@@ -2112,7 +2112,7 @@
      "venue": "09040561",
      "home": "DC Lamerdingen",
      "away": "SpVgg Riedlingen Darts",
-     "score": null,
+     "score": "3:7",
      "us": false
     },
     {
@@ -2694,7 +2694,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-14T19:30:12.457Z",
+   "fetched": "2026-12-15T16:12:13.167Z",
    "matches": [
     {
      "round": 2,
