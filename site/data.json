@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T23:20:35.711Z",
+ "updated": "2026-12-17T02:44:51.114Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-15T23:20:35.711Z",
+   "fetched": "2026-12-17T02:44:51.114Z",
    "table": [
     {
      "pos": 1,
@@ -464,22 +464,34 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-15T23:20:35.711Z",
+   "fetched": "2026-12-17T02:44:51.114Z",
    "table": [
     {
      "pos": 1,
      "name": "DJK Lechhausen II",
-     "played": 8,
+     "played": 9,
      "w": 7,
-     "d": 1,
+     "d": 2,
      "l": 0,
-     "sets": "60:20",
-     "legs": "204:113",
-     "points": "15:1",
+     "sets": "65:25",
+     "legs": "225:134",
+     "points": "16:2",
      "us": false
     },
     {
      "pos": 2,
+     "name": "Clochard Darter Augsburg II",
+     "played": 9,
+     "w": 7,
+     "d": 1,
+     "l": 1,
+     "sets": "55:35",
+     "legs": "199:159",
+     "points": "15:3",
+     "us": true
+    },
+    {
+     "pos": 3,
      "name": "D´Augschburger",
      "played": 8,
      "w": 7,
@@ -489,18 +501,6 @@
      "legs": "182:132",
      "points": "14:2",
      "us": false
-    },
-    {
-     "pos": 3,
-     "name": "Clochard Darter Augsburg II",
-     "played": 8,
-     "w": 6,
-     "d": 1,
-     "l": 1,
-     "sets": "49:31",
-     "legs": "176:140",
-     "points": "13:3",
-     "us": true
     },
     {
      "pos": 4,
@@ -517,29 +517,41 @@
     {
      "pos": 5,
      "name": "SV Gablingen Schmutter Darter",
-     "played": 8,
+     "played": 9,
      "w": 4,
      "d": 1,
-     "l": 3,
-     "sets": "46:34",
-     "legs": "175:143",
-     "points": "9:7",
+     "l": 4,
+     "sets": "49:41",
+     "legs": "192:166",
+     "points": "9:9",
      "us": false
     },
     {
      "pos": 6,
-     "name": "Walter Frosch Darters",
-     "played": 8,
+     "name": "DC River Darts",
+     "played": 9,
      "w": 3,
-     "d": 2,
+     "d": 3,
      "l": 3,
-     "sets": "38:42",
-     "legs": "149:160",
-     "points": "8:8",
+     "sets": "46:44",
+     "legs": "180:180",
+     "points": "9:9",
      "us": false
     },
     {
      "pos": 7,
+     "name": "Walter Frosch Darters",
+     "played": 9,
+     "w": 3,
+     "d": 2,
+     "l": 4,
+     "sets": "42:48",
+     "legs": "168:183",
+     "points": "8:10",
+     "us": false
+    },
+    {
+     "pos": 8,
      "name": "Steeldarter Kühlenthal",
      "played": 9,
      "w": 3,
@@ -548,18 +560,6 @@
      "sets": "38:52",
      "legs": "162:197",
      "points": "8:10",
-     "us": false
-    },
-    {
-     "pos": 8,
-     "name": "DC River Darts",
-     "played": 8,
-     "w": 2,
-     "d": 3,
-     "l": 3,
-     "sets": "39:41",
-     "legs": "157:163",
-     "points": "7:9",
      "us": false
     },
     {
@@ -576,6 +576,18 @@
     },
     {
      "pos": 10,
+     "name": "Dscheina Darter Donauwörth",
+     "played": 9,
+     "w": 1,
+     "d": 2,
+     "l": 6,
+     "sets": "33:57",
+     "legs": "156:202",
+     "points": "4:14",
+     "us": false
+    },
+    {
+     "pos": 11,
      "name": "DJK Lechhausen III",
      "played": 9,
      "w": 1,
@@ -584,18 +596,6 @@
      "sets": "33:57",
      "legs": "149:218",
      "points": "4:14",
-     "us": false
-    },
-    {
-     "pos": 11,
-     "name": "Dscheina Darter Donauwörth",
-     "played": 8,
-     "w": 1,
-     "d": 1,
-     "l": 6,
-     "sets": "28:52",
-     "legs": "135:181",
-     "points": "3:13",
      "us": false
     },
     {
@@ -708,7 +708,7 @@
      "moved": false,
      "home": "Clochard Darter Augsburg II",
      "away": "Walter Frosch Darters",
-     "score": null,
+     "score": "6:4",
      "venue": "Billardcafe Dinkelscherben"
     },
     {
@@ -858,8 +858,8 @@
    "players": [
     {
      "name": "Andreas Mors",
-     "games": 4,
-     "single": "5:3"
+     "games": 5,
+     "single": "6:4"
     },
     {
      "name": "Robert Strehl",
@@ -888,8 +888,8 @@
     },
     {
      "name": "Jonas Thoma",
-     "games": 6,
-     "single": "11:1"
+     "games": 7,
+     "single": "13:1"
     },
     {
      "name": "Sancha Koal",
@@ -898,13 +898,13 @@
     },
     {
      "name": "Leo Hörmann",
-     "games": 3,
-     "single": "4:2"
+     "games": 4,
+     "single": "5:3"
     },
     {
      "name": "Ewald Lautenschlager",
-     "games": 8,
-     "single": "6:10"
+     "games": 9,
+     "single": "7:11"
     },
     {
      "name": "Dominik Thoma",
@@ -923,30 +923,30 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-15T23:20:35.711Z",
+   "fetched": "2026-12-17T02:44:51.114Z",
    "table": [
     {
      "pos": 1,
-     "name": "Rabbits Lechfeld",
-     "played": 7,
-     "w": 6,
+     "name": "Foxvalley DC",
+     "played": 8,
+     "w": 7,
      "d": 1,
      "l": 0,
-     "sets": "52:18",
-     "legs": "175:84",
-     "points": "13:1",
+     "sets": "56:24",
+     "legs": "198:120",
+     "points": "15:1",
      "us": false
     },
     {
      "pos": 2,
-     "name": "Foxvalley DC",
-     "played": 7,
+     "name": "Rabbits Lechfeld",
+     "played": 8,
      "w": 6,
      "d": 1,
-     "l": 0,
-     "sets": "47:23",
-     "legs": "170:112",
-     "points": "13:1",
+     "l": 1,
+     "sets": "53:27",
+     "legs": "183:112",
+     "points": "13:3",
      "us": false
     },
     {
@@ -963,6 +963,18 @@
     },
     {
      "pos": 4,
+     "name": "Clochard Darter Augsburg III",
+     "played": 8,
+     "w": 4,
+     "d": 1,
+     "l": 3,
+     "sets": "44:36",
+     "legs": "169:145",
+     "points": "9:7",
+     "us": true
+    },
+    {
+     "pos": 5,
      "name": "SV Bergheim Darts",
      "played": 9,
      "w": 3,
@@ -974,7 +986,7 @@
      "us": false
     },
     {
-     "pos": 5,
+     "pos": 6,
      "name": "DJK Lechhausen V",
      "played": 7,
      "w": 3,
@@ -986,7 +998,7 @@
      "us": false
     },
     {
-     "pos": 6,
+     "pos": 7,
      "name": "FC Ebershausen Darts",
      "played": 7,
      "w": 2,
@@ -996,18 +1008,6 @@
      "legs": "132:136",
      "points": "7:7",
      "us": false
-    },
-    {
-     "pos": 7,
-     "name": "Clochard Darter Augsburg III",
-     "played": 7,
-     "w": 3,
-     "d": 1,
-     "l": 3,
-     "sets": "35:35",
-     "legs": "141:137",
-     "points": "7:7",
-     "us": true
     },
     {
      "pos": 8,
@@ -1024,13 +1024,13 @@
     {
      "pos": 9,
      "name": "DC River Darts II",
-     "played": 7,
+     "played": 8,
      "w": 2,
      "d": 0,
-     "l": 5,
-     "sets": "28:42",
-     "legs": "120:157",
-     "points": "4:10",
+     "l": 6,
+     "sets": "29:51",
+     "legs": "128:185",
+     "points": "4:12",
      "us": false
     },
     {
@@ -1144,7 +1144,7 @@
      "moved": false,
      "home": "DC River Darts II",
      "away": "Clochard Darter Augsburg III",
-     "score": null,
+     "score": "1:9",
      "venue": "Josis Billard Lounge"
     },
     {
@@ -1288,18 +1288,18 @@
     },
     {
      "name": "Carola Wüstner",
-     "games": 5,
-     "single": "4:4"
+     "games": 6,
+     "single": "6:4"
     },
     {
      "name": "Robert Strehl",
-     "games": 7,
-     "single": "8:6"
+     "games": 8,
+     "single": "10:6"
     },
     {
      "name": "Markus Ziegler",
-     "games": 6,
-     "single": "8:4"
+     "games": 7,
+     "single": "9:5"
     },
     {
      "name": "Simon Schmidbaur",
@@ -1308,8 +1308,8 @@
     },
     {
      "name": "Dennis Mandl",
-     "games": 7,
-     "single": "6:8"
+     "games": 8,
+     "single": "8:8"
     }
    ]
   },
@@ -1318,29 +1318,29 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-15T23:20:35.711Z",
+   "fetched": "2026-12-17T02:44:51.114Z",
    "table": [
     {
      "pos": 1,
-     "name": "Grüne Eiche Schönbach IV",
-     "played": 6,
-     "w": 6,
+     "name": "SC Oberbernbach II",
+     "played": 8,
+     "w": 7,
      "d": 0,
-     "l": 0,
-     "sets": "46:14",
-     "legs": "152:70",
-     "points": "12:0",
+     "l": 1,
+     "sets": "52:28",
+     "legs": "178:123",
+     "points": "14:2",
      "us": false
     },
     {
      "pos": 2,
-     "name": "SC Oberbernbach II",
+     "name": "Grüne Eiche Schönbach IV",
      "played": 7,
      "w": 6,
      "d": 0,
      "l": 1,
-     "sets": "45:25",
-     "legs": "153:109",
+     "sets": "49:21",
+     "legs": "166:95",
      "points": "12:2",
      "us": false
     },
@@ -1418,6 +1418,18 @@
     },
     {
      "pos": 9,
+     "name": "SV Gablingen Schmutter Darter VII",
+     "played": 8,
+     "w": 2,
+     "d": 0,
+     "l": 6,
+     "sets": "34:46",
+     "legs": "136:175",
+     "points": "4:12",
+     "us": false
+    },
+    {
+     "pos": 10,
      "name": "TSV Pöttmes III",
      "played": 8,
      "w": 1,
@@ -1429,27 +1441,15 @@
      "us": false
     },
     {
-     "pos": 10,
-     "name": "SV Gablingen Schmutter Darter VII",
-     "played": 7,
-     "w": 1,
-     "d": 0,
-     "l": 6,
-     "sets": "26:44",
-     "legs": "110:155",
-     "points": "2:12",
-     "us": false
-    },
-    {
      "pos": 11,
      "name": "SC Oberbernbach III",
-     "played": 7,
+     "played": 8,
      "w": 1,
      "d": 0,
-     "l": 6,
-     "sets": "25:45",
-     "legs": "113:158",
-     "points": "2:12",
+     "l": 7,
+     "sets": "27:53",
+     "legs": "133:184",
+     "points": "2:14",
      "us": false
     }
    ],
@@ -1729,7 +1729,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-15T23:20:35.711Z",
+   "fetched": "2026-12-17T02:44:51.114Z",
    "matches": [
     {
      "round": 1,
@@ -2694,7 +2694,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-15T23:20:35.711Z",
+   "fetched": "2026-12-17T02:44:51.114Z",
    "matches": [
     {
      "round": 2,
