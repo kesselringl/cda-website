@@ -1961,7 +1961,7 @@ function sbNext(){var ds={};S.sb.rows.forEach(function(r){ds[r.event_date]=1;});
   var all=Object.keys(ds).concat([thu]).sort();return all[0];}
 function sbNames(date){var pn=function(id){var p=S.sb.players.filter(function(x){return x.id===id;})[0];return p?p.name:'?';};
   return S.sb.rows.filter(function(r){return r.event_date===date;}).map(function(r){return r.player_id?{name:pn(r.player_id),guest:false}:{name:r.guest_name,guest:true};});}
-function realModeName(date){if(date<'2027-01-07')return 'Offene Competition';var m=calMode(date);return m&&MODES[m]?MODES[m].name:'Competition';}
+function realModeName(date){if(SPECIAL[date])return MODES[SPECIAL[date]].name;if(date<'2027-01-07')return 'Offene Competition';var m=calMode(date);return m&&MODES[m]?MODES[m].name:'Competition';}
 function waText(date){var L=sbNames(date),dt=new Date(date+'T12:00:00'),wd=dt.toLocaleDateString('de-DE',{weekday:'long'}),dd=dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
   var diff=Math.round((dt-new Date(realToday()+'T12:00:00'))/864e5),when=diff===0?'Heute':diff===1?'Morgen':wd;
   return '🎯 '+when+' ist Competition!\n'+wd+', '+dd+' · '+realModeName(date)+' · ab 20 Uhr im Bismarck Bistro\n\n'+
@@ -1971,7 +1971,10 @@ function sbPanel(){
   if(SITE)return '';
   if(S.sb.state==='idle'){setTimeout(sbLoad,0);}
   if(S.sb.state!=='ok')return '<section class="panel sbp"><h2>Anmeldungen von der Homepage</h2><p class="muted" style="margin:0">'+(S.sb.state==='err'?'Die Anmeldungen sind gerade nicht erreichbar (keine Verbindung zur Datenbank). <button class="btn small" data-act="sbreload">Nochmal versuchen</button>':'Wird geladen …')+'</p></section>';
-  var date=sbNext(),L=sbNames(date),txt=waText(date);
+  var date=(S.live&&SV.date)||sbNext();
+  if(SPECIAL[date]){var old=sbNames(date).length;return '<section class="panel sbp"><h2 style="margin:0 0 6px">Anmeldungen von der Homepage</h2><p class="muted" style="margin:0">'+new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})+' · '+realModeName(date)+'</p>'+
+    '<p style="margin:10px 0 0">Für dieses Turnier gibt es keine Anmeldung über die Homepage. Bitte die Teilnehmer unten im Check-in direkt antippen.'+(old?' <span class="muted">('+old+' ältere Anmeldung'+(old>1?'en':'')+' für diesen Tag stammen noch aus der Zeit, als hier eine normale Competition geplant war – sie werden nicht verwendet.)</span>':'')+'</p></section>';}
+  var L=sbNames(date),txt=waText(date);
   var known=L.filter(function(x){return !x.guest;}).map(function(x){return x.name;}),match=PLAYERS.filter(function(p){return known.indexOf(p.name)>=0;}).length;
   return '<section class="panel sbp"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Anmeldungen von der Homepage</h2><button class="btn small" data-act="sbreload">Aktualisieren</button></div>'+
     '<p class="muted" style="margin:4px 0 12px">'+new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})+' · '+realModeName(date)+'</p>'+
