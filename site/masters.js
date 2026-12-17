@@ -753,7 +753,7 @@ function realPlayersLoad(){var R=['','I','II','III','IV'];
     .then(function(L){(L||[]).forEach(function(p){addReal(1000+p.id,p.name,R[p.team]||'',false);});});}
 function liveFetch(force){
   return fetch(SBU+'/rest/v1/events?date=eq.'+SV.date+'&select=rev,state,status,test',{headers:hdr(false)}).then(function(r){return r.json();}).then(function(x){
-    var row=x&&x[0];if(row&&row.state&&(force||row.rev!==SV.rev)){S.ev=row.state;ensurePlayers(S.ev);SV.rev=row.rev;}return row||null;});}
+    var row=x&&x[0];if(row&&row.status==='checkin'&&S.role!=='lead')row=null;if(row&&row.state&&(force||row.rev!==SV.rev)){S.ev=row.state;ensurePlayers(S.ev);SV.rev=row.rev;}return row||null;});}
 function enterLive(){
   S.live=true;SV.date=realToday();TONIGHT=SV.date;S.checked={};SV.err='';
   return realPlayersLoad().then(function(){return liveFetch(true);}).then(function(row){
@@ -807,7 +807,7 @@ if(!SITE)setInterval(function(){
 /* Startseite der Spielbetrieb-Seite: läuft heute ein echter Abend? */
 function gateLoad(){if(!LIVEAUTH||SV.gateLoaded)return;SV.gateLoaded=true;var d=realToday();
   fetch(SBU+'/rest/v1/events?date=eq.'+d+'&select=date,rev,state,status,test',{headers:hdr(false)}).then(function(r){return r.json();})
-    .then(function(x){SV.gate=x&&x[0]&&x[0].state?x[0]:null;if(SV.gate)ensurePlayers(SV.gate.state);if(S.view==='gate')render();}).catch(function(){});}
+    .then(function(x){SV.gate=x&&x[0]&&x[0].state&&x[0].status!=='checkin'?x[0]:null;if(SV.gate)ensurePlayers(SV.gate.state);if(S.view==='gate')render();}).catch(function(){});}
 /* Abgeschlossene echte Abende in die Saison-Statistik übernehmen (Homepage und Spielbetrieb) */
 function loadRealSeasons(){
   fetch(SBU+'/rest/v1/events?select=state,test&status=eq.done&or=(test.eq.false,date.gte.2026-12-03)&order=date',{headers:{apikey:SBK}}).then(function(r){return r.ok?r.json():[];}).then(function(L){
