@@ -963,13 +963,28 @@ function koLegBar(ev){if(!(S.role==='lead'||!S.live)||ev.phase!=='running')retur
     return '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>'+(stg==='__G'?'Gruppenphase':stg)+(open.length&&open.length<ms.length?' <span class="muted" style="font-size:.8rem">(noch '+open.length+' offen)</span>':'')+'</span>'+(lock?'<span class="muted">'+bo(cur)+' · gespielt</span>':'<span class="row" style="gap:6px">'+opts.map(function(ft){return '<button class="btn small'+(cur===ft?' primary':'')+'" data-act="kolegs" data-st="'+stg+'" data-ft="'+ft+'">'+bo(ft)+'</button>';}).join('')+'</span>')+'</div>';}).join('');
   return '<section class="panel"><h3 style="margin:0 0 6px">Legs je Runde</h3>'+rows+'<p class="cap" style="margin:6px 0 0">Jede Runde einzeln einstellbar. Es ändern sich nur Matches, in denen noch nicht geworfen wurde.</p></section>';}
 function legTxt(md,L,p){if(p&&p.fko)return 'Gruppenphase '+bo(L.g)+(p.fko==='sko'?' · K.-o. '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko):' · Gewinnerseite '+bo(L.wb||L.ko)+' (Halbfinale '+bo(L.late||L.ko)+', Finale '+bo(L.side||L.ko)+') · Verliererseite '+bo(L.lb||L.ko))+' · Finale '+bo(L.fin);if(p&&p.sko)return 'Erste Runden '+bo(L.sk||L.ko)+' · Halbfinale '+bo(L.late||L.ko)+' · Spiel um Platz 3 '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);if(p&&p.dko)return 'Gewinnerseite '+bo(L.wb||L.g)+' · Verliererseite '+bo(L.lb||L.g)+' · Halbfinals '+bo(L.late||L.ko)+' · Seitenfinals '+bo(L.side||L.ko)+' · Finale '+bo(L.fin);return (md.finals?'Vorrunde '+bo(L.g)+' · Zwischenrunde '+bo(L.g2)+' · K.-o. '+bo(L.ko):'Gruppe '+bo(L.g)+' · K.-o. '+bo(L.ko))+' · Finale '+bo(L.fin);}
+/* Vereinsmeisterschaft: Gruppen + K.-o. ohne Spiel um Platz 3; Form wählbar (vmFmtBox), Standard nach Spielerzahl */
+function vmRec(n,nb,L){var r=vmOptions(n,nb,L).filter(function(x){return x.rec;})[0];return r?r.v:vmAuto(n);}
+function vmAuto(n){return n>=24?{g:8,adv:2}:n>=12?{g:4,adv:2}:{g:2,adv:2};}
+function vmGrpPlan(n,md,nb,L,c){var g=c.g,adv=c.adv,q=g*adv,sz=sizesFor(n,g),mn=Math.min.apply(null,sz);if(mn<(adv>2?adv+1:2))return null;var vp=grpPlan(n,md,nb,L,{g:g,adv:adv,ko:'sko'});if(!vp)return null;
+  delete vp.fko;vp.man=false;vp.adv=adv;vp.q=q;vp.total=vp.gm+q-1;vp.vmc={g:g,adv:adv};var R=[];for(var k=q;k>=2;k/=2)if(RN[k])R.push(RN[k]);
+  vp.txt=g+' Gruppen ('+vp.sizes.join(', ')+') · je '+adv+' weiter → '+R.join(', ').replace(/, Finale$/,' und Finale')+' (kein Spiel um Platz 3)'+(adv===2?' · K.-o. über Kreuz (1.A–2.'+GL[g-1]+' …)':'');return vp;}
+function vmOptions(n,nb,L){var md=MODES.vm,o=[];
+  [[8,2],[4,4],[4,2],[2,4],[2,2]].forEach(function(c){var p=vmGrpPlan(n,md,nb,L,{g:c[0],adv:c[1]});if(p)o.push({key:c[0]+'-'+c[1],v:{g:c[0],adv:c[1]},p:p,lab:c[0]+' Gruppen · je '+c[1]+' weiter',sub:'K.-o. ab '+RN[c[0]*c[1]],min:Math.min.apply(null,p.sizes)-1});});
+  if(n>=4){var ps=skoPlan(n,md,nb,L),pd=dkoPlan(n,md,nb,L);if(ps)o.push({key:'sko',v:'sko',p:ps,lab:'Single-K.-o.',sub:'wer verliert, ist raus',min:1});if(pd)o.push({key:'dko',v:'dko',p:pd,lab:'Doppel-K.-o.',sub:'zweite Chance über die Verliererseite',min:2});}
+  o=o.filter(function(x){return x.p.dur<=480||x.v==='sko'||x.v==='dko';});/* über 8 Stunden: gar nicht erst anbieten */
+  var cand=o.filter(function(x){return x.min>=2;}),good=cand.filter(function(x){return x.p.dur<=300;}).sort(function(a,b){return b.p.dur-a.p.dur;})[0]||cand.concat(o).sort(function(a,b){return a.p.dur-b.p.dur;})[0];if(good)good.rec=true;return o;}
+function vmDur(min){return Math.floor(min/60)+' h '+String(min%60).padStart(2,'0')+' min';}
+function vmFmtBox(md,n,LG){if(!md.vm||n<4)return '';var o=vmOptions(n,S.boards.length,LG.L),cur=S.vmFmt?(S.vmFmt.g?S.vmFmt.g+'-'+S.vmFmt.adv:S.vmFmt):null,rk=(o.filter(function(x){return x.rec;})[0]||o[0]||{}).key;if(!cur||!o.some(function(x){return x.key===cur;}))cur=rk;
+  return '<div class="fmtsel"><span class="muted" style="font-size:.85rem">Turnierform für '+n+' Spieler · '+S.boards.length+' Boards · Start '+clock(0)+' Uhr</span><div class="fmtrow" style="flex-wrap:wrap">'+o.map(function(x){var on=x.key===cur;
+    return '<button class="fmtb'+(on?' on':'')+'" data-act="vmfmt" data-v="'+x.key+'" aria-pressed="'+on+'"><b>'+x.lab+(x.rec?' ★':'')+'</b><span>'+x.sub+'</span><span>'+x.p.total+' Matches · jeder mind. '+x.min+' Spiel'+(x.min>1?'e':'')+'</span><span>Dauer ca. '+vmDur(x.p.dur)+' · Ende ca. '+clock(x.p.dur)+' Uhr</span></button>';}).join('')+'</div>'+
+    '<p class="cap" style="margin:6px 0 0">★ = mein Vorschlag: jeder hat mindestens 2 Spiele, und ihr seid nach höchstens etwa 5 Stunden fertig. Die Zeiten sind Schätzungen aus euren bisherigen Abenden.</p></div>';}
 function makePlan(n,mode,nb,L,fmt){
   var md=MODES[mode];if(n<3)return null;nb=nb||2;L=L||legPreset(md,0);
+  if(md.vm&&n>=4){var vf=(fmt&&fmt.vm)||(typeof S!=='undefined'&&S&&S.vmFmt)||null;if(!vf||(vf.g&&!vmGrpPlan(n,md,nb,L,vf)))vf=vmRec(n,nb,L);if(vf==='dko')return dkoPlan(n,md,nb,L);if(vf==='sko')return skoPlan(n,md,nb,L);var vp=vmGrpPlan(n,md,nb,L,vf&&vf.g?vf:vmAuto(n));if(vp)return vp;}
   var fm=fmt||(S&&S.fmt);if(!md.finals&&fm==='dko'&&n>=4)return dkoPlan(n,md,nb,L);
   if(!md.finals&&fm==='sko'&&n>=4)return skoPlan(n,md,nb,L);
   if(md.finals)return finalsPlan(n,md,nb,L);
-  if(md.vm&&n>=8){var vg=n>=24?8:n>=12?4:2,vp=grpPlan(n,md,nb,L,{g:vg,adv:2,ko:'sko'});if(vp){delete vp.fko;vp.man=false;vp.q=2*vg;vp.total=vp.gm+2*vg-1;
-      vp.txt=vg+' Gruppen ('+vp.sizes.join(', ')+') · je 2 weiter → '+(vg===8?'Achtelfinale, ':'')+(vg>=4?'Viertelfinale, ':'')+'Halbfinale und Finale (kein Spiel um Platz 3) · K.-o. über Kreuz (1.A–2.'+GL[vg-1]+' …)';return vp;}}
   if(md.absch&&!md.vm&&n>=8){var ap=grpPlan(n,md,nb,L,{g:4,adv:2,ko:'sko'});if(ap){delete ap.fko;ap.man=false;ap.q=8;ap.total=ap.gm+7;ap.txt='4 Gruppen ('+ap.sizes.join(', ')+') · Top 4 der Saison gesetzt · je 2 weiter → Viertelfinale, Halbfinale und Finale (kein Spiel um Platz 3)';return absSizes(ap);}}
   if(fm!=='dko'&&fm!=='sko'&&typeof S!=='undefined'&&S&&S.gc&&S.gc.g){var gp=grpPlan(n,md,nb,L,S.gc);if(gp)return gp;}
   var g=n<=6?1:n<=10?2:n<=11?3:4,q=g===1?2:g===2?4:8,sizes=sizesFor(n,g),gm=pairsIn(sizes);
@@ -1040,12 +1055,13 @@ function skoPlan(n,md,nb,L){var D=skoNodes(n),sumMin=0;D.real.forEach(function(x
   var dur=Math.round(sumMin/nb*TM.idle+(1-1/nb)*(mMin(md,L.late||L.ko)+mMin(md,L.fin)));
   return{n:n,sko:true,g:0,q:0,sizes:[],gm:0,total:D.real.length,dur:dur,warn:n>12*nb,
     txt:'Single-K.-o.: Wer ein Match verliert, ist raus. Die Verlierer der Halbfinals spielen um Platz 3, die Sieger um den Turniersieg.'};}
-function buildSKO(ev,ids){var n0=ev.matches.length;buildSKO0(ev,ids);var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
+function buildSKO(ev,ids){var n0=ev.matches.length;buildSKO0(ev,ids);if(MD(ev).absch)ev.matches=ev.matches.filter(function(m,i){return i<n0||m.stage!=='Spiel um Platz 3';});var st=legsOf(ev).st;if(st)ev.matches.slice(n0).forEach(function(m){if(st[m.stage])m.ft=st[m.stage];});}
 function buildSKO0(ev,ids){var D=skoNodes(ids.length),LL=legsOf(ev);
   D.real.forEach(function(x){var o={kind:'KO',sk:1,dr:x.r,stage:skoName(x),ft:skoFt(x,LL)};
     [['A','a','fromA','fromAL'],['B','b','fromB','fromBL']].forEach(function(q){var src=x[q[0]];if(src.s!=null)o[q[1]]=ids[src.s];else{var nd=src.w||src.l;o[q[2]]=nd.mid;if(src.l)o[q[3]]=1;}});
     var m=newMatch(ev,o);x.mid=m.id;ev.matches.push(m);});}
-function clock(min){var t=20*60+min;return Math.floor(t/60)%24+':'+String(t%60).padStart(2,'0');}
+var STARTMIN={'2026-12-20':14*60};/* Startzeit in Minuten, sonst 20 Uhr */
+function clock(min){var t=(STARTMIN[TONIGHT]||20*60)+min;return Math.floor(t/60)%24+':'+String(t%60).padStart(2,'0');}
 function rr(ids){var a=ids.slice(),out=[],r,i;if(a.length%2)a.push(null);var n=a.length;
   for(r=0;r<n-1;r++){var round=[];for(i=0;i<n/2;i++){var x=a[i],y=a[n-1-i];if(x&&y)round.push(r%2?[y,x]:[x,y]);}out.push(round);a.splice(1,0,a.pop());}return out;}
 /* Boards dürfen in der Datenbank bei wartenden Spielen nur status/board/legs/writer/a/b/started setzen – Startzeit (t0) und „Freiwillige“ setzt deshalb nur die Turnierleitung; Boards setzen t0 beim ersten Wurf */
@@ -1760,7 +1776,7 @@ function viewCheckin(){
   if(md.finals){var pot=potFor(CUR_SEASON),fp=payout(pot,FIN_SPLIT);money='<div class="money"><div><b>'+eur(pot)+'</b><span>Masters-Pott</span></div><div><b>'+eur(fp[0])+'</b><span>Sieger</span></div><div><b>'+fp.length+'</b><span>Plätze mit Geld</span></div></div><p class="muted" style="margin:-6px 0 14px;font-size:.85rem">'+FIN_SHOW.map(function(x){return x[0]+' '+eur(fp[x[1][0]])+(x[1].length>1?' je':'');}).join(' · ')+'</p>';}
   var plan=p?('<div class="big-n num">'+ids.length+'</div><p class="muted" style="margin:2px 0 14px">Spieler eingecheckt'+(md.doubles?' · ergibt '+nParts+' Doppel':'')+'</p>'+
     (p.warn&&!S.legs.auto&&LG.lvl===0?'<p class="warn">Für '+S.boards.length+' Boards sind das viele Teilnehmer. Legs kürzen oder mehr Boards einplanen. <button class="btn small" data-act="legauto">Legs automatisch kürzen</button></p>':'')+money+
-    fmtBox(md,nParts,LG)+finBox(md,nParts)+seedBox(md)+vmSeedBox(md,p)+'<dl><dt>Modus</dt><dd>'+md.name+' · '+md.sub+'</dd><dt>Format</dt><dd>'+p.txt+'</dd>'+(p.dko||p.sko||p.fko?'':'<dt>'+(md.finals?'Vorrunde':'Gruppen')+'</dt><dd>'+p.sizes.length+' Gruppen ('+(md.absch?p.sizes.map(function(z,gi){return GL[gi]+': '+z;}).join(', '):p.sizes.join(', '))+')</dd>')+'<dt>Legs</dt><dd>'+legTxt(md,LG.L,p)+'</dd><dt>Matches</dt><dd class="num">'+p.total+'</dd><dt>Ende ca.</dt><dd class="num">'+(md.finals?Math.floor(p.dur/60)+' h '+(p.dur%60)+' min Spielzeit':clock(p.dur)+' Uhr')+' <span class="muted">('+S.boards.length+' Boards)</span></dd></dl><p class="muted" style="font-size:.8rem;margin:6px 0 0">'+tmInfo()+'</p>'+
+    fmtBox(md,nParts,LG)+vmFmtBox(md,nParts,LG)+finBox(md,nParts)+seedBox(md)+vmSeedBox(md,p)+'<dl><dt>Modus</dt><dd>'+md.name+' · '+md.sub+'</dd><dt>Format</dt><dd>'+p.txt+'</dd>'+(p.dko||p.sko||p.fko?'':'<dt>'+(md.finals?'Vorrunde':'Gruppen')+'</dt><dd>'+p.sizes.length+' Gruppen ('+(md.absch?p.sizes.map(function(z,gi){return GL[gi]+': '+z;}).join(', '):p.sizes.join(', '))+')</dd>')+'<dt>Legs</dt><dd>'+legTxt(md,LG.L,p)+'</dd><dt>Matches</dt><dd class="num">'+p.total+'</dd><dt>Ende ca.</dt><dd class="num">'+(md.finals?Math.floor(p.dur/60)+' h '+(p.dur%60)+' min Spielzeit':clock(p.dur)+' Uhr')+' <span class="muted">('+S.boards.length+' Boards)</span></dd></dl><p class="muted" style="font-size:.8rem;margin:6px 0 0">'+tmInfo()+'</p>'+
     (md.finals&&S.venue!=='tsv'?'<p class="warn">Die Finals sind beim TSV Dinkelscherben geplant. Spielort oben umstellen.</p>':'')+
     legBox(md,LG,p)+venueTip(md,nParts,LG)+testBox()+'<button class="btn primary" data-act="start">Auslosen und starten</button>'):'<p class="muted">Mindestens '+(md.finals?8:md.doubles?6:3)+' Spieler einchecken.</p>';
   return '<div class="grid" style="gap:16px">'+prepBox()+
@@ -1798,14 +1814,14 @@ function liveFetch(force){
 /* ===== Gemeinsame Turniererstellung: Check-in-Entwurf in der Datenbank (Status „checkin“) =====
    Mehrere Turnierleitungen können gleichzeitig einchecken; Änderungen werden je Spieler zusammengeführt. */
 function ckDraft(){var g=[];Object.keys(S.checked||{}).forEach(function(k){var p=pl(+k);if(p&&p.guest&&S.checked[k])g.push({id:p.id,name:p.name.replace(/ \(Gast\)$/,''),by:p.by||null});});
-  return {checked:S.checked||{},reg:S.reg||{},paid:S.paid||{},late:S.late||{},seeds:S.seeds||[],mode:S.mode,boards:S.boards,venue:S.venue,legs:S.legs,vmSeed:!!S.vmSeed,guests:g};}
+  return {checked:S.checked||{},reg:S.reg||{},paid:S.paid||{},late:S.late||{},seeds:S.seeds||[],mode:S.mode,boards:S.boards,venue:S.venue,legs:S.legs,vmSeed:!!S.vmSeed,vmFmt:S.vmFmt||null,guests:g};}
 function ckApply(ck){if(!ck)return;(ck.guests||[]).forEach(function(x){if(!pl(x.id))liveGuest(x.name,x.by);});
-  var cp=function(o){return JSON.parse(JSON.stringify(o||{}));};S.checked=cp(ck.checked);S.reg=cp(ck.reg);S.paid=cp(ck.paid);S.late=cp(ck.late);S.seeds=(ck.seeds||[]).slice();S.vmSeed=!!ck.vmSeed;
+  var cp=function(o){return JSON.parse(JSON.stringify(o||{}));};S.checked=cp(ck.checked);S.reg=cp(ck.reg);S.paid=cp(ck.paid);S.late=cp(ck.late);S.seeds=(ck.seeds||[]).slice();S.vmSeed=!!ck.vmSeed;S.vmFmt=ck.vmFmt||null;
   if(ck.mode&&MODES[ck.mode])S.mode=ck.mode;if(ck.boards&&ck.boards.length)S.boards=ck.boards.slice();if(ck.venue)S.venue=ck.venue;if(ck.legs)S.legs=cp(ck.legs);}
 function ckMerge(base,loc,rem){base=base||{};rem=rem||{};var J=JSON.stringify,o=JSON.parse(J(rem));
   ['checked','reg','paid','late'].forEach(function(f){var b=base[f]||{},l=loc[f]||{},r=o[f]=o[f]||{},ks={};Object.keys(b).concat(Object.keys(l)).forEach(function(k){ks[k]=1;});
     Object.keys(ks).forEach(function(k){if(!!b[k]!==!!l[k]){if(l[k])r[k]=l[k];else delete r[k];}});});
-  ['seeds','mode','boards','venue','legs','vmSeed'].forEach(function(f){if(J(base[f])!==J(loc[f]))o[f]=loc[f];});
+  ['seeds','mode','boards','venue','legs','vmSeed','vmFmt'].forEach(function(f){if(J(base[f])!==J(loc[f]))o[f]=loc[f];});
   var gs={};(o.guests||[]).concat(loc.guests||[]).forEach(function(x){gs[x.id]=x;});o.guests=Object.keys(gs).map(function(k){return gs[k];});return o;}
 function ckReady(){clearTimeout(SV.ckT);SV.ckDirty=false;if(S.ev&&S.ev.phase==='checkin'){if(S.ev.ck){ckApply(S.ev.ck);SV.ckBase=S.ev.ck;}else SV.ckBase=null;SV.ckLast=JSON.stringify(ckDraft());}SV.ckOk=true;}
 function draftOn(){return SV.ckOk&&S.live&&S.role==='lead'&&S.ev&&S.ev.phase==='checkin'&&!S.arch&&SV.date;}
@@ -2558,6 +2574,7 @@ function doAct(t,a,b){
   else if(a==='legadj'){var mdl=MODES[S.mode],idsL=ckPlayers().filter(function(p){return S.checked[p.id];}).length,cur=chooseLegs(mdl,mdl.doubles?Math.floor(idsL/2):idsL).L,kk=t.getAttribute('data-k');
     var cc={};for(var ck in cur)cc[ck]=cur[ck];cur=cc;cur[kk]=Math.max(1,Math.min(4,(cur[kk]||1)+(+t.getAttribute('data-d'))));S.legs.custom=cur;S.legs.auto=false;}
   else if(a==='vmseed'){S.vmSeed=!S.vmSeed;}
+  else if(a==='vmfmt'){var vv=t.getAttribute('data-v');S.vmFmt=vv==='sko'||vv==='dko'?vv:{g:+vv.split('-')[0],adv:+vv.split('-')[1]};S.seeds=[];}
   else if(a==='vmsuggest'){var ckv=ckPlayers().filter(function(x){return S.checked[x.id];}),pv=makePlan(ckv.length,S.mode,S.boards.length,legsOf(S.ev)),gv=pv&&pv.sizes?pv.sizes.length:0;S.seeds=vmSuggest(ckv).slice(0,gv).map(function(x){return x.id;});}
   else if(a==='vmclear'){S.seeds=[];}
   else if(a==='prepdate'){var nd=t.getAttribute('data-d');if(nd===SV.date)return 'stop';if(SV.ckDirty){draftSave();}SV.date=nd;TONIGHT=nd;S.checked={};S.reg={};S.paid={};S.late={};S.seeds=[];S.vmSeed=false;SV.ckBase=null;SV.ckLast=null;SV.ckDirty=false;SV.rev=0;
