@@ -880,12 +880,20 @@ function koSeparate(ev){var G=grpOf(ev),r1=ev.matches.filter(function(m){return 
    Die Zweiten (Dritten …) werden so ausgelost, dass Gruppengegner sich möglichst spät treffen; unter gleich guten
    Varianten entscheidet ein fester Zufall aus Datum und Teilnehmern (damit jedes Gerät dasselbe Ergebnis rechnet). */
 function hashR(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000;};}
-/* ab 10.12.2026, 4 Gruppen → Viertelfinale: feste Paarungen über Kreuz, damit man sie vorher sieht:
-   VF1 1.A–2.B · VF2 1.C–2.D · VF3 1.B–2.A · VF4 1.D–2.C; Halbfinale VF1/VF2 und VF3/VF4 → Gruppengegner erst im Finale */
-var QF_FIX=[[0,0,1,1],[2,0,3,1],[1,0,0,1],[3,0,2,1]];
-function qfFixed(ev,q){return ev.date>='2026-12-10'&&ev.plan&&!ev.plan.fko&&!ev.plan.dko&&!ev.plan.sko&&(ev.groups||[]).length===4&&q===8&&ev.groups.every(function(g){return g.length>=2;});}
-function fixedSeeds(ev,rows){var G=grpOf(ev),at=function(g,p){var r=rows.filter(function(x){return G[x.id]===g&&x.place===p;})[0];return r?r.id:null;};
-  var A1=at(0,0),B1=at(1,0),C1=at(2,0),D1=at(3,0),A2=at(0,1),B2=at(1,1),C2=at(2,1),D2=at(3,1),sd=[A1,B1,D1,C1,D2,C2,A2,B2];return sd.every(function(x){return x!=null;})?sd:null;}
+/* Feste K.-o.-Paarungen über Kreuz (allgemein üblich), sobald je Gruppe 2 weiterkommen (2, 4 oder 8 Gruppen):
+   1.A–2.D · 1.B–2.C · 1.C–2.B · 1.D–2.A (bei 2 Gruppen 1.A–2.B · 1.B–2.A, bei 8 Gruppen 1.A–2.H … 1.H–2.A);
+   Halbfinale Spiel 1/2 und 3/4 → Gruppengegner treffen sich erst im Finale. Ab 10.12.2026. */
+function qfPairs(n){var o=[];for(var k=0;k<n;k++)o.push([k,0,n-1-k,1]);return o;}
+var QF_FIX=qfPairs(4);
+/* Gesetzte: Platz 1 → Gruppe A, Platz 2 → Gruppe D, Platz 3 → Gruppe B, Platz 4 → Gruppe C (1 und 2 erst im Finale) */
+var SEEDG=[0,3,1,2];
+/* bei ungleichen Gruppen: die kleineren Gruppen an die besser Gesetzten (A, D, B, C) */
+function absSizes(plan){if(!plan||!plan.sizes||plan.sizes.length!==4||plan._abs)return plan;var szs=plan.sizes.slice().sort(function(a,b){return a-b;}),gsz=[];SEEDG.forEach(function(g,i){gsz[g]=szs[i];});
+  plan.sizes=gsz;plan._abs=1;if(plan.gtxt)plan.gtxt=plan.gtxt.replace(/\(\d[\d, ]*\)/,'('+gsz.join(', ')+')');if(plan.txt)plan.txt=plan.txt.replace(/\(\d[\d, ]*\)/,'('+gsz.map(function(z,gi){return 'Gruppe '+GL[gi]+': '+z;}).join(', ')+')');return plan;}
+function qfFixed(ev,q){var n=(ev.groups||[]).length;return ev.date>='2026-12-10'&&ev.plan&&!ev.plan.fko&&!ev.plan.dko&&!ev.plan.sko&&(n===2||n===4||n===8)&&q===2*n&&ev.groups.every(function(g){return g.length>=2;});}
+function fixedSeeds(ev,rows){var G=grpOf(ev),n=ev.groups.length,at=function(g,p){var r=rows.filter(function(x){return G[x.id]===g&&x.place===p;})[0];return r?r.id:null;};
+  var K=2*n,order=bracketOrder(K),sd=new Array(K);qfPairs(n).forEach(function(f,i){sd[order[2*i]-1]=at(f[0],f[1]);sd[order[2*i+1]-1]=at(f[2],f[3]);});
+  for(var i=0;i<K;i++)if(sd[i]==null)return null;return sd;}
 function koSeeds(ev,rows,q){if(qfFixed(ev,q)){var fx=fixedSeeds(ev,rows);if(fx)return fx;}
   var G=grpOf(ev),pick=rows.slice(0,q),K=2;while(K<q)K*=2;var order=bracketOrder(K),pos={};order.forEach(function(sd,i){pos[sd]=i;});
   var seeds=pick.map(function(r){return r.id;}),tiers={};pick.forEach(function(r,i){(tiers[r.place]=tiers[r.place]||[]).push(i);});
@@ -943,7 +951,7 @@ function makePlan(n,mode,nb,L,fmt){
   var fm=fmt||(S&&S.fmt);if(!md.finals&&fm==='dko'&&n>=4)return dkoPlan(n,md,nb,L);
   if(!md.finals&&fm==='sko'&&n>=4)return skoPlan(n,md,nb,L);
   if(md.finals)return finalsPlan(n,md,nb,L);
-  if(md.absch&&n>=8){var ap=grpPlan(n,md,nb,L,{g:4,adv:2,ko:'sko'});if(ap){delete ap.fko;ap.man=false;ap.q=8;ap.total=ap.gm+7;ap.txt='4 Gruppen ('+ap.sizes.join(', ')+') · Top 4 der Saison gesetzt · je 2 weiter → Viertelfinale, Halbfinale und Finale (kein Spiel um Platz 3)';return ap;}}
+  if(md.absch&&n>=8){var ap=grpPlan(n,md,nb,L,{g:4,adv:2,ko:'sko'});if(ap){delete ap.fko;ap.man=false;ap.q=8;ap.total=ap.gm+7;ap.txt='4 Gruppen ('+ap.sizes.join(', ')+') · Top 4 der Saison gesetzt · je 2 weiter → Viertelfinale, Halbfinale und Finale (kein Spiel um Platz 3)';return absSizes(ap);}}
   if(fm!=='dko'&&fm!=='sko'&&typeof S!=='undefined'&&S&&S.gc&&S.gc.g){var gp=grpPlan(n,md,nb,L,S.gc);if(gp)return gp;}
   var g=n<=6?1:n<=10?2:n<=11?3:4,q=g===1?2:g===2?4:8,sizes=sizesFor(n,g),gm=pairsIn(sizes);
   var ko=q===2?1:q===4?4:8;
@@ -1045,8 +1053,9 @@ function start(ev,pids){
   if(plan.dko){ev.groups=[];ev.groups2=null;ev.matches=[];buildDKO(ev,ids);ev.phase='running';fill(ev);return true;}
   if(plan.sko){ev.groups=[];ev.groups2=null;ev.matches=[];buildSKO(ev,ids);ev.phase='running';fill(ev);return true;}
   if(md.absch&&plan.g===4){var sd=((typeof S!=='undefined'&&S&&S.seeds)||[]).map(function(pid){return ids.filter(function(x){return ev.parts[x].members[0]===pid;})[0];}).filter(function(x,i,a){return x!=null&&a.indexOf(x)===i;}).slice(0,4);
-    var rest=ids.filter(function(x){return sd.indexOf(x)<0;});shuffle(rest);var gr=[[],[],[],[]];sd.forEach(function(x,i){gr[i].push(x);});
-    plan.sizes.forEach(function(sz,gi){while(gr[gi].length<sz&&rest.length)gr[gi].push(rest.shift());});ev.seeds=sd.slice();ev.groups=gr;}
+    var rest=ids.filter(function(x){return sd.indexOf(x)<0;});shuffle(rest);var gr=[[],[],[],[]];sd.forEach(function(x,i){gr[SEEDG[i]].push(x);});
+    absSizes(plan);var gsz=plan.sizes;
+    gsz.forEach(function(sz,gi){while(gr[gi].length<sz&&rest.length)gr[gi].push(rest.shift());});ev.seeds=sd.slice();ev.groups=gr;}
   else ev.groups=snake(ids,plan.g);
   ev.groups2=null;ev.matches=[];
   addRR(ev,ev.groups,1,md.finals&&!plan.fko?'Vorrunde':'Gruppe');
@@ -1714,7 +1723,7 @@ function hm(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'
 
 function viewCheckin(){
   var ids=ckPlayers().filter(function(p){return S.checked[p.id];}).map(function(p){return p.id;}),md=MODES[S.mode];
-  var nParts=md.doubles?Math.floor(ids.length/2):ids.length,LG=chooseLegs(md,nParts),p=makePlan(nParts,S.mode,S.boards.length,LG.L);
+  var nParts=md.doubles?Math.floor(ids.length/2):ids.length,LG=chooseLegs(md,nParts),p=makePlan(nParts,S.mode,S.boards.length,LG.L);if(md.absch)absSizes(p);
   var modes=Object.keys(MODES).filter(function(k){return (k!=='lucky'||S.mode==='lucky')&&(k!=='absch'||S.mode==='absch'||TONIGHT<='2026-12-17');}).map(function(k){var x=MODES[k];return '<button class="mode" data-act="mode" data-m="'+k+'" aria-pressed="'+(S.mode===k)+'">'+flag(x)+'<b>'+x.name+'</b><span class="ms">'+x.sub+(calMode(TONIGHT)===k?' · laut Plan heute':'')+'</span><p>'+x.desc+'</p></button>';}).join('');
   var mt=mastersTable(ARCHIVE.filter(function(e){return e.season===CUR_SEASON;}));
   var chips=ckPlayers().map(function(x){var on=!!S.checked[x.id],q=mt[x.id]?mt[x.id].n:0,rg=!on&&S.reg[x.id];return '<button class="chip'+(rg?' reg':'')+'" data-act="toggle" data-id="'+x.id+'" aria-pressed="'+on+'"><span class="box" aria-hidden="true">'+(on?'✓':'')+'</span><span>'+esc(x.name.replace(' (Gast)',''))+tmTag(x.team)+'</span>'+(rg?'<small title="angemeldet, noch nicht bezahlt">'+(feeOf(md)?'💶?':'📝')+'</small>':x.guest?'<small>'+(x.by?'Gast von '+esc(pn(x.by).split(' ')[0]):'Gast')+'</small>':md.finals?'<small style="color:'+(q>=MIN_QUALI?'var(--green-ink)':'var(--muted)')+'">'+q+'/'+MIN_QUALI+'</small>':'')+'</button>';}).join('');
@@ -1728,7 +1737,7 @@ function viewCheckin(){
   if(md.finals){var pot=potFor(CUR_SEASON),fp=payout(pot,FIN_SPLIT);money='<div class="money"><div><b>'+eur(pot)+'</b><span>Masters-Pott</span></div><div><b>'+eur(fp[0])+'</b><span>Sieger</span></div><div><b>'+fp.length+'</b><span>Plätze mit Geld</span></div></div><p class="muted" style="margin:-6px 0 14px;font-size:.85rem">'+FIN_SHOW.map(function(x){return x[0]+' '+eur(fp[x[1][0]])+(x[1].length>1?' je':'');}).join(' · ')+'</p>';}
   var plan=p?('<div class="big-n num">'+ids.length+'</div><p class="muted" style="margin:2px 0 14px">Spieler eingecheckt'+(md.doubles?' · ergibt '+nParts+' Doppel':'')+'</p>'+
     (p.warn&&!S.legs.auto&&LG.lvl===0?'<p class="warn">Für '+S.boards.length+' Boards sind das viele Teilnehmer. Legs kürzen oder mehr Boards einplanen. <button class="btn small" data-act="legauto">Legs automatisch kürzen</button></p>':'')+money+
-    fmtBox(md,nParts,LG)+finBox(md,nParts)+seedBox(md)+'<dl><dt>Modus</dt><dd>'+md.name+' · '+md.sub+'</dd><dt>Format</dt><dd>'+p.txt+'</dd>'+(p.dko||p.sko||p.fko?'':'<dt>'+(md.finals?'Vorrunde':'Gruppen')+'</dt><dd>'+p.sizes.length+' Gruppen ('+p.sizes.join(', ')+')</dd>')+'<dt>Legs</dt><dd>'+legTxt(md,LG.L,p)+'</dd><dt>Matches</dt><dd class="num">'+p.total+'</dd><dt>Ende ca.</dt><dd class="num">'+(md.finals?Math.floor(p.dur/60)+' h '+(p.dur%60)+' min Spielzeit':clock(p.dur)+' Uhr')+' <span class="muted">('+S.boards.length+' Boards)</span></dd></dl><p class="muted" style="font-size:.8rem;margin:6px 0 0">'+tmInfo()+'</p>'+
+    fmtBox(md,nParts,LG)+finBox(md,nParts)+seedBox(md)+'<dl><dt>Modus</dt><dd>'+md.name+' · '+md.sub+'</dd><dt>Format</dt><dd>'+p.txt+'</dd>'+(p.dko||p.sko||p.fko?'':'<dt>'+(md.finals?'Vorrunde':'Gruppen')+'</dt><dd>'+p.sizes.length+' Gruppen ('+(md.absch?p.sizes.map(function(z,gi){return GL[gi]+': '+z;}).join(', '):p.sizes.join(', '))+')</dd>')+'<dt>Legs</dt><dd>'+legTxt(md,LG.L,p)+'</dd><dt>Matches</dt><dd class="num">'+p.total+'</dd><dt>Ende ca.</dt><dd class="num">'+(md.finals?Math.floor(p.dur/60)+' h '+(p.dur%60)+' min Spielzeit':clock(p.dur)+' Uhr')+' <span class="muted">('+S.boards.length+' Boards)</span></dd></dl><p class="muted" style="font-size:.8rem;margin:6px 0 0">'+tmInfo()+'</p>'+
     (md.finals&&S.venue!=='tsv'?'<p class="warn">Die Finals sind beim TSV Dinkelscherben geplant. Spielort oben umstellen.</p>':'')+
     legBox(md,LG,p)+venueTip(md,nParts,LG)+testBox()+'<button class="btn primary" data-act="start">Auslosen und starten</button>'):'<p class="muted">Mindestens '+(md.finals?8:md.doubles?6:3)+' Spieler einchecken.</p>';
   return '<div class="grid" style="gap:16px">'+
@@ -1915,9 +1924,9 @@ function gcBox(n,p){var c=S.gc||{},on=!!c.g,maxG=Math.max(1,Math.floor(n/3)),G=o
   return '<div class="finrow gcrow"><label>Gruppen '+sel('g',gs,on?G:'0')+'</label>'+(on?'<label>Weiter je Gruppe '+sel('adv',ad,Math.min(c.adv||2,mn-1))+'</label><label>K.-o.-Runde '+sel('ko',[['sko','K.-o. (mit Platz 3)'],['dko','Doppel-K.-o.']],c.ko||'sko')+'</label>':'')+'</div>'+
     (on?'<p class="cap" style="margin:6px 0 0">'+p.txt+'. In der ersten K.-o.-Runde trifft niemand auf jemanden aus der eigenen Gruppe.</p>':'');}
 function seedBox(md){if(!md.absch)return '';var ck=ckPlayers().filter(function(p){return S.checked[p.id];}),sd=S.seeds||[];
-  var sel=function(i){return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><b style="width:5.5em">Gruppe '+GL[i]+'</b><select data-seed="'+i+'" style="flex:1"><option value="">– wählen –</option>'+ck.map(function(p){return '<option value="'+p.id+'"'+(sd[i]===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</select></label>';};
+  var sel=function(i){return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><b style="width:10.5em;white-space:nowrap">Platz '+(i+1)+' <span class="muted" style="font-weight:400">→ Gruppe '+GL[SEEDG[i]]+'</span></b><select data-seed="'+i+'" style="flex:1"><option value="">– wählen –</option>'+ck.map(function(p){return '<option value="'+p.id+'"'+(sd[i]===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</select></label>';};
   var ok=[0,1,2,3].every(function(i){return sd[i]!=null&&ck.some(function(p){return p.id===sd[i];});});
-  return '<div class="fmtsel"><span class="muted" style="font-size:.85rem">Gesetzt: Top 4 der Saison – wer führt welche Gruppe an?</span>'+[0,1,2,3].map(sel).join('')+(ok?'<p class="cap" style="margin:6px 0 0">✓ Die 4 Gesetzten kommen in verschiedene Gruppen, die übrigen werden dazugelost.</p>':'<p class="warn" style="margin:6px 0 0">Bitte alle 4 Gesetzten auswählen.</p>')+'</div>';}
+  return '<div class="fmtsel"><span class="muted" style="font-size:.85rem">Gesetzt: Top 4 der Saison in der Reihenfolge der Rangliste</span>'+[0,1,2,3].map(sel).join('')+(ok?'<p class="cap" style="margin:6px 0 0">✓ Platz 1 und 2 können sich erst im Finale treffen. Die übrigen werden dazugelost; bei ungleichen Gruppen bekommen die besser Gesetzten die kleineren Gruppen.</p>':'<p class="warn" style="margin:6px 0 0">Bitte alle 4 Gesetzten auswählen.</p>')+'</div>';}
 function fmtBox(md,n,LG){if(md.finals||md.absch||n<4)return '';
   var pg=makePlan(n,S.mode,S.boards.length,LG.L,'groups'),pd=makePlan(n,S.mode,S.boards.length,LG.L,'dko'),ps=makePlan(n,S.mode,S.boards.length,LG.L,'sko');if(!pg||!pd||!ps)return '';
   var b=function(f,lab,p){return '<button class="fmtb'+(S.fmt===f?' on':'')+'" data-act="fmt" data-f="'+f+'" aria-pressed="'+(S.fmt===f)+'"><b>'+lab+'</b><span>'+p.total+' Matches · Ende ca. '+clock(p.dur)+' Uhr</span></button>';};
@@ -1979,7 +1988,7 @@ function allOpen(ev){var rows=[],gq=gQueue(ev);
   var ko=ev.matches.filter(function(m){return m.kind!=='G'&&m.status==='wait';}).sort(function(x,y){return x.order-y.order;});
   if(ko.length)ko.forEach(function(m){rows.push({tag:m.stage,a:m.a?partH(ev,m.a):m.fromA?srcSide(ev,m.fromA,m.fromAL):'offen',b:m.b?partH(ev,m.b):m.fromB?srcSide(ev,m.fromB,m.fromBL):'offen',w:wPredict(ev,m)});});
   else if(!ev.matches.some(function(m){return m.kind!=='G';})&&ev.plan&&ev.plan.q){
-    if(qfFixed(ev,ev.plan.q))QF_FIX.forEach(function(f,i){rows.push({tag:'Viertelfinale '+(i+1),a:slotName(ev,f[0],f[1]),b:slotName(ev,f[2],f[3]),w:'Verlierer des vorherigen Matches am Board'});});
+    if(qfFixed(ev,ev.plan.q))qfPairs(ev.groups.length).forEach(function(f,i){rows.push({tag:(RN[2*ev.groups.length]||'K.-o.')+' '+(i+1),a:slotName(ev,f[0],f[1]),b:slotName(ev,f[2],f[3]),w:'Verlierer des vorherigen Matches am Board'});});
     else rows.push({tag:'K.-o.-Runde',a:'wird nach der Gruppenphase ausgelost',b:'',w:''});
     var K=ev.plan.q;for(var sz=K/2;sz>2;sz/=2)for(var j=0;j<sz/2;j++)rows.push({tag:RN[sz],a:'offen',b:'offen',w:''});
     if(!MD(ev).absch)rows.push({tag:'Spiel um Platz 3',a:'offen',b:'offen',w:'Freiwillige'});rows.push({tag:'Finale',a:'offen',b:'offen',w:'Freiwillige'});}
