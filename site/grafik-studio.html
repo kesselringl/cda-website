@@ -2774,6 +2774,9 @@ function hpView(){var el=$('hpv');
   $('hpdl').onclick=function(){c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);},'image/png');};
   try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})){var sh=$('hpsh');sh.hidden=false;sh.onclick=function(){c.toBlob(function(b){navigator.share({files:[new File([b],nm(),{type:'image/png'})]}).catch(function(){});},'image/png');};}}catch(e){}}
 window.cdaHP=hpView;
+/* Schnittstelle für wrapped.js (eigener Reiter „Wrapped“) */
+window.__wrApi={get DATA(){return DATA;},get PLAYERS(){return PLAYERS;},get LIGAP(){return LIGAP;},WF:WF,wsl:wsl,wYear:wYear,ligaLoad:ligaLoad,zipBlob:zipBlob,rMime:rMime};
 
 })();
 </script>
+<script src="wrapped.js?v=20261220a"></script>
