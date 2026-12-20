@@ -1233,7 +1233,9 @@ function fill(ev){
     if(ev.date>='2026-12-10'){c=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m)||!grpCanWrite(ev,m);});}
     else if(ev.v>=2){var c3=c.filter(function(m){return m.kind!=='G'||grpFreeWriter(ev,m);});if(c3.length)c=c3;}
     var lp=ev.prevLoser[b];if(lp){var c2=c.filter(function(m){return m.a!==lp&&m.b!==lp;});if(c2.length)c=c2;}
-    c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
+    /* ab 20.12.2026: strikt in der angezeigten Reihenfolge (Liste „Als Nächstes“ = Aufruf am Board); übersprungen wird nur, wer gerade noch spielt */
+    if(ev.date>='2026-12-20')c.sort(function(x,y){return x.order-y.order;});
+    else c.sort(function(x,y){var rx=Math.max(ev.last[x.a]||0,ev.last[x.b]||0),ry=Math.max(ev.last[y.a]||0,ev.last[y.b]||0);return rx-ry||x.order-y.order;});
     /* ab 10.12.2026: Gruppen reihum – A, B, C, D, A, … (Schreiber der Gruppe ist dann immer frei) */
     if(ev.date>='2026-12-10'&&c.some(function(m){return m.kind==='G';})){var gq=gQueue(ev);c.sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);});}
     if(c[0]){var m=c[0];m.status='live';if(!boardDev())m.t0=Date.now();m.board=b;ev.boards[b]=m.id;newLeg(m);/* ab 10.12.2026: im Finale schreibt immer ein Freiwilliger */if(isFinalM(m)&&(ev.v>=2)&&ev.date>='2026-12-10'){m.writer=null;if(!boardDev())m.vol=true;}else{m.writer=pickWriter(ev,b,m);if(m.writer)ev.writes[m.writer]=(ev.writes[m.writer]||0)+1;}}
@@ -2106,7 +2108,7 @@ function srcSide(ev,id,loser){var x=byId(ev,id);if(!x)return 'offen';if(x.status
 function allOpen(ev){var rows=[],gq=gQueue(ev);
   gq.concat(ev.matches.filter(function(m){return m.kind==='G'&&m.status==='wait'&&gq.indexOf(m)<0;})).forEach(function(m){rows.push({tag:m.stage,a:partH(ev,m.a),b:partH(ev,m.b),w:wPredict(ev,m)});});
   var ko=ev.matches.filter(function(m){return m.kind!=='G'&&m.status==='wait';}).sort(function(x,y){return x.order-y.order;});
-  if(ko.length)ko.forEach(function(m){rows.push({tag:m.stage,a:m.a?partH(ev,m.a):m.fromA?srcSide(ev,m.fromA,m.fromAL):'offen',b:m.b?partH(ev,m.b):m.fromB?srcSide(ev,m.fromB,m.fromBL):'offen',w:wPredict(ev,m)});});
+  if(ko.length)ko.forEach(function(m){rows.push({tag:m.stage+(m.a&&m.b&&(partBusy(ev,m.a)||partBusy(ev,m.b))?' · wartet':''),a:m.a?partH(ev,m.a):m.fromA?srcSide(ev,m.fromA,m.fromAL):'offen',b:m.b?partH(ev,m.b):m.fromB?srcSide(ev,m.fromB,m.fromBL):'offen',w:wPredict(ev,m)});});
   else if(!ev.matches.some(function(m){return m.kind!=='G';})&&ev.plan&&ev.plan.q){
     if(qfFixed(ev,ev.plan.q))qfPairs(ev.groups.length).forEach(function(f,i){rows.push({tag:(RN[2*ev.groups.length]||'K.-o.')+' '+(i+1),a:slotName(ev,f[0],f[1]),b:slotName(ev,f[2],f[3]),w:'Verlierer des vorherigen Matches am Board'});});
     else rows.push({tag:'K.-o.-Runde',a:'wird nach der Gruppenphase ausgelost',b:'',w:''});
@@ -2114,8 +2116,9 @@ function allOpen(ev){var rows=[],gq=gQueue(ev);
     if(!MD(ev).absch)rows.push({tag:'Spiel um Platz 3',a:'offen',b:'offen',w:'Freiwillige'});rows.push({tag:'Finale',a:'offen',b:'offen',w:'Freiwillige'});}
   if(!rows.length)return '';
   return '<section class="panel"><h3>Alle offenen Spiele in Reihenfolge</h3>'+etaLine(ev)+'<ol class="olist">'+rows.map(function(r,i){return '<li><span class="tag"><b style="color:var(--ink);font-size:1.3em;margin-right:6px">'+(i+1)+'.</b>'+esc(r.tag)+'</span><span class="a">'+r.a+'</span><span class="s">'+(r.b?'–':'')+'</span><span class="b">'+r.b+'</span>'+(r.w?'<span class="qw">✍ '+r.w+'</span>':'')+'</li>';}).join('')+'</ol></section>';}
+function busyNote(ev,m){return m.a&&m.b&&(partBusy(ev,m.a)||partBusy(ev,m.b))?' <span class="muted" style="font-size:.8rem">(wartet: Spieler noch am Board)</span>':'';}
 function queue(ev,n){var gq=gQueue(ev),w=ev.matches.filter(function(m){return m.status==='wait';}).sort(function(x,y){var ix=gq.indexOf(x),iy=gq.indexOf(y);return (ix<0?1e6+x.order:ix)-(iy<0?1e6+y.order:iy);}).slice(0,n);
-  return w.length?'<ul class="mlist">'+w.map(function(m){return mItem(ev,m).replace(/<\/li>$/,'<span class="qw">✍ Schreiber: '+wPredict(ev,m)+'</span></li>');}).join('')+'</ul>':'<p class="muted" style="margin:0">Keine weiteren Matches.</p>';}
+  return w.length?'<ul class="mlist">'+w.map(function(m){return mItem(ev,m).replace(/<\/li>$/,busyNote(ev,m)+'<span class="qw">✍ Schreiber: '+wPredict(ev,m)+'</span></li>');}).join('')+'</ul>':'<p class="muted" style="margin:0">Keine weiteren Matches.</p>';}
 function koHead(ev,t,m){var n=m?placeNote(ev,m):'';if(n===t)n='';return '<h4 class="dkoh">'+t+(n?' <span class="pnote">'+n+'</span>':'')+'</h4>';}
 function koByStage(ev,l,strip){var st=[];l.forEach(function(m){if(st.indexOf(m.stage)<0)st.push(m.stage);});
   return st.map(function(t){var ms=l.filter(function(m){return m.stage===t;});return koHead(ev,strip?t.replace(/^(Gewinner|Verlierer)seite · /,''):t,ms[0])+'<ul class="mlist">'+ms.map(function(m){return mItem(ev,m);}).join('')+'</ul>';}).join('');}
