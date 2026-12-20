@@ -219,7 +219,7 @@ function view(){var v=el('wrv');if(!v)return;var TL=timeline();
   v.querySelectorAll('[data-ws]').forEach(function(b){b.onchange=function(){X.off[b.getAttribute('data-ws')]=!b.checked;X.cur=0;view();};});
   v.querySelectorAll('[data-wi]').forEach(function(b){b.onclick=function(){X.cur=+b.getAttribute('data-wi');X.t0=performance.now()-TL.L[X.cur].t0*1000;v.querySelectorAll('.wr-th').forEach(function(x){x.classList.toggle('on',x===b);});if(!X.play)still();};});
   el('wrPlay').onclick=function(){X.play=!X.play;this.textContent=X.play?'⏸ Pause':'▶ Abspielen';if(X.play)loop();else still();};
-  if(el('wrRec'))el('wrRec').onclick=record;if(el('wrZip'))el('wrZip').onclick=function(){exportImgs('zip');};if(el('wrShare'))el('wrShare').onclick=function(){exportImgs('share');};
+  if(el('wrRec'))el('wrRec').onclick=record;if(el('wrZip'))el('wrZip').onclick=function(){exportImgs('zip');};if(el('wrShare')){el('wrShare').onclick=shareNow;prerender();}
   el('wrCopy').onclick=function(){copy(el('wrCap').value,this);};el('wrNew').onclick=function(){X.capSeed=(X.capSeed||0)+1;el('wrCap').value=caption();};el('wrAI').onclick=function(){copy(aiText(),this);};
   el('wrCap').value=caption();
   /* Vorschaubilder */
@@ -241,9 +241,20 @@ function copy(t,b){var o=b.textContent;(navigator.clipboard?navigator.clipboard.
 /* ---------- Export ---------- */
 function exportImgs(how){if(X.busy)return;X.busy=true;var TL=timeline(),d=size(),c=off(d[0],d[1]),x=c.getContext('2d'),files=[],ch=Promise.resolve();stat('Bilder werden erstellt …');
   TL.L.forEach(function(s,i){ch=ch.then(function(){renderSlide(x,d[0],d[1],s,i,TL.L.length,s.d,true,2);return new Promise(function(ok){c.toBlob(function(b){files.push({n:'CDA-Wrapped-'+X.year+'-'+String(i+1).padStart(2,'0')+'.png',b:b});ok();},'image/png');});});});
-  ch.then(function(){X.busy=false;if(how==='share'&&navigator.canShare){var fl=files.map(function(f){return new File([f.b],f.n,{type:'image/png'});});if(navigator.canShare({files:fl})){stat('');return navigator.share({files:fl,title:'CDA Wrapped '+X.year}).catch(function(){});}}
+  ch.then(function(){X.busy=false;
     return Promise.all(files.map(function(f){return f.b.arrayBuffer().then(function(a){return{n:f.n,u:new Uint8Array(a)};});})).then(function(fs){var z=A().zipBlob?A().zipBlob(fs):null;if(!z){stat('ZIP nicht möglich');return;}var a=document.createElement('a');a.href=URL.createObjectURL(z);a.download='CDA-Wrapped-'+X.year+(X.fmt==='story'?'-Story':'-Karussell')+'.zip';document.body.appendChild(a);a.click();a.remove();stat('✅ '+files.length+' Bilder gespeichert – in Instagram als Karussell in dieser Reihenfolge hochladen.');});})
   .catch(function(e){X.busy=false;stat('Fehler: '+e.message);});}
+/* Teilen (iPhone/Android): Bilder vorher fertig erzeugen, damit das Teilen direkt beim Tippen startet –
+   sonst bietet iOS Instagram nicht an. Ohne Text teilen (mit Text fehlt Instagram oft); die Bildunterschrift kommt in die Zwischenablage. */
+function pkey(){return X.fmt+'|'+X.theme+'|'+timeline().L.map(function(s){return s.id;}).join(',');}
+function prerender(){var k=pkey();if(X.pre&&X.pre.k===k)return;var my={k:k,files:null};X.pre=my;var b=el('wrShare');if(b){b.disabled=true;b.textContent='⏳ Bilder werden vorbereitet …';}
+  var TL=timeline(),d=size(),c=off(d[0],d[1]),x=c.getContext('2d'),out=[],i=0;
+  var next=function(){if(X.pre!==my)return;if(i>=TL.L.length){my.files=out;var bb=el('wrShare');if(bb&&pkey()===k){bb.disabled=false;bb.textContent='📤 Teilen (Instagram)';}return;}
+    var s=TL.L[i];renderSlide(x,d[0],d[1],s,i,TL.L.length,s.d,true,2);var n='CDA-Wrapped-'+X.year+'-'+String(i+1).padStart(2,'0')+'.jpg';c.toBlob(function(bl){out.push(new File([bl],n,{type:'image/jpeg'}));i++;setTimeout(next,30);},'image/jpeg',.93);};next();}
+function shareNow(){var p=X.pre;if(!p||!p.files||p.k!==pkey()){prerender();stat('Bilder werden noch vorbereitet – gleich nochmal tippen.');return;}
+  var cap=el('wrCap')?el('wrCap').value:'';try{if(navigator.clipboard)navigator.clipboard.writeText(cap).catch(function(){});}catch(e){}
+  if(!(navigator.canShare&&navigator.canShare({files:p.files}))){stat('Teilen geht in diesem Browser nicht – bitte „Alle Bilder als ZIP“ nutzen.');return;}
+  navigator.share({files:p.files}).then(function(){stat('✅ Geteilt. Die Bildunterschrift liegt in der Zwischenablage – in Instagram einfach einfügen.');}).catch(function(e){if(e&&e.name!=='AbortError')stat('Teilen hat nicht geklappt ('+e.message+').');});}
 function mime(){if(A().rMime)return A().rMime();var c=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'];for(var i=0;i<c.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(c[i]))return c[i];return '';}
 function record(){if(X.busy)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){stat('Dieser Browser kann keine Videos aufnehmen – bitte Chrome, Edge oder Safari (aktuell) verwenden.');return;}
   X.busy=true;X.play=false;cancelAnimationFrame(X.raf);var TL=timeline(),W=1080,H=1920,c=off(W,H),x=c.getContext('2d'),m=mime(),st=c.captureStream(30),rec=new MediaRecorder(st,m?{mimeType:m,videoBitsPerSecond:10e6}:{videoBitsPerSecond:10e6}),chunks=[];
@@ -251,7 +262,7 @@ function record(){if(X.busy)return;if(!window.MediaRecorder||!HTMLCanvasElement.
   var step=function(){var T=(performance.now()-t0)/1000;if(T>TL.T+.2){rec.stop();return;}frame(x,W,H,Math.min(T,TL.T),TL);if(prev){px.drawImage(c,0,0,prev.width,prev.height);}stat('🎬 Aufnahme läuft … '+Math.min(100,Math.round(T/TL.T*100))+' % – Tab bitte offen lassen');requestAnimationFrame(step);};requestAnimationFrame(step);
   rec.onstop=function(){X.busy=false;if(btn)btn.disabled=false;var b=new Blob(chunks,{type:(rec.mimeType||m||'video/webm').split(';')[0]}),mp4=/mp4/.test(b.type),nm='CDA-Wrapped-'+X.year+'-Reel'+(mp4?'.mp4':'.webm');if(X.url)URL.revokeObjectURL(X.url);X.url=URL.createObjectURL(b);
     el('wrOut').innerHTML='<video src="'+X.url+'" controls playsinline style="width:100%;max-width:320px;border-radius:12px;margin:8px 0"></video><div class="wr-act"><a class="pbtn" href="'+X.url+'" download="'+nm+'">⬇️ Reel speichern</a><button type="button" class="btn" id="wrVShare">📤 Teilen</button></div>'+(mp4?'':'<p class="hint">Dieser Browser speichert WebM. Instagram nimmt MP4 am zuverlässigsten – am besten in Chrome/Edge (Windows/Mac) oder Safari aufnehmen.</p>');
-    el('wrVShare').onclick=function(){var f=new File([b],nm,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'CDA Wrapped '+X.year}).catch(function(){});else stat('Teilen geht in diesem Browser nicht – bitte speichern.');};
+    el('wrVShare').onclick=function(){var f=new File([b],nm,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{navigator.clipboard&&navigator.clipboard.writeText(el('wrCap').value).catch(function(){});}catch(e){}navigator.share({files:[f]}).catch(function(){});}else stat('Teilen geht in diesem Browser nicht – bitte speichern.');};
     stat('✅ Reel fertig ('+Math.round(TL.T)+' s).');X.play=true;loop();};}
 
 /* ---------- Bildunterschrift ---------- */
