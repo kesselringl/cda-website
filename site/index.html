@@ -4,6 +4,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
+/* ===== Vereinsmeisterschaft ===== */
+#vm{background:radial-gradient(1200px 500px at 80% -10%,rgba(212,175,55,.18),transparent 60%),#0b120d;color:#e9efe9;padding:80px 0}
+#vm[hidden]{display:none}#vm .eyebrow{color:#d4af37}#vm h2{color:#fff;overflow-wrap:anywhere;hyphens:auto}@media(max-width:520px){#vm h2{font-size:clamp(1.7rem,9vw,2.6rem)}}#vm .lead{color:#b9c4bc}
+.vm-years{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 26px}.vm-years button{font:700 .95rem var(--f-display);padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#cfd8d1;cursor:pointer}.vm-years button[aria-pressed=true]{background:#d4af37;border-color:#d4af37;color:#111}
+.vm-hero{display:grid;grid-template-columns:minmax(0,280px) 1fr;gap:34px;align-items:center;background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(255,255,255,.02));border:1px solid rgba(212,175,55,.35);border-radius:22px;padding:28px}
+.vm-hero.nop{grid-template-columns:1fr}.vm-hero img{width:100%;border-radius:16px;display:block}
+.vm-hero .k{font:800 .8rem var(--f-display);letter-spacing:.14em;color:#d4af37;text-transform:uppercase}
+.vm-hero h3{font-family:var(--f-display);font-size:clamp(2.4rem,6vw,4.4rem);line-height:.95;margin:.3rem 0 .6rem;color:#fff;text-transform:uppercase}
+.vm-hero p{color:#b9c4bc;margin:0 0 14px}
+.vm-kpi{display:flex;gap:10px;flex-wrap:wrap}.vm-kpi div{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 14px}.vm-kpi b{display:block;font:800 1.5rem var(--f-display);color:#fff}.vm-kpi span{font-size:.78rem;color:#9fb0a5}
+.vm-pod{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.vm-pod div{background:#141d17;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px;text-align:center}.vm-pod i{font-style:normal;font-size:1.6rem}.vm-pod b{display:block;color:#fff;margin-top:4px}.vm-pod span{font-size:.8rem;color:#9fb0a5}
+.vm-tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}.vm-tabs button{padding:8px 14px;border-radius:10px;background:#141d17;color:#9fb0a5;font-weight:600;font-size:.9rem;border:0;cursor:pointer}.vm-tabs button[aria-selected=true]{background:#1f8a3b;color:#fff}
+.vm-br{display:flex;gap:22px;overflow-x:auto;padding-bottom:10px}.vm-col{flex:0 0 200px;display:flex;flex-direction:column}.vm-col h4{margin:0 0 8px;font:800 .72rem var(--f-display);letter-spacing:.1em;color:#7fe39a;text-transform:uppercase}.vm-col .rs{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.vm-m{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px 9px;font-size:.82rem}.vm-m div{display:flex;justify-content:space-between;gap:8px;color:#9fb0a5}.vm-m div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vm-m div.w{color:#fff;font-weight:700}.vm-m.g{border-color:#d4af37;background:rgba(212,175,55,.12)}
+.vm-grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.vm-grp{background:#141d17;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}.vm-grp h4{margin:0 0 6px;color:#fff;font-family:var(--f-display);text-transform:uppercase}
+.vm-grp table,.vm-all table{width:100%;border-collapse:collapse;font-size:.85rem}.vm-grp td,.vm-grp th,.vm-all td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.07);text-align:right;color:#cfd8d1}.vm-grp th{color:#9fb0a5;font-weight:600;font-size:.72rem}.vm-grp td:nth-child(2),.vm-grp th:nth-child(2){text-align:left}.vm-grp tr.q td{color:#fff;font-weight:700}.vm-grp tr.q td:first-child{color:#7fe39a}
+.vm-all td{text-align:left}.vm-all td.r{text-align:right;font-weight:700;color:#fff;white-space:nowrap}.vm-all td.st{color:#9fb0a5;white-space:nowrap}
+.vm-hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.vm-hl div{background:#141d17;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px}.vm-hl b{display:block;font:800 1.8rem var(--f-display);color:#fff}.vm-hl span{color:#9fb0a5;font-size:.82rem}.vm-hl em{font-style:normal;color:#d4af37;font-weight:700}
+.vm-teaser{display:inline-flex;align-items:center;gap:14px;margin-top:18px;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,rgba(212,175,55,.3),rgba(212,175,55,.06));border:1px solid rgba(212,175,55,.55);color:#fff;text-decoration:none}.vm-teaser[hidden]{display:none}.vm-teaser i{font-style:normal;font-size:1.8rem}.vm-teaser small{display:block;color:#d4af37;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem}.vm-teaser b{font-family:var(--f-display);font-size:1.3rem;text-transform:uppercase}.vm-teaser em{font-style:normal;color:#d4af37;margin-left:6px}
+.nav-vm{color:#d4af37!important;font-weight:700}.nav-vm[hidden]{display:none}
+@media(max-width:700px){.vm-hero{grid-template-columns:1fr;padding:18px}.vm-hero img{max-width:220px;margin:auto}.vm-pod{grid-template-columns:1fr}}
+</style>
+<style>
 /* Layout: Dartboard-Sprache – schwarze Spielfläche oben, Board-Ring mit Logo als Bull, darunter helle Sisal-Flächen mit Spielstand-Tafeln */
 :root{
   --bg:#F3F5F1; --surface:#FFFFFF; --ink:#111913; --muted:#56635A; --line:#D9E0D7;
@@ -949,7 +972,7 @@ a.up-go{display:inline-block}
       <a href="#teams">Teams</a>
       <a href="#pokal">Pokal</a>
       <a href="#competition" class="nav-cp">Competition</a>
-      <a href="#masters" class="nav-ms"><span class="ms-ic" aria-hidden="true">★</span>CDA Masters<span class="ms-new">Neu</span></a>
+      <a href="#vm" class="nav-vm" id="nav-vm" hidden>🏆 Vereinsmeister</a><a href="#masters" class="nav-ms"><span class="ms-ic" aria-hidden="true">★</span>CDA Masters<span class="ms-new">Neu</span></a>
       <a href="#verein">Verein</a>
       <a href="#mitglied" class="nav-mg">Mitglied werden</a>
       <a href="#partner">Partner</a>
@@ -970,7 +993,7 @@ a.up-go{display:inline-block}
           <a class="btn primary" href="#kontakt">Für Donnerstag anmelden</a>
           <a class="btn ghost" href="#teams">Unsere Teams</a>
         </div>
-        <img class="hs-big" id="hs-big" alt="" hidden>
+        <a class="vm-teaser" id="vm-teaser" href="#vm" hidden><i aria-hidden="true">🏆</i><span><small id="vm-tk">Vereinsmeister</small><b id="vm-tn"></b><em>→</em></span></a><img class="hs-big" id="hs-big" alt="" hidden>
         <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Themen auf der Startseite"></div>
         <button type="button" class="app-install hero-app" hidden><img src="icon-96.webp" alt="" width="48" height="48"><span class="ha-t"><b>CDA-App aufs Handy</b><small>Ergebnisse, Termine und Anmeldung mit einem Tipp – kostenlos, ohne App Store</small></span><span class="ha-go">Holen</span></button>
       </div>
@@ -1149,6 +1172,10 @@ a.up-go{display:inline-block}
       </div>
     </div>
   </section>
+  <section id="vm" aria-labelledby="vm-title" hidden><div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Einmal im Jahr · alle Mitglieder</p><h2 id="vm-title">Vereinsmeisterschaft</h2></div><p class="lead">Bei der Jahresabschlussfeier spielen alle Mitglieder um den Titel. Hier stehen der Vereinsmeister, das Treppchen und der komplette Turnierverlauf.</p></div>
+    <div class="vm-years" id="vm-years"></div><div id="vm-body"></div>
+  </div></section>
   <section id="masters" aria-labelledby="masters-title">
     <div class="wrap">
       <div class="sec-head">
@@ -2460,5 +2487,54 @@ section.livetop{padding:0;margin:0;min-height:0}
     h+='<div class="lt-act"><a class="lt-btn" href="competition.html#live">'+(ko?'Turnierbaum & alle Tabellen':'Alle Tabellen & Statistik')+' →</a><a class="lt-btn g" href="competition.html#live/stat">Match-Statistiken →</a><a class="lt-btn g" href="#hero-title" onclick="document.querySelector(\'.hero\').scrollIntoView({behavior:\'smooth\'});return false;">Zur Startseite ↓</a><small>'+(done?'Endstand':'Aktualisiert sich automatisch')+'</small></div></div>';
     box.innerHTML=h;box.hidden=false;document.body.classList.add('is-live');}
   poll();
+})();
+</script>
+
+<script>
+/* ===== Vereinsmeisterschaft: Daten aus dem Spielbetrieb (Modus „vm“, abgeschlossene Abende) ===== */
+(function(){
+  var SB={url:'https://qeevsqrmltewbtrnfrfm.supabase.co',key:'sb_publishable_pwnzx63cque5lKZEVCe4mA_5SvBP8Yd'};
+  var EV=[],CUR=null,TAB='baum',PH={};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function nm(ev,pid){var p=ev.parts&&ev.parts[pid];if(!p)return 'offen';return p.members.map(function(m){var r=ev.roster&&ev.roster[m];return r?r.name.replace(/ \(Gast\)$/,''):'?';}).join(' & ');}
+  function lw(m,s){return (m.legs||[]).filter(function(l){return l.winner===s;}).length;}
+  function dmy(d){var x=d.split('-');return x[2]+'.'+x[1]+'.'+x[0];}
+  var RN={2:'Finale',4:'Halbfinale',8:'Viertelfinale',16:'Achtelfinale',32:'Sechzehntelfinale'};
+  function avgP(ev,pid){var sc=0,dt=0;ev.matches.forEach(function(m){var sd=m.a===pid?0:m.b===pid?1:-1;if(sd<0)return;(m.legs||[]).forEach(function(l){(l.visits||[]).forEach(function(v){if(v.p===sd&&v.darts){dt+=v.darts;sc+=v.bust?0:(v.score||0);}});});});return dt?sc/dt*3:0;}
+  function rec(ev,pid){var w=0,l=0;ev.matches.forEach(function(m){if(m.status!=='done'||(m.a!==pid&&m.b!==pid))return;var mine=m.a===pid?0:1;if(m.winner===mine)w++;else l++;});return [w,l];}
+  function winnerPid(ev){var f=ev.matches.filter(function(m){return m.stage==='Finale'&&m.status==='done';})[0];return f?(f.winner===0?f.a:f.b):null;}
+  function show(){var box=document.getElementById('vm-body'),ev=CUR;if(!ev)return;var S=ev.summary||{},pd=S.podium||[],wp=winnerPid(ev),wn=wp!=null?nm(ev,wp):(pd[0]&&pd[0].name)||'',f=ev.matches.filter(function(m){return m.stage==='Finale'&&m.status==='done';})[0];
+    var r=wp!=null?rec(ev,wp):[0,0],av=wp!=null?avgP(ev,wp):0,ph=PH[wn],y=ev.date.slice(0,4);
+    var fin=f?(f.winner===0?lw(f,0)+':'+lw(f,1):lw(f,1)+':'+lw(f,0)):'';
+    var h='<div class="vm-hero'+(ph?'':' nop')+'">'+(ph?'<img src="'+esc(ph)+'" alt="'+esc(wn)+'">':'')+'<div><span class="k">🏆 Vereinsmeister '+y+'</span><h3>'+esc(wn)+'</h3><p>'+['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(ev.date+'T12:00:00').getDay()]+'., '+dmy(ev.date)+' · Jahresabschlussfeier · '+(S.n||Object.keys(ev.parts||{}).length)+' Teilnehmer</p>'+
+      '<div class="vm-kpi"><div><b>'+r[0]+':'+r[1]+'</b><span>Matches'+(r[1]?'':', ungeschlagen')+'</span></div>'+(av?'<div><b>'+av.toFixed(2).replace('.',',')+'</b><span>Average im Turnier</span></div>':'')+(fin?'<div><b>'+fin+'</b><span>im Finale gegen '+esc(nm(ev,f.winner===0?f.b:f.a))+'</span></div>':'')+'</div></div></div>';
+    var p2=pd.filter(function(x){return x.place===2;}),p3=pd.filter(function(x){return x.place===3;});
+    h+='<div class="vm-pod"><div><i>🥇</i><b>'+esc(wn)+'</b><span>Vereinsmeister</span></div><div><i>🥈</i><b>'+esc(p2.map(function(x){return x.name;}).join(' · ')||'–')+'</b><span>Vize</span></div><div><i>🥉</i><b>'+esc(p3.map(function(x){return x.name;}).join(' · ')||'–')+'</b><span>Halbfinale</span></div></div>';
+    h+='<div class="vm-tabs" role="tablist">'+[['baum','Turnierbaum'],['grp','Gruppen'],['hl','Highlights'],['all','Alle Spiele']].map(function(t){return '<button type="button" role="tab" data-vt="'+t[0]+'" aria-selected="'+(TAB===t[0])+'">'+t[1]+'</button>';}).join('')+'</div><div id="vm-tab">'+tab(ev)+'</div>';
+    box.innerHTML=h;box.querySelectorAll('[data-vt]').forEach(function(b){b.onclick=function(){TAB=b.getAttribute('data-vt');show();};});}
+  function tab(ev){var ko=ev.matches.filter(function(m){return m.kind==='KO';}).sort(function(a,b){return a.order-b.order;});
+    if(TAB==='baum'){if(!ko.length)return '<p class="lead">Kein K.-o.-Baum vorhanden.</p>';var st=[];ko.forEach(function(m){if(st.indexOf(m.stage)<0)st.push(m.stage);});
+      return '<div class="vm-br">'+st.map(function(t){return '<div class="vm-col"><h4>'+esc(t)+'</h4><div class="rs">'+ko.filter(function(m){return m.stage===t;}).map(function(m){var w=m.status==='done'?m.winner:-1;
+        return '<div class="vm-m'+(t==='Finale'?' g':'')+'"><div class="'+(w===0?'w':'')+'"><span>'+esc(nm(ev,m.a))+'</span><b>'+(m.status==='done'?lw(m,0):'')+'</b></div><div class="'+(w===1?'w':'')+'"><span>'+esc(nm(ev,m.b))+'</span><b>'+(m.status==='done'?lw(m,1):'')+'</b></div></div>';}).join('')+'</div></div>';}).join('')+'</div>';}
+    if(TAB==='grp'){var G='ABCDEFGHIJKLMNOP';return '<div class="vm-grps">'+(ev.groups||[]).map(function(g,gi){var rows=g.map(function(pid){var o={pid:pid,w:0,l:0,lf:0,la:0};ev.matches.forEach(function(m){if(m.kind!=='G'||m.group!==gi||m.status!=='done'||(m.a!==pid&&m.b!==pid))return;var s=m.a===pid?0:1;if(m.winner===s)o.w++;else o.l++;o.lf+=lw(m,s);o.la+=lw(m,1-s);});o.av=avgP(ev,pid);return o;});
+        var adv=ev.plan&&ev.plan.adv||2;rows.sort(function(a,b){return b.w-a.w||(b.lf-b.la)-(a.lf-a.la)||b.lf-a.lf||b.av-a.av;});
+        return '<div class="vm-grp"><h4>Gruppe '+G[gi]+'</h4><table><tr><th>#</th><th>Spieler</th><th>S</th><th>N</th><th>Legs</th><th>Avg</th></tr>'+rows.map(function(o,i){return '<tr'+(i<adv?' class="q"':'')+'><td>'+(i+1)+'</td><td>'+esc(nm(ev,o.pid))+'</td><td>'+o.w+'</td><td>'+o.l+'</td><td>'+o.lf+':'+o.la+'</td><td>'+(o.av?o.av.toFixed(1).replace('.',','):'–')+'</td></tr>';}).join('')+'</table></div>';}).join('')+'</div><p class="lead" style="font-size:.85rem;margin-top:10px">Fett: weiter in die K.-o.-Runde.</p>';}
+    if(TAB==='hl'){var S=ev.summary||{},c=[];if(S.avg)c.push(['Bester Average',S.avg.v.toFixed(2).replace('.',','),S.avg.name]);if(S.t180)c.push(['Aufnahmen 170+',S.t180.v,S.t180.name]);if(S.hf)c.push(['Höchstes Finish',S.hf.v,S.hf.name]);if(S.best)c.push(['Kürzestes Leg',S.best.v+' Darts',S.best.name]);
+      c.push(['Matches',ev.matches.filter(function(m){return m.status==='done';}).length,'gespielt']);if(S.mins)c.push(['Spielzeit',Math.floor(S.mins/60)+' h '+String(S.mins%60).padStart(2,'0')+' min','vom ersten Wurf bis zum Finale']);
+      return '<div class="vm-hl">'+c.map(function(x){return '<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b><em>'+esc(x[2])+'</em></div>';}).join('')+'</div>';}
+    var all=ev.matches.filter(function(m){return m.status==='done';}).sort(function(a,b){return (a.kind==='KO')-(b.kind==='KO')||a.order-b.order;});
+    return '<div class="vm-all"><table>'+all.map(function(m){var w=m.winner;return '<tr><td class="st">'+esc(m.stage||'')+'</td><td'+(w===0?' style="color:#fff;font-weight:700"':'')+'>'+esc(nm(ev,m.a))+'</td><td class="r">'+lw(m,0)+':'+lw(m,1)+'</td><td'+(w===1?' style="color:#fff;font-weight:700"':'')+'>'+esc(nm(ev,m.b))+'</td></tr>';}).join('')+'</table></div>';}
+  function years(){var y=document.getElementById('vm-years');y.innerHTML=EV.map(function(e,i){return '<button type="button" data-vy="'+i+'" aria-pressed="'+(e===CUR)+'">'+e.date.slice(0,4)+'</button>';}).join('');
+    y.querySelectorAll('[data-vy]').forEach(function(b){b.onclick=function(){CUR=EV[+b.getAttribute('data-vy')];years();show();};});}
+  function load(){Promise.all([
+      fetch(SB.url+'/rest/v1/events?select=date,state&mode=eq.vm&status=eq.done&test=eq.false&order=date.desc',{headers:{apikey:SB.key},cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
+      fetch('players.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};})
+    ]).then(function(R){var P=R[1]||{};Object.keys(P).forEach(function(k){if(P[k]&&P[k].photo)PH[k]=P[k].photo;});
+      EV=(R[0]||[]).map(function(x){var e=x.state||{};e.date=x.date;return e;}).filter(function(e){return e.matches&&e.matches.length;});if(!EV.length)return;CUR=EV[0];
+      document.getElementById('vm').hidden=false;document.getElementById('nav-vm').hidden=false;years();show();
+      var wp=winnerPid(CUR),wn=wp!=null?nm(CUR,wp):'',until=(+CUR.date.slice(0,4)+1)+'-02-28',today=new Date().toISOString().slice(0,10);
+      if(wn&&today<=until){var t=document.getElementById('vm-teaser');document.getElementById('vm-tk').textContent='Vereinsmeister '+CUR.date.slice(0,4);document.getElementById('vm-tn').textContent=wn;t.hidden=false;}
+      if(location.hash==='#vm')document.getElementById('vm').scrollIntoView();});}
+  load();
 })();
 </script>
