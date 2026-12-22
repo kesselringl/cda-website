@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T03:28:52.179Z",
+ "updated": "2026-12-22T10:24:01.808Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-22T03:28:52.179Z",
+   "fetched": "2026-12-22T10:24:01.808Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-22T03:28:52.179Z",
+   "fetched": "2026-12-22T10:24:01.808Z",
    "table": [
     {
      "pos": 1,
@@ -493,25 +493,25 @@
     {
      "pos": 3,
      "name": "D´Augschburger",
-     "played": 8,
+     "played": 9,
      "w": 7,
      "d": 0,
-     "l": 1,
-     "sets": "51:29",
-     "legs": "182:132",
-     "points": "14:2",
+     "l": 2,
+     "sets": "54:36",
+     "legs": "197:156",
+     "points": "14:4",
      "us": false
     },
     {
      "pos": 4,
      "name": "D.C. Warriors Peterswörth",
-     "played": 8,
-     "w": 4,
+     "played": 9,
+     "w": 5,
      "d": 3,
      "l": 1,
-     "sets": "50:30",
-     "legs": "177:135",
-     "points": "11:5",
+     "sets": "57:33",
+     "legs": "201:150",
+     "points": "13:5",
      "us": false
     },
     {
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-22T03:28:52.179Z",
+   "fetched": "2026-12-22T10:24:01.808Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-22T03:28:52.179Z",
+   "fetched": "2026-12-22T10:24:01.808Z",
    "table": [
     {
      "pos": 1,
@@ -1729,7 +1729,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-22T03:28:52.179Z",
+   "fetched": "2026-12-22T10:24:01.808Z",
    "matches": [
     {
      "round": 2,
@@ -2886,7 +2886,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-22T03:28:52.179Z",
+   "fetched": "2026-12-22T10:24:01.808Z",
    "matches": [
     {
      "round": 2,
