@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T11:44:10.438Z",
+ "updated": "2026-12-31T02:59:28.982Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -7,7 +7,7 @@
    "league": "3K WINMAU 2. Bundesliga Süd",
    "source": "3k",
    "sourceUrl": "https://portal.3k-darts.com/frontend/events/10/event/1408/phase/2101/group/40479",
-   "fetched": "2026-12-28T11:44:10.438Z",
+   "fetched": "2026-12-31T02:59:28.982Z",
    "table": [
     {
      "pos": 1,
@@ -464,7 +464,7 @@
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-28T11:44:10.438Z",
+   "fetched": "2026-12-31T02:59:28.982Z",
    "table": [
     {
      "pos": 1,
@@ -923,7 +923,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-28T11:44:10.438Z",
+   "fetched": "2026-12-31T02:59:28.982Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1318,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-28T11:44:10.438Z",
+   "fetched": "2026-12-31T02:59:28.982Z",
    "table": [
     {
      "pos": 1,
@@ -1729,7 +1729,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-28T11:44:10.438Z",
+   "fetched": "2026-12-31T02:59:28.982Z",
    "matches": [
     {
      "round": 2,
@@ -2886,7 +2886,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-28T11:44:10.438Z",
+   "fetched": "2026-12-31T02:59:28.982Z",
    "matches": [
     {
      "round": 2,
@@ -2934,6 +2934,18 @@
      "home": "Rabbits Lechfeld",
      "away": "DC Heb Hoch",
      "score": "4:9",
+     "us": false
+    },
+    {
+     "round": 2,
+     "nr": 209,
+     "date": "2026-12-27",
+     "time": "18:00",
+     "moved": true,
+     "venue": "09060330",
+     "home": "Kangaroots",
+     "away": "Dartkings Rohr",
+     "score": null,
      "us": false
     },
     {
@@ -2998,6 +3010,18 @@
     },
     {
      "round": 2,
+     "nr": 215,
+     "date": "2027-01-10",
+     "time": "12:00",
+     "moved": true,
+     "venue": "09060520",
+     "home": "TSG 08 Roth",
+     "away": "SV Steingriff",
+     "score": null,
+     "us": false
+    },
+    {
+     "round": 2,
      "nr": 212,
      "date": "2027-01-10",
      "time": "13:00",
@@ -3026,7 +3050,7 @@
      "date": "2027-01-10",
      "time": "16:00",
      "moved": false,
-     "venue": null,
+     "venue": "09060460",
      "home": "DSC Hesselberg II",
      "away": "Featherd Friends",
      "score": null,
@@ -3046,18 +3070,6 @@
     },
     {
      "round": 2,
-     "nr": 209,
-     "date": "2027-01-10",
-     "time": "16:00",
-     "moved": false,
-     "venue": null,
-     "home": "Kangaroots",
-     "away": "Dartkings Rohr",
-     "score": null,
-     "us": false
-    },
-    {
-     "round": 2,
      "nr": 210,
      "date": "2027-01-10",
      "time": "16:00",
@@ -3065,18 +3077,6 @@
      "venue": null,
      "home": "Flying Hobby Darters Rennertshofen",
      "away": "Stadeln Steelers",
-     "score": null,
-     "us": false
-    },
-    {
-     "round": 2,
-     "nr": 215,
-     "date": "2027-01-10",
-     "time": "16:00",
-     "moved": false,
-     "venue": null,
-     "home": "TSG 08 Roth",
-     "away": "SV Steingriff",
      "score": null,
      "us": false
     },
