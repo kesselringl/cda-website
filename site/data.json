@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T02:59:28.982Z",
+ "updated": "2027-01-02T10:31:08.473Z",
  "season": "2026/27",
  "teams": {
   "1": {
@@ -457,14 +457,16 @@
      "singleLegs": "5:16",
      "avg": 63.35
     }
-   ]
+   ],
+   "stale": true,
+   "failSince": "2027-01-02T10:31:08.473Z"
   },
   "2": {
    "label": "CDA II",
    "league": "1. Bezirksliga Schwaben",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211693",
-   "fetched": "2026-12-31T02:59:28.982Z",
+   "fetched": "2027-01-02T10:31:08.473Z",
    "table": [
     {
      "pos": 1,
@@ -923,7 +925,7 @@
    "league": "3. Bezirksliga Schwaben Süd",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211696",
-   "fetched": "2026-12-31T02:59:28.982Z",
+   "fetched": "2027-01-02T10:31:08.473Z",
    "table": [
     {
      "pos": 1,
@@ -1318,7 +1320,7 @@
    "league": "4. Bezirksliga Schwaben Süd 4",
    "source": "nuliga",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+2026%2F27&group=211701",
-   "fetched": "2026-12-31T02:59:28.982Z",
+   "fetched": "2027-01-02T10:31:08.473Z",
    "table": [
     {
      "pos": 1,
@@ -1729,7 +1731,7 @@
    "label": "Schwaben-Pokal",
    "name": "Schwaben Pokal 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=Schw+Pokal+26%2F27&group=211394",
-   "fetched": "2026-12-31T02:59:28.982Z",
+   "fetched": "2027-01-02T10:31:08.473Z",
    "matches": [
     {
      "round": 2,
@@ -2886,7 +2888,7 @@
    "label": "8er-Cup",
    "name": "BDV-Pokal 8er-Cup 2026/27",
    "sourceUrl": "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa/groupPage?championship=8er-Cup+26%2F27&group=211400",
-   "fetched": "2026-12-31T02:59:28.982Z",
+   "fetched": "2027-01-02T10:31:08.473Z",
    "matches": [
     {
      "round": 2,
